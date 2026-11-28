@@ -1,0 +1,420 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  ActionButton,
+  Avatar as S2Avatar,
+  Badge,
+  Button,
+  Provider,
+  Text,
+  ToastContainer,
+  ToastQueue
+} from '@react-spectrum/s2';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import Add from '@react-spectrum/s2/icons/Add';
+import Bell from '@react-spectrum/s2/icons/Bell';
+import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
+import Contrast from '@react-spectrum/s2/icons/Contrast';
+import Download from '@react-spectrum/s2/icons/Download';
+import FileText from '@react-spectrum/s2/icons/FileText';
+import HomeIcon from '@react-spectrum/s2/icons/Home';
+import Settings from '@react-spectrum/s2/icons/Settings';
+import User from '@react-spectrum/s2/icons/User';
+import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import { AddLinkModal } from './components/AddLinkModal.jsx';
+import { PRESET_AVATAR_ICONS } from './components/Avatar.jsx';
+import { BusinessVaultModal } from './components/BusinessVaultModal.jsx';
+import { CardStudioModal } from './components/CardStudioModal.jsx';
+import { LeadDetailModal } from './components/LeadDetailModal.jsx';
+import { Onboarding } from './components/Onboarding.jsx';
+import { ProfileCardModal } from './components/ProfileCardModal.jsx';
+import { QuickAddModal } from './components/QuickAddModal.jsx';
+import { SettingsModal } from './components/SettingsModal.jsx';
+import { TopbarSearch } from './components/TopbarSearch.jsx';
+import {
+  DEFAULT_STATE,
+  loadState,
+  resetState,
+  saveState,
+  subscribeStateChanges,
+  updateState
+} from './utils/storage.js';
+import { getS2ColorScheme, nextThemeMode } from './utils/theme.js';
+import { buildVCardString, downloadTextFile } from './utils/vcard.js';
+import { HomeDashboard } from './widgets/HomeDashboard.jsx';
+import { LeadsWidget } from './widgets/LeadsWidget.jsx';
+import { NotesWidget } from './widgets/NotesWidget.jsx';
+import { RemindersWidget } from './widgets/RemindersWidget.jsx';
+import { TodosWidget } from './widgets/TodosWidget.jsx';
+
+export function App() {
+  const [state, setState] = useState(null);
+  const [previewThemeMode, setPreviewThemeMode] = useState(null);
+  const [modal, setModal] = useState(null);
+
+  const showToast = useCallback((message, variant = 'neutral') => {
+    if (variant === 'positive') ToastQueue.positive(message, { timeout: 2600 });
+    else if (variant === 'negative') ToastQueue.negative(message, { timeout: 3000 });
+    else if (variant === 'info') ToastQueue.info(message, { timeout: 2600 });
+    else ToastQueue.neutral(message, { timeout: 2600 });
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    loadState().then((loaded) => {
+      if (!mounted) return;
+      setState(loaded);
+    });
+    const unsubscribe = subscribeStateChanges((next) => {
+      setState(next);
+    });
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const handleUpdateState = useCallback(async (updater) => {
+    const next = await updateState(updater);
+    setState(next);
+    return next;
+  }, []);
+
+  const handleReplaceState = useCallback(async (raw) => {
+    const next = await saveState(raw);
+    setState(next);
+    return next;
+  }, []);
+
+  const handleResetAll = useCallback(async () => {
+    const fresh = await resetState();
+    setPreviewThemeMode(null);
+    setState(fresh);
+  }, []);
+
+  const activeThemeMode = previewThemeMode || state?.settings?.themeMode || 'system';
+  const colorScheme = getS2ColorScheme(activeThemeMode);
+  const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const activeSection = state?.settings?.activeSection || 'home';
+
+  const setActiveSection = useCallback(
+    async (sectionId) => {
+      await handleUpdateState((draft) => {
+        draft.settings.activeSection = sectionId;
+      });
+      window.scrollTo(0, 0);
+    },
+    [handleUpdateState]
+  );
+
+  useEffect(() => {
+    if (state?.onboardingCompleted) {
+      window.scrollTo(0, 0);
+    }
+  }, [state?.onboardingCompleted]);
+
+  const navTabs = [
+    { id: 'home', label: 'Home', icon: HomeIcon, count: null },
+    { id: 'leads', label: 'Leads', icon: UserGroup, count: (state?.leads || []).length },
+    { id: 'todos', label: 'To-Do', icon: CheckBoxIcon, count: (state?.todos || []).filter((t) => !t.done).length },
+    {
+      id: 'reminders',
+      label: 'Reminders',
+      icon: Bell,
+      count: (state?.reminders || []).filter((r) => !r.done).length
+    },
+    { id: 'notes', label: 'Notes', icon: FileText, count: (state?.notes || []).length }
+  ];
+
+  return (
+    <Provider background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
+      {!state ? null : !state.onboardingCompleted ? (
+        <Onboarding
+          initialState={state || DEFAULT_STATE}
+          onPreviewTheme={setPreviewThemeMode}
+          showToast={showToast}
+          onComplete={async (draft) => {
+            setPreviewThemeMode(null);
+            await handleReplaceState(draft);
+          }}
+        />
+      ) : (
+        <div className={style({ display: 'flex', flexDirection: 'column', minHeight: 'screen' })}>
+          {/* Unified sticky top navigation stack: Top Navbar + Section Sub-Navbar */}
+          <div
+            className={style({
+              position: 'sticky',
+              top: 0,
+              zIndex: 40,
+              width: 'full',
+              boxShadow: 'elevated'
+            })}
+          >
+            <header
+              className={style({
+                width: 'full',
+                backgroundColor: 'base',
+                borderBottomWidth: 1,
+                borderBottomStyle: 'solid',
+                borderBottomColor: 'gray-300'
+              })}
+            >
+              <div
+                className={style({
+                  width: 'full',
+                  paddingX: 24,
+                  paddingY: 12,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 16,
+                  flexWrap: 'wrap'
+                })}
+              >
+                {/* Left: User mini card */}
+                <ActionButton
+                  size="M"
+                  aria-label="Open profile card"
+                  onPress={() => setModal({ type: 'profile' })}
+                >
+                  {state.profile?.avatar?.type === 'upload' && state.profile?.avatar?.value ? (
+                    <S2Avatar src={state.profile.avatar.value} alt={state.profile?.name || 'Profile'} />
+                  ) : (() => {
+                    const TopIcon =
+                      (state.profile?.avatar?.type === 'preset' && PRESET_AVATAR_ICONS[state.profile.avatar.value]) ||
+                      User;
+                    return <TopIcon />;
+                  })()}
+                  <Text>{state.profile?.name || 'Profile'}</Text>
+                </ActionButton>
+
+                {/* Center: Smart Search */}
+                <TopbarSearch state={state} showToast={showToast} />
+
+                {/* Right: Quick vCard, Add Link, Theme & Settings */}
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                  <Button
+                    variant="accent"
+                    size="S"
+                    onPress={() => {
+                      downloadTextFile(`${safeName}.vcf`, buildVCardString(state, { compact: false }));
+                      showToast('vCard (.vcf) downloaded!', 'positive');
+                    }}
+                  >
+                    <Download />
+                    <Text>Quick vCard</Text>
+                  </Button>
+
+                  <Button variant="secondary" size="S" onPress={() => setModal({ type: 'add-link' })}>
+                    <Add />
+                    <Text>Add Link</Text>
+                  </Button>
+
+                  <ActionButton
+                    isQuiet
+                    aria-label="Toggle Light, Dark, or System theme"
+                    onPress={async () => {
+                      const nextMode = nextThemeMode(state.settings.themeMode);
+                      await handleUpdateState((draft) => {
+                        draft.settings.themeMode = nextMode;
+                      });
+                      const label =
+                        nextMode === 'system' ? 'System Auto' : nextMode === 'dark' ? 'Spectrum Dark' : 'Spectrum Light';
+                      showToast(`Theme: ${label}`);
+                    }}
+                  >
+                    <Contrast />
+                  </ActionButton>
+                  <ActionButton
+                    isQuiet
+                    aria-label="Open settings"
+                    onPress={() => setModal({ type: 'settings', tab: 'profile' })}
+                  >
+                    <Settings />
+                  </ActionButton>
+                </div>
+              </div>
+            </header>
+
+            {/* Second Sticky Bar: Section Tabs (Home, Leads, To-Do, Reminders, Notes) */}
+            <nav
+              aria-label="Workspace sections"
+              className={style({
+                width: 'full',
+                backgroundColor: 'layer-1',
+                borderBottomWidth: 1,
+                borderBottomStyle: 'solid',
+                borderBottomColor: 'gray-300',
+                paddingX: 24,
+                paddingY: 8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                overflowX: 'auto'
+              })}
+            >
+              {navTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isSelected = activeSection === tab.id;
+                return (
+                  <Button
+                    key={tab.id}
+                    variant={isSelected ? 'accent' : 'secondary'}
+                    fillStyle={isSelected ? 'fill' : 'outline'}
+                    size="S"
+                    aria-current={isSelected ? 'page' : undefined}
+                    onPress={() => setActiveSection(tab.id)}
+                  >
+                    <Icon />
+                    <Text>{tab.label}</Text>
+                    {tab.count !== null && tab.count > 0 && (
+                      <Badge variant={isSelected ? 'neutral' : 'neutral'} fillStyle="subtle" size="S">
+                        {tab.count}
+                      </Badge>
+                    )}
+                  </Button>
+                );
+              })}
+            </nav>
+          </div>
+
+          <main
+            className={style({
+              width: 'full',
+              maxWidth: '[1680px]',
+              marginX: 'auto',
+              padding: 24,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16
+            })}
+          >
+            <section
+              aria-label="Workspace grid"
+              className={style({
+                display: 'grid',
+                gridTemplateColumns: '[repeat(12, minmax(0, 1fr))]',
+                gap: 16,
+                alignItems: 'stretch'
+              })}
+            >
+              {activeSection === 'home' && (
+                <HomeDashboard
+                  state={state}
+                  onUpdateState={handleUpdateState}
+                  onNavigate={setActiveSection}
+                  onOpenQuickAdd={(quickType) => setModal({ type: 'quick-add', quickType })}
+                  onOpenAddLink={() => setModal({ type: 'add-link' })}
+                  onOpenEditProfile={() => setModal({ type: 'settings', tab: 'profile' })}
+                  onOpenEditBiz={() => setModal({ type: 'biz-info' })}
+                  onOpenFullProfile={() => setModal({ type: 'profile' })}
+                  onOpenCardStudio={(cardType = 'business') => setModal({ type: 'studio', cardType })}
+                  onOpenLeadDetail={(leadId) => setModal({ type: 'lead-detail', leadId })}
+                  showToast={showToast}
+                />
+              )}
+
+              {activeSection === 'leads' && (
+                <LeadsWidget
+                  state={state}
+                  onUpdateState={handleUpdateState}
+                  onOpenServiceSettings={() => setModal({ type: 'settings', tab: 'services' })}
+                  onOpenLeadDetail={(leadId) => setModal({ type: 'lead-detail', leadId })}
+                  showToast={showToast}
+                  fullPage
+                />
+              )}
+
+              {activeSection === 'todos' && (
+                <TodosWidget state={state} onUpdateState={handleUpdateState} fullPage />
+              )}
+
+              {activeSection === 'reminders' && (
+                <RemindersWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} fullPage />
+              )}
+
+              {activeSection === 'notes' && (
+                <NotesWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} fullPage />
+              )}
+            </section>
+          </main>
+        </div>
+      )}
+
+      <ProfileCardModal
+        isOpen={modal?.type === 'profile'}
+        state={state || DEFAULT_STATE}
+        onClose={() => setModal(null)}
+        onOpenSettings={(tab = 'profile') => setModal({ type: 'settings', tab })}
+        onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'personal' })}
+        onOpenBizVault={() => setModal({ type: 'add-link' })}
+      />
+
+      <SettingsModal
+        isOpen={modal?.type === 'settings'}
+        state={state || DEFAULT_STATE}
+        initialTab={modal?.tab || 'profile'}
+        onClose={() => setModal(null)}
+        onUpdateState={handleUpdateState}
+        onReplaceState={handleReplaceState}
+        onResetAll={handleResetAll}
+        onRerunOnboarding={() =>
+          handleUpdateState((draft) => {
+            draft.onboardingCompleted = false;
+          })
+        }
+        onOpenBizVault={() => setModal({ type: 'biz-info' })}
+        onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'business' })}
+        showToast={showToast}
+      />
+
+      <BusinessVaultModal
+        isOpen={modal?.type === 'biz-info'}
+        state={state || DEFAULT_STATE}
+        onClose={() => setModal(null)}
+        onUpdateState={handleUpdateState}
+        onOpenAddLink={() => setModal({ type: 'add-link' })}
+        onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'business' })}
+        showToast={showToast}
+      />
+
+      <AddLinkModal
+        isOpen={modal?.type === 'add-link'}
+        state={state || DEFAULT_STATE}
+        onClose={() => setModal(null)}
+        onUpdateState={handleUpdateState}
+        showToast={showToast}
+      />
+
+      <CardStudioModal
+        isOpen={modal?.type === 'studio'}
+        state={state || DEFAULT_STATE}
+        initialCardType={modal?.cardType || 'business'}
+        onClose={() => setModal(null)}
+        onUpdateState={handleUpdateState}
+        onOpenBizVault={() => setModal({ type: 'biz-info' })}
+        onOpenProfileSettings={() => setModal({ type: 'settings', tab: 'profile' })}
+        showToast={showToast}
+      />
+
+      <LeadDetailModal
+        isOpen={modal?.type === 'lead-detail'}
+        state={state || DEFAULT_STATE}
+        leadId={modal?.leadId || null}
+        onClose={() => setModal(null)}
+        onUpdateState={handleUpdateState}
+        showToast={showToast}
+      />
+
+      <QuickAddModal
+        isOpen={modal?.type === 'quick-add'}
+        quickType={modal?.quickType || null}
+        state={state || DEFAULT_STATE}
+        onClose={() => setModal(null)}
+        onUpdateState={handleUpdateState}
+        showToast={showToast}
+      />
+
+      <ToastContainer placement="bottom" />
+    </Provider>
+  );
+}

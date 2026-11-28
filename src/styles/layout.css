@@ -1,0 +1,135 @@
+/* Minimal structural helpers for box sizing and the 3D card stage / QR frame */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+.biz-card-stage {
+  perspective: 1200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.biz-card-3d {
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1.75 / 1;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.biz-card-3d.flipped {
+  transform: rotateY(180deg);
+}
+
+.biz-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.biz-card-face::before {
+  content: "";
+  position: absolute;
+  top: -35%;
+  right: -15%;
+  width: 68%;
+  height: 90%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 68%);
+  pointer-events: none;
+}
+
+.biz-card-face::after {
+  content: "";
+  position: absolute;
+  bottom: -48px;
+  right: -48px;
+  width: 170px;
+  height: 170px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.biz-card-face > * {
+  position: relative;
+  z-index: 1;
+}
+
+.biz-card-back {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.biz-card-face.style-funky-m3 {
+  background: linear-gradient(135deg, #1d3fd1 0%, #3b63fb 55%, #5c5ce0 100%);
+  color: #ffffff;
+}
+
+.biz-card-face.style-tonal-light {
+  background: linear-gradient(135deg, #ffffff 0%, #edf2fb 100%);
+  color: #131620;
+  border-color: rgba(19, 22, 32, 0.14);
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.biz-card-face.style-tonal-light::before {
+  background: radial-gradient(circle, rgba(59, 99, 251, 0.1) 0%, rgba(59, 99, 251, 0) 70%);
+}
+
+.biz-card-face.style-tonal-light::after {
+  border-color: rgba(39, 77, 234, 0.12);
+}
+
+.biz-card-face.style-sleek-dark {
+  background: linear-gradient(135deg, #0c0e14 0%, #171b26 60%, #1f2636 100%);
+  color: #f4f6fb;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.biz-card-face.style-pop-lime {
+  background: linear-gradient(135deg, #0f3d68 0%, #0b6b72 60%, #158b83 100%);
+  color: #ffffff;
+}
+
+.qr-frame {
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 10px;
+  display: inline-flex;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biz-card-3d {
+    transition: opacity 120ms linear;
+  }
+}

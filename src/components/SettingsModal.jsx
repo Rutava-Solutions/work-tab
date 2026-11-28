@@ -1,0 +1,721 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ActionButton,
+  Badge,
+  Button,
+  Content,
+  Dialog,
+  DialogContainer,
+  FileTrigger,
+  Footer,
+  Heading,
+  InlineAlert,
+  Picker,
+  PickerItem,
+  Radio,
+  RadioGroup,
+  Switch,
+  Text,
+  TextField,
+  ToggleButton
+} from '@react-spectrum/s2';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import Add from '@react-spectrum/s2/icons/Add';
+import Briefcase from '@react-spectrum/s2/icons/Briefcase';
+import Camera from '@react-spectrum/s2/icons/Camera';
+import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
+import Contrast from '@react-spectrum/s2/icons/Contrast';
+import DataSettings from '@react-spectrum/s2/icons/DataSettings';
+import Delete from '@react-spectrum/s2/icons/Delete';
+import Download from '@react-spectrum/s2/icons/Download';
+import LinkIcon from '@react-spectrum/s2/icons/Link';
+import Percentage from '@react-spectrum/s2/icons/Percentage';
+import Refresh from '@react-spectrum/s2/icons/Refresh';
+import Tag from '@react-spectrum/s2/icons/Tag';
+import Upload from '@react-spectrum/s2/icons/Upload';
+import User from '@react-spectrum/s2/icons/User';
+import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import UserLock from '@react-spectrum/s2/icons/UserLock';
+import { CURRENCIES, formatMoney } from '../utils/currency.js';
+import { PRESET_AVATARS, compressSquareImage } from '../utils/image.js';
+import {
+  PERMISSION_DEFINITIONS,
+  getPermissionsStatus,
+  removeOptionalPermission,
+  requestOptionalPermission
+} from '../utils/permissions.js';
+import { makeId } from '../utils/storage.js';
+import { THEME_MODES } from '../utils/theme.js';
+import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
+
+const SETTINGS_SECTIONS = [
+  { id: 'profile', label: 'Profile', icon: User },
+  { id: 'services', label: 'Products & Services', icon: Tag },
+  { id: 'currency', label: 'Currency & CRM', icon: Percentage },
+  { id: 'appearance', label: 'Appearance & Clock', icon: Contrast },
+  { id: 'permissions', label: 'Permissions', icon: UserLock },
+  { id: 'business', label: 'Business & Cards', icon: Briefcase },
+  { id: 'backup', label: 'Backup & Reset', icon: DataSettings }
+];
+
+export function SettingsModal({
+  isOpen,
+  state,
+  initialTab = 'profile',
+  onClose,
+  onUpdateState,
+  onReplaceState,
+  onResetAll,
+  onRerunOnboarding,
+  onOpenBizVault,
+  onOpenCardStudio,
+  showToast
+}) {
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [name, setName] = useState(state.profile?.name || '');
+  const [email, setEmail] = useState(state.profile?.email || '');
+  const [phone, setPhone] = useState(state.profile?.phone || '');
+  const [tagline, setTagline] = useState(state.profile?.tagline || '');
+  const [svcName, setSvcName] = useState('');
+  const [svcType, setSvcType] = useState('service');
+  const [svcPrice, setSvcPrice] = useState('');
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [permState, setPermState] = useState({
+    isExtensionContext: true,
+    permissions: { storage: true, alarms: true, search: true, notifications: false }
+  });
+
+  useEffect(() => {
+    setActiveTab(initialTab || 'profile');
+    setConfirmReset(false);
+  }, [initialTab, isOpen]);
+
+  useEffect(() => {
+    setName(state.profile?.name || '');
+    setEmail(state.profile?.email || '');
+    setPhone(state.profile?.phone || '');
+    setTagline(state.profile?.tagline || '');
+  }, [state.profile]);
+
+  useEffect(() => {
+    if (isOpen) {
+      getPermissionsStatus().then(setPermState);
+    }
+  }, [isOpen]);
+
+  const handleAvatarFiles = async (files) => {
+    const file = files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressSquareImage(file, 256);
+      await onUpdateState((draft) => {
+        draft.profile.avatar = { type: 'upload', value: dataUrl };
+      });
+      showToast('Avatar updated!', 'positive');
+    } catch (err) {
+      showToast(err.message || 'Could not update avatar', 'negative');
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!name.trim()) return showToast('Name cannot be empty.', 'negative');
+    await onUpdateState((draft) => {
+      draft.profile.name = name.trim();
+      draft.profile.email = email.trim();
+      draft.profile.phone = phone.trim();
+      draft.profile.tagline = tagline.trim();
+    });
+    showToast('Profile saved!', 'positive');
+  };
+
+  const handleExportJson = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ronys-new-tab-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Backup downloaded!', 'positive');
+  };
+
+  const handleImportFiles = async (files) => {
+    const file = files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+      await onReplaceState(parsed);
+      showToast('Backup restored!', 'positive');
+    } catch {
+      showToast('Invalid backup JSON file.', 'negative');
+    }
+  };
+
+  const currency = state.settings?.currency || 'USD';
+
+  return (
+    <DialogContainer onDismiss={onClose}>
+      {isOpen && (
+        <Dialog size="L" isDismissible>
+          <Heading>Settings &amp; Preferences</Heading>
+          <Content>
+            <div
+              className={style({
+                display: 'grid',
+                gridTemplateColumns: { default: '1fr', sm: '[210px minmax(0, 1fr)]' },
+                gap: 20,
+                alignItems: 'start'
+              })}
+            >
+              {/* Left Sidebar Options */}
+              <nav
+                aria-label="Settings sections"
+                className={style({
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  padding: 8,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1',
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: 'gray-200'
+                })}
+              >
+                {SETTINGS_SECTIONS.map((sec) => {
+                  const Icon = sec.icon;
+                  const active = activeTab === sec.id;
+                  return (
+                    <ActionButton
+                      key={sec.id}
+                      isQuiet={!active}
+                      aria-current={active ? 'page' : undefined}
+                      styles={style({ width: 'full', justifyContent: 'start' })}
+                      onPress={() => {
+                        setActiveTab(sec.id);
+                        setConfirmReset(false);
+                      }}
+                    >
+                      <Icon />
+                      <Text>{sec.label}</Text>
+                    </ActionButton>
+                  );
+                })}
+              </nav>
+
+              {/* Right Content Section */}
+              <section aria-label="Active setting section" className={style({ minWidth: 0 })}>
+                {activeTab === 'profile' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                    <div
+                      className={style({
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 16,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1'
+                      })}
+                    >
+                      <Avatar profile={state.profile} size={64} />
+                      <div className={style({ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 12 })}>
+                        <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                          <FileTrigger acceptedFileTypes={['image/*']} onSelect={handleAvatarFiles}>
+                            <Button variant="secondary" size="S">
+                              <Camera />
+                              <Text>Upload Photo</Text>
+                            </Button>
+                          </FileTrigger>
+                          <Button
+                            variant="secondary"
+                            fillStyle="outline"
+                            size="S"
+                            onPress={() =>
+                              onUpdateState((draft) => {
+                                draft.profile.avatar = { type: 'initials', value: '' };
+                              })
+                            }
+                          >
+                            Use Initials
+                          </Button>
+                        </div>
+                        <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
+                          {PRESET_AVATARS.map((key) => {
+                            const PresetIcon = PRESET_AVATAR_ICONS[key];
+                            return (
+                              <ToggleButton
+                                key={key}
+                                size="S"
+                                aria-label={`Select ${key} avatar`}
+                                isSelected={state.profile.avatar.type === 'preset' && state.profile.avatar.value === key}
+                                onChange={() =>
+                                  onUpdateState((draft) => {
+                                    draft.profile.avatar = { type: 'preset', value: key };
+                                  })
+                                }
+                              >
+                                <PresetIcon />
+                              </ToggleButton>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 })}>
+                      <TextField label="Name" value={name} onChange={setName} />
+                      <TextField label="Email" type="email" value={email} onChange={setEmail} />
+                      <TextField label="Personal Phone" type="tel" value={phone} onChange={setPhone} placeholder="+1 555 000 1234" />
+                      <TextField label="Tagline / Bio" value={tagline} onChange={setTagline} />
+                    </div>
+                    <div>
+                      <Button variant="accent" size="S" onPress={handleSaveProfile}>
+                        Save Profile
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'services' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const trimmed = svcName.trim();
+                        if (!trimmed) return showToast('Enter a product or service name.', 'negative');
+                        await onUpdateState((draft) => {
+                          draft.services = draft.services || [];
+                          draft.services.push({
+                            id: makeId('svc'),
+                            name: trimmed,
+                            type: svcType,
+                            price: svcPrice.trim()
+                          });
+                        });
+                        setSvcName('');
+                        setSvcPrice('');
+                        showToast('Added to Products & Services!', 'positive');
+                      }}
+                      className={style({
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                        gap: 12,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        alignItems: 'end'
+                      })}
+                    >
+                      <TextField
+                        label="Product / Service Name"
+                        placeholder="UI/UX Audit, SaaS Plan..."
+                        value={svcName}
+                        onChange={setSvcName}
+                        isRequired
+                      />
+                      <Picker label="Category" selectedKey={svcType} onSelectionChange={(k) => setSvcType(String(k))}>
+                        <PickerItem id="service">Service</PickerItem>
+                        <PickerItem id="product">Product</PickerItem>
+                      </Picker>
+                      <TextField
+                        label="Price / Rate (Optional)"
+                        placeholder="e.g. 2500"
+                        value={svcPrice}
+                        onChange={setSvcPrice}
+                      />
+                      <Button type="submit" variant="accent">
+                        <Add />
+                        <Text>Add Item</Text>
+                      </Button>
+                    </form>
+
+                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '[240px]', overflowY: 'auto' })}>
+                      {(state.services || []).length === 0 ? (
+                        <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+                          <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                            No products or services yet. Add offerings above to tag incoming leads.
+                          </Text>
+                        </div>
+                      ) : (
+                        (state.services || []).map((svc) => (
+                          <div
+                            key={svc.id}
+                            className={style({
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: 12,
+                              paddingX: 12,
+                              paddingY: 8,
+                              borderRadius: 'lg',
+                              backgroundColor: 'layer-1'
+                            })}
+                          >
+                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                              <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{svc.name}</Text>
+                              <Badge variant="neutral" fillStyle="subtle" size="S">
+                                {svc.type === 'product' ? 'Product' : 'Service'}
+                              </Badge>
+                              {svc.price && (
+                                <Badge variant="accent" fillStyle="subtle" size="S">
+                                  {formatMoney(svc.price, currency)}
+                                </Badge>
+                              )}
+                            </div>
+                            <ActionButton
+                              isQuiet
+                              size="S"
+                              aria-label={`Remove ${svc.name}`}
+                              onPress={() =>
+                                onUpdateState((draft) => {
+                                  draft.services = (draft.services || []).filter((x) => x.id !== svc.id);
+                                })
+                              }
+                            >
+                              <Delete />
+                            </ActionButton>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'currency' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                    <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
+                      <Picker
+                        label="Default Currency for Leads & Stats"
+                        selectedKey={currency}
+                        onSelectionChange={(k) => {
+                          const code = String(k);
+                          onUpdateState((draft) => {
+                            draft.settings.currency = code;
+                          });
+                          showToast(`Currency updated to ${code}`, 'positive');
+                        }}
+                      >
+                        {CURRENCIES.map((c) => (
+                          <PickerItem key={c.id} id={c.id}>
+                            {c.label}
+                          </PickerItem>
+                        ))}
+                      </Picker>
+                      <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                        Sample deal formatting: {formatMoney(2500, currency)}
+                      </Text>
+                    </div>
+
+                    <RadioGroup
+                      label="Default Leads View"
+                      orientation="horizontal"
+                      value={state.settings?.leadsViewMode || 'kanban'}
+                      onChange={(val) =>
+                        onUpdateState((draft) => {
+                          draft.settings.leadsViewMode = val;
+                        })
+                      }
+                    >
+                      <Radio value="kanban">Kanban Board</Radio>
+                      <Radio value="list">List View</Radio>
+                    </RadioGroup>
+                  </div>
+                )}
+
+                {activeTab === 'appearance' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                    <RadioGroup
+                      label="Theme Mode"
+                      orientation="horizontal"
+                      value={state.settings.themeMode}
+                      onChange={(val) =>
+                        onUpdateState((draft) => {
+                          draft.settings.themeMode = val;
+                        })
+                      }
+                    >
+                      {THEME_MODES.map((m) => (
+                        <Radio key={m.id} value={m.id}>
+                          {m.label}
+                        </Radio>
+                      ))}
+                    </RadioGroup>
+
+                    <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 })}>
+                      <Picker
+                        label="Clock Format"
+                        selectedKey={state.settings.clockFormat}
+                        onSelectionChange={(key) =>
+                          onUpdateState((draft) => {
+                            draft.settings.clockFormat = String(key);
+                          })
+                        }
+                      >
+                        <PickerItem id="12h">12-hour (AM/PM)</PickerItem>
+                        <PickerItem id="24h">24-hour</PickerItem>
+                      </Picker>
+
+                      <Picker
+                        label="Default Web Search"
+                        selectedKey={state.settings.searchEngine}
+                        onSelectionChange={(key) =>
+                          onUpdateState((draft) => {
+                            draft.settings.searchEngine = String(key);
+                          })
+                        }
+                      >
+                        <PickerItem id="chrome-default">Chrome Default Engine</PickerItem>
+                        <PickerItem id="google">Google</PickerItem>
+                        <PickerItem id="duckduckgo">DuckDuckGo</PickerItem>
+                      </Picker>
+                    </div>
+
+                    <Switch
+                      isSelected={Boolean(state.settings.showSeconds)}
+                      onChange={(checked) =>
+                        onUpdateState((draft) => {
+                          draft.settings.showSeconds = checked;
+                        })
+                      }
+                    >
+                      Show seconds on clock
+                    </Switch>
+                  </div>
+                )}
+
+                {activeTab === 'permissions' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+                    {PERMISSION_DEFINITIONS.map((def) => {
+                      const granted = permState.permissions[def.key];
+                      return (
+                        <div
+                          key={def.key}
+                          className={style({
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            padding: 16,
+                            borderRadius: 'lg',
+                            backgroundColor: 'layer-1'
+                          })}
+                        >
+                          <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+                              <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{def.title}</Text>
+                              <Badge variant={granted ? 'positive' : 'notice'} fillStyle="subtle" size="S">
+                                {granted && <CheckmarkCircle />}
+                                <Text>{granted ? 'Granted' : 'Not Granted'}</Text>
+                              </Badge>
+                            </div>
+                            <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>{def.description}</Text>
+                          </div>
+                          {def.key === 'notifications' &&
+                            (granted ? (
+                              <Button
+                                variant="secondary"
+                                size="S"
+                                onPress={async () => {
+                                  await removeOptionalPermission('notifications');
+                                  setPermState(await getPermissionsStatus());
+                                  showToast('Desktop notifications disabled.');
+                                }}
+                              >
+                                Disable
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="accent"
+                                size="S"
+                                onPress={async () => {
+                                  const ok = await requestOptionalPermission('notifications');
+                                  setPermState(await getPermissionsStatus());
+                                  showToast(
+                                    ok ? 'Desktop notifications enabled!' : 'Permission declined.',
+                                    ok ? 'positive' : 'neutral'
+                                  );
+                                }}
+                              >
+                                Enable
+                              </Button>
+                            ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {activeTab === 'business' && (
+                  <InlineAlert variant="informative">
+                    <Heading>Business Info, Quick Links &amp; Shareable Cards</Heading>
+                    <Content>
+                      Keep all company details, links, vCard (.vcf), and custom business cards ready to copy or download in seconds.
+                      <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 })}>
+                        <Button
+                          variant="secondary"
+                          size="S"
+                          onPress={() => {
+                            onClose();
+                            onOpenBizVault();
+                          }}
+                        >
+                          <LinkIcon />
+                          <Text>Edit Business Info</Text>
+                        </Button>
+                        <Button
+                          variant="accent"
+                          size="S"
+                          onPress={() => {
+                            onClose();
+                            onOpenCardStudio();
+                          }}
+                        >
+                          <UserAvatar />
+                          <Text>Open Business Card Studio</Text>
+                        </Button>
+                      </div>
+                    </Content>
+                  </InlineAlert>
+                )}
+
+                {activeTab === 'backup' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+                    <div
+                      className={style({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1'
+                      })}
+                    >
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Export Local Backup (JSON)</Text>
+                        <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                          Download all profile, business links, leads, todos, reminders, and notes.
+                        </Text>
+                      </div>
+                      <Button variant="secondary" size="S" onPress={handleExportJson}>
+                        <Download />
+                        <Text>Export JSON</Text>
+                      </Button>
+                    </div>
+
+                    <div
+                      className={style({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1'
+                      })}
+                    >
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Import Backup (JSON)</Text>
+                        <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                          Restore from a previously exported backup file.
+                        </Text>
+                      </div>
+                      <FileTrigger acceptedFileTypes={['application/json']} onSelect={handleImportFiles}>
+                        <Button variant="secondary" fillStyle="outline" size="S">
+                          <Upload />
+                          <Text>Import JSON</Text>
+                        </Button>
+                      </FileTrigger>
+                    </div>
+
+                    <div
+                      className={style({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1'
+                      })}
+                    >
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Re-run Onboarding Wizard</Text>
+                        <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                          Walk through theme, profile card, and permissions setup again.
+                        </Text>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        fillStyle="outline"
+                        size="S"
+                        onPress={async () => {
+                          onClose();
+                          await onRerunOnboarding();
+                        }}
+                      >
+                        <Refresh />
+                        <Text>Run Onboarding</Text>
+                      </Button>
+                    </div>
+
+                    <div
+                      className={style({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'negative-subtle'
+                      })}
+                    >
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Reset Everything</Text>
+                        <Text styles={style({ font: 'body-sm' })}>Clears all local storage data and starts fresh.</Text>
+                      </div>
+                      {!confirmReset ? (
+                        <Button variant="negative" size="S" onPress={() => setConfirmReset(true)}>
+                          <Delete />
+                          <Text>Reset Data</Text>
+                        </Button>
+                      ) : (
+                        <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                          <Button variant="secondary" size="S" onPress={() => setConfirmReset(false)}>
+                            Cancel
+                          </Button>
+                          <Button
+                            variant="negative"
+                            size="S"
+                            onPress={async () => {
+                              onClose();
+                              await onResetAll();
+                            }}
+                          >
+                            Confirm Reset
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+            </div>
+          </Content>
+          <Footer>
+            <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
+              <Button variant="secondary" onPress={onClose}>
+                Done
+              </Button>
+            </div>
+          </Footer>
+        </Dialog>
+      )}
+    </DialogContainer>
+  );
+}

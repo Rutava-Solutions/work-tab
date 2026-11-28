@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Rony's New Tab",
+  "version": "1.0.0",
+  "description": "Funky Material 3 new tab workspace with onboarding, profile card, clock, search, to-dos, reminders, notes, business link vault, business card generator, and vCard sharing.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "search"
+  ],
+  "optional_permissions": [
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  }
+}

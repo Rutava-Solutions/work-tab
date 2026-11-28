@@ -1,0 +1,571 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Badge,
+  Button,
+  ButtonGroup,
+  Content,
+  Divider,
+  FileTrigger,
+  Heading,
+  InlineAlert,
+  ProgressBar,
+  Radio,
+  RadioGroup,
+  SegmentedControl,
+  SegmentedControlItem,
+  Text,
+  TextField,
+  ToggleButton
+} from '@react-spectrum/s2';
+import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import Bell from '@react-spectrum/s2/icons/Bell';
+import Camera from '@react-spectrum/s2/icons/Camera';
+import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
+import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
+import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
+import ImageAdd from '@react-spectrum/s2/icons/ImageAdd';
+import { PRESET_AVATARS, compressLogoImage, compressSquareImage } from '../utils/image.js';
+import {
+  PERMISSION_DEFINITIONS,
+  getPermissionsStatus,
+  requestOptionalPermission
+} from '../utils/permissions.js';
+import { makeId } from '../utils/storage.js';
+import { THEME_MODES } from '../utils/theme.js';
+import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
+
+export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast }) {
+  const [step, setStep] = useState(1);
+  const [draft, setDraft] = useState(() => structuredClone(initialState));
+  const [permState, setPermState] = useState({
+    isExtensionContext: true,
+    permissions: { storage: true, alarms: true, search: true, notifications: false }
+  });
+
+  useEffect(() => {
+    getPermissionsStatus().then(setPermState);
+  }, []);
+
+  const updateSettings = (patch) => {
+    setDraft((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } }));
+    if (patch.themeMode && onPreviewTheme) {
+      onPreviewTheme(patch.themeMode);
+    }
+  };
+
+  const updateProfile = (patch) => {
+    setDraft((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
+  };
+
+  const updateBusiness = (patch) => {
+    setDraft((prev) => ({ ...prev, business: { ...prev.business, ...patch } }));
+  };
+
+  const handleAvatarFiles = async (files) => {
+    const file = files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressSquareImage(file, 256);
+      updateProfile({ avatar: { type: 'upload', value: dataUrl } });
+    } catch (err) {
+      showToast(err.message || 'Could not load image', 'negative');
+    }
+  };
+
+  const handleLogoFiles = async (files) => {
+    const file = files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressLogoImage(file);
+      updateBusiness({ logoDataUrl: dataUrl });
+    } catch (err) {
+      showToast(err.message || 'Could not load business logo', 'negative');
+    }
+  };
+
+  const handleRequestNotifications = async () => {
+    const granted = await requestOptionalPermission('notifications');
+    const updated = await getPermissionsStatus();
+    setPermState(updated);
+    showToast(
+      granted ? 'Notifications enabled!' : 'Notifications stayed off (you can enable later).',
+      granted ? 'positive' : 'neutral'
+    );
+  };
+
+  const finish = async (skipBiz = false) => {
+    const finalDraft = structuredClone(draft);
+    if (skipBiz) {
+      finalDraft.business.companyName = '';
+      finalDraft.business.role = '';
+    }
+    finalDraft.onboardingCompleted = true;
+    await onComplete(finalDraft);
+  };
+
+  const handleNext = async () => {
+    if (step === 2) {
+      const name = draft.profile.name.trim();
+      const email = draft.profile.email.trim();
+      if (!name) {
+        showToast('Please enter your name for your profile card.', 'negative');
+        return;
+      }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Please enter a valid email address.', 'negative');
+        return;
+      }
+      updateProfile({
+        name,
+        email,
+        tagline: draft.profile.tagline.trim()
+      });
+      setPermState(await getPermissionsStatus());
+    }
+
+    if (step < 4) {
+      setStep((s) => s + 1);
+    } else {
+      await finish(false);
+    }
+  };
+
+  const primaryLinkUrl = draft.business.links?.[0]?.url || '';
+  const notifGranted = permState.permissions.notifications;
+
+  return (
+    <section
+      aria-label="Onboarding setup"
+      className={style({
+        minHeight: 'screen',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 24
+      })}
+    >
+      <div
+        className={style({
+          width: 'full',
+          maxWidth: '[660px]',
+          backgroundColor: 'layer-2',
+          borderRadius: 'xl',
+          borderWidth: 1,
+          borderStyle: 'solid',
+          borderColor: 'gray-200',
+          boxShadow: 'elevated',
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column'
+        })}
+      >
+        <div className={style({ padding: 24, backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
+          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
+            <Badge variant="accent" fillStyle="subtle">
+              Rony&apos;s New Tab
+            </Badge>
+            <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>Step {step} of 4</Text>
+          </div>
+          <ProgressBar
+            aria-label="Onboarding progress"
+            value={(step / 4) * 100}
+            styles={style({ width: 'full' })}
+          />
+        </div>
+
+        <Divider size="S" />
+
+        <div className={style({ padding: 24, display: 'flex', flexDirection: 'column', gap: 20 })}>
+          {step === 1 && (
+            <>
+              <div>
+                <Heading level={1} styles={style({ font: 'heading-lg', margin: 0 })}>
+                  Choose your Spectrum theme
+                </Heading>
+                <Text styles={style({ font: 'body', color: 'neutral-subdued', display: 'block', marginTop: 4 })}>
+                  Select Light, Dark, or follow your system preference. You can change this anytime.
+                </Text>
+              </div>
+
+              <RadioGroup
+                label="Color Scheme"
+                value={draft.settings.themeMode}
+                onChange={(val) => updateSettings({ themeMode: val })}
+              >
+                {THEME_MODES.map((m) => (
+                  <Radio key={m.id} value={m.id}>
+                    {m.label}
+                  </Radio>
+                ))}
+              </RadioGroup>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div>
+                <Heading level={1} styles={style({ font: 'heading-lg', margin: 0 })}>
+                  Create your Profile Card
+                </Heading>
+                <Text styles={style({ font: 'body', color: 'neutral-subdued', display: 'block', marginTop: 4 })}>
+                  Used for your personal greeting, top-bar card, and pre-filling your shareable business card.
+                </Text>
+              </div>
+
+              <div
+                className={style({
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 16,
+                  padding: 16,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1',
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: 'gray-200'
+                })}
+              >
+                <Avatar profile={draft.profile} size={64} />
+                <div className={style({ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 12 })}>
+                  <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                    <FileTrigger acceptedFileTypes={['image/*']} onSelect={handleAvatarFiles}>
+                      <Button variant="secondary" size="S">
+                        <Camera />
+                        <Text>Upload Photo</Text>
+                      </Button>
+                    </FileTrigger>
+                    <Button
+                      variant="secondary"
+                      fillStyle="outline"
+                      size="S"
+                      onPress={() => updateProfile({ avatar: { type: 'initials', value: '' } })}
+                    >
+                      Use Initials
+                    </Button>
+                  </div>
+                  <div className={style({ display: 'flex', flexWrap: 'wrap', gap: 8 })}>
+                    {PRESET_AVATARS.map((key) => {
+                      const PresetIcon = PRESET_AVATAR_ICONS[key];
+                      return (
+                        <ToggleButton
+                          key={key}
+                          size="S"
+                          aria-label={`Select ${key} avatar`}
+                          isSelected={draft.profile.avatar.type === 'preset' && draft.profile.avatar.value === key}
+                          onChange={() => updateProfile({ avatar: { type: 'preset', value: key } })}
+                        >
+                          <PresetIcon />
+                        </ToggleButton>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 })}>
+                <TextField
+                  label="Your Name"
+                  isRequired
+                  placeholder="e.g. Rony Sharma"
+                  value={draft.profile.name}
+                  onChange={(val) => updateProfile({ name: val })}
+                />
+                <TextField
+                  label="Email Address"
+                  type="email"
+                  isRequired
+                  placeholder="e.g. rony@studio.dev"
+                  value={draft.profile.email}
+                  onChange={(val) => updateProfile({ email: val })}
+                />
+                <TextField
+                  label="Personal Phone (Optional)"
+                  type="tel"
+                  placeholder="e.g. +1 555 000 1234"
+                  value={draft.profile.phone || ''}
+                  onChange={(val) => updateProfile({ phone: val })}
+                />
+                <TextField
+                  label="Short Bio / Tagline"
+                  placeholder="Product Designer, Builder"
+                  value={draft.profile.tagline}
+                  onChange={(val) => updateProfile({ tagline: val })}
+                />
+              </div>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <div>
+                <Heading level={1} styles={style({ font: 'heading-lg', margin: 0 })}>
+                  Permissions &amp; Setup Check
+                </Heading>
+                <Text styles={style({ font: 'body', color: 'neutral-subdued', display: 'block', marginTop: 4 })}>
+                  Review what this extension uses so your reminders, search, and offline storage work smoothly.
+                </Text>
+              </div>
+
+              <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+                {PERMISSION_DEFINITIONS.map((def) => {
+                  const isGranted = permState.permissions[def.key];
+                  return (
+                    <div
+                      key={def.key}
+                      className={style({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
+                      })}
+                    >
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+                        <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+                          <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{def.title}</Text>
+                          <Badge variant={isGranted ? 'positive' : 'notice'} fillStyle="subtle" size="S">
+                            {isGranted && <CheckmarkCircle />}
+                            <Text>{isGranted ? 'Granted' : def.optional ? 'Optional' : 'Extension API'}</Text>
+                          </Badge>
+                        </div>
+                        <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>{def.description}</Text>
+                      </div>
+                      {def.key === 'notifications' && !isGranted && (
+                        <Button variant="accent" size="S" onPress={handleRequestNotifications}>
+                          <Bell />
+                          <Text>Enable</Text>
+                        </Button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {!permState.isExtensionContext ? (
+                <InlineAlert variant="informative">
+                  <Heading>Preview Mode</Heading>
+                  <Content>
+                    Chrome API permissions activate once you load the built extension in chrome://extensions.
+                  </Content>
+                </InlineAlert>
+              ) : notifGranted ? (
+                <InlineAlert variant="positive">
+                  <Heading>Desktop notifications enabled</Heading>
+                  <Content>Timed reminders will alert you even when no new tab is open.</Content>
+                </InlineAlert>
+              ) : (
+                <InlineAlert variant="neutral">
+                  <Heading>Optional notifications skipped</Heading>
+                  <Content>
+                    In-tab reminder badges still work, and you can enable desktop popups anytime in Settings.
+                  </Content>
+                </InlineAlert>
+              )}
+            </>
+          )}
+
+          {step === 4 && (
+            <>
+              <div>
+                <Heading level={1} styles={style({ font: 'heading-lg', margin: 0 })}>
+                  Quick Business Setup (Optional)
+                </Heading>
+                <Text styles={style({ font: 'body', color: 'neutral-subdued', display: 'block', marginTop: 4 })}>
+                  Save your business logo, info, and go-to link so your Business Card and Share Kit are ready immediately.
+                </Text>
+              </div>
+
+              <div
+                className={style({
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: 16,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1',
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: 'gray-200'
+                })}
+              >
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 12 })}>
+                  {draft.business.logoDataUrl ? (
+                    <div
+                      style={{
+                        width: draft.business.logoShape === 'rectangle' ? 108 : 52,
+                        height: 52,
+                        borderRadius: 10,
+                        background: 'rgba(255,255,255,0.92)',
+                        padding: draft.business.logoShape === 'rectangle' ? '4px 8px' : 0,
+                        overflow: 'hidden',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}
+                    >
+                      <img
+                        src={draft.business.logoDataUrl}
+                        alt="Business logo"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: draft.business.logoShape === 'rectangle' ? 'contain' : 'cover',
+                          display: 'block'
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        width: draft.business.logoShape === 'rectangle' ? 108 : 52,
+                        height: 52
+                      }}
+                      className={style({
+                        borderRadius: 'lg',
+                        backgroundColor: 'accent-subtle',
+                        color: 'accent-1100',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        font: 'title-sm',
+                        fontWeight: 'bold'
+                      })}
+                    >
+                      {(draft.business.companyName || 'LOGO').slice(0, 4).toUpperCase()}
+                    </div>
+                  )}
+
+                  <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                    <FileTrigger acceptedFileTypes={['image/*']} onSelect={handleLogoFiles}>
+                      <Button variant="secondary" size="S">
+                        <ImageAdd />
+                        <Text>Upload Logo</Text>
+                      </Button>
+                    </FileTrigger>
+                    {draft.business.logoDataUrl && (
+                      <Button
+                        variant="secondary"
+                        fillStyle="outline"
+                        size="S"
+                        onPress={() => updateBusiness({ logoDataUrl: '' })}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+                  <Text styles={style({ font: 'ui-sm', color: 'neutral-subdued' })}>Logo Shape</Text>
+                  <SegmentedControl
+                    aria-label="Business logo shape"
+                    selectedKey={draft.business.logoShape || 'square'}
+                    onSelectionChange={(k) => updateBusiness({ logoShape: String(k) })}
+                  >
+                    <SegmentedControlItem id="square">Square</SegmentedControlItem>
+                    <SegmentedControlItem id="rectangle">Rectangle</SegmentedControlItem>
+                  </SegmentedControl>
+                </div>
+              </div>
+
+              <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 })}>
+                <TextField
+                  label="Business / Brand Name"
+                  placeholder="e.g. Rony Creative Lab"
+                  value={draft.business.companyName}
+                  onChange={(val) => updateBusiness({ companyName: val })}
+                />
+                <TextField
+                  label="Role / Title"
+                  placeholder="e.g. Founder & Designer"
+                  value={draft.business.role}
+                  onChange={(val) => updateBusiness({ role: val })}
+                />
+                <TextField
+                  label="Website / Portfolio"
+                  type="url"
+                  placeholder="https://yourbrand.com"
+                  value={draft.business.website}
+                  onChange={(val) => updateBusiness({ website: val })}
+                />
+                <TextField
+                  label="Phone / WhatsApp"
+                  type="tel"
+                  placeholder="+1 555 234 5678"
+                  value={draft.business.phone}
+                  onChange={(val) => updateBusiness({ phone: val })}
+                />
+              </div>
+
+              <TextField
+                label="Primary Social / Booking Link (Optional)"
+                type="url"
+                placeholder="https://linkedin.com/in/yourname"
+                value={primaryLinkUrl}
+                onChange={(val) => {
+                  if (!val.trim()) {
+                    updateBusiness({ links: [] });
+                  } else if (draft.business.links.length === 0) {
+                    updateBusiness({
+                      links: [{ id: makeId('lnk'), label: 'Primary Link', url: val, category: 'social', pinned: true }]
+                    });
+                  } else {
+                    const nextLinks = [...draft.business.links];
+                    nextLinks[0] = { ...nextLinks[0], url: val };
+                    updateBusiness({ links: nextLinks });
+                  }
+                }}
+              />
+            </>
+          )}
+        </div>
+
+        <Divider size="S" />
+
+        <div
+          className={style({
+            paddingX: 24,
+            paddingY: 16,
+            backgroundColor: 'layer-1',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12
+          })}
+        >
+          <div>
+            {step > 1 ? (
+              <Button variant="secondary" fillStyle="outline" onPress={() => setStep((s) => Math.max(1, s - 1))}>
+                <ChevronLeft />
+                <Text>Back</Text>
+              </Button>
+            ) : (
+              <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>
+                Stored 100% locally in Chrome
+              </Text>
+            )}
+          </div>
+          <ButtonGroup>
+            {step === 4 && (
+              <Button variant="secondary" onPress={() => finish(true)}>
+                Skip for now
+              </Button>
+            )}
+            <Button variant="accent" onPress={handleNext}>
+              <Text>{step === 4 ? 'Launch New Tab' : 'Continue'}</Text>
+              <ChevronRight />
+            </Button>
+          </ButtonGroup>
+        </div>
+      </div>
+    </section>
+  );
+}
