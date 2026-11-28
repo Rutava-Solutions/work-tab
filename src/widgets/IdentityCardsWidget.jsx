@@ -4,10 +4,17 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Briefcase from '@react-spectrum/s2/icons/Briefcase';
 import Download from '@react-spectrum/s2/icons/Download';
 import Edit from '@react-spectrum/s2/icons/Edit';
+import ImageIcon from '@react-spectrum/s2/icons/Image';
+import Print from '@react-spectrum/s2/icons/Print';
 import User from '@react-spectrum/s2/icons/User';
 import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
 import { CardFace } from '../components/CardFace.jsx';
-import { buildVCardString, downloadTextFile } from '../utils/vcard.js';
+import {
+  buildVCardString,
+  downloadTextFile,
+  exportBusinessCardPdf,
+  exportBusinessCardPng
+} from '../utils/vcard.js';
 
 /**
  * Dual showcase displaying both Personal and Business cards in their actual visual
@@ -95,7 +102,15 @@ export function IdentityCardsWidget({
           <div className={style({ display: 'flex', gap: 4 })}>
             <ActionButton isQuiet size="S" aria-label="Edit business info" onPress={onEditBizInfo}>
               <Edit />
-              <Text>Edit</Text>
+            </ActionButton>
+            <ActionButton
+              isQuiet
+              size="S"
+              aria-label="Open Business Card Studio"
+              onPress={() => onOpenCardStudio('business')}
+            >
+              <UserAvatar />
+              <Text>Studio</Text>
             </ActionButton>
             <ActionButton
               size="S"
@@ -114,15 +129,31 @@ export function IdentityCardsWidget({
           <CardFace state={state} cardType="business" compact />
         </div>
 
-        <div className={style({ display: 'flex', gap: 8 })}>
+        <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 })}>
           <Button
             variant="accent"
             size="S"
-            styles={style({ flexGrow: 1 })}
-            onPress={() => onOpenCardStudio('business')}
+            aria-label="Download business card image"
+            onPress={async () => {
+              await exportBusinessCardPng(state, { side: 'front', cardType: 'business' });
+              showToast('Business card image (PNG) downloaded!', 'positive');
+            }}
           >
-            <UserAvatar />
-            <Text>Card Studio &amp; QR</Text>
+            <ImageIcon />
+            <Text>Download Image</Text>
+          </Button>
+          <Button
+            variant="secondary"
+            fillStyle="outline"
+            size="S"
+            aria-label="Download business card PDF"
+            onPress={async () => {
+              await exportBusinessCardPdf(state, { cardType: 'business' });
+              showToast('Print dialog opened — Save as PDF!', 'info');
+            }}
+          >
+            <Print />
+            <Text>Download PDF</Text>
           </Button>
         </div>
       </div>

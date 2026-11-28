@@ -144,9 +144,9 @@ function loadImg(src) {
 }
 
 /**
- * Render Front or Back of a Personal or Business Card onto a 1050x600 high-DPI PNG and trigger download.
+ * Render Front or Back of a Personal or Business Card onto a 1050x600 high-DPI canvas.
  */
-export async function exportBusinessCardPng(state, { side = 'front', qrPayload = '', cardType = 'business' } = {}) {
+async function renderBusinessCardCanvas(state, { side = 'front', qrPayload = '', cardType = 'business', styleOverride = '' } = {}) {
   const width = 1050;
   const height = 600;
   const canvas = document.createElement('canvas');
@@ -154,7 +154,8 @@ export async function exportBusinessCardPng(state, { side = 'front', qrPayload =
   canvas.height = height;
   const ctx = canvas.getContext('2d');
 
-  const styleId = state.business?.cardStyle || 'funky-m3';
+  const isPersonal = cardType === 'personal';
+  const styleId = styleOverride || (isPersonal ? 'sleek-dark' : state.business?.cardStyle || 'funky-m3');
   const pal = CARD_PALETTES[styleId] || CARD_PALETTES['funky-m3'];
 
   // Background gradient + ambient sheen
@@ -182,7 +183,6 @@ export async function exportBusinessCardPng(state, { side = 'front', qrPayload =
 
   const name = state.profile?.name || 'Your Name';
   const biz = state.business || {};
-  const isPersonal = cardType === 'personal';
   const email = isPersonal ? state.profile?.email || '' : biz.businessEmail || state.profile?.email || '';
 
   if (side === 'back') {
@@ -340,15 +340,126 @@ export async function exportBusinessCardPng(state, { side = 'front', qrPayload =
     }
   }
 
+  return canvas;
+}
+
+/**
+ * Download Front or Back of a Personal or Business Card as a high-DPI 1050x600 PNG.
+ */
+export async function exportBusinessCardPng(state, { side = 'front', qrPayload = '', cardType = 'business' } = {}) {
+  const canvas = await renderBusinessCardCanvas(state, { side, qrPayload, cardType });
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) return;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
+  const name = state.profile?.name || 'card';
   const safeName = (name || 'card').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   a.href = url;
-  a.download = `${safeName}-business-card-${side}.png`;
+  a.download = `${safeName}-${cardType}-card-${side}.png`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Render a 2-sided print-ready sheet (Front + Back QR) of the Personal or Business Card and trigger Chrome Print / Save as PDF.
+ */
+export async function exportBusinessCardPdf(state, { cardType = 'business', qrPayload = '' } = {}) {
+  const frontCanvas = await renderBusinessCardCanvas(state, { side: 'front', qrPayload, cardType });
+  const backCanvas = await renderBusinessCardCanvas(state, { side: 'back', qrPayload, cardType });
+  const frontUrl = frontCanvas.toDataURL('image/png');
+  const backUrl = backCanvas.toDataURL('image/png');
+  const titleName = cardType === 'personal' ? state.profile?.name || 'Personal Card' : state.business?.companyName || state.profile?.name || 'Business Card';
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${titleName.replace(/[<>&"]/g, '')} — Business Card</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+    .card-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      page-break-inside: avoid;
+    }
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    img {
+      width: 3.5in;
+      height: 2in;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      display: block;
+    }
+    @media print {
+      @page { size: A4; margin: 16mm; }
+      body { padding: 0; }
+      img { box-shadow: none; border: 1px solid #e2e8f0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="card-block">
+      <div class="label">Front</div>
+      <img src="${frontUrl}" alt="Card Front" />
+    </div>
+    <div class="card-block">
+      <div class="label">Back · Scan QR</div>
+      <img src="${backUrl}" alt="Card Back" />
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  iframe.srcdoc = html;
+
+  const prevTitle = document.title;
+  document.title = `${titleName} — Business Card`;
+
+  iframe.onload = () => {
+    try {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    } finally {
+      setTimeout(() => {
+        document.title = prevTitle;
+        iframe.remove();
+      }, 1500);
+    }
+  };
+  document.body.appendChild(iframe);
 }

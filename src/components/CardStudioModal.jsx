@@ -18,6 +18,7 @@ import Copy from '@react-spectrum/s2/icons/Copy';
 import Download from '@react-spectrum/s2/icons/Download';
 import Edit from '@react-spectrum/s2/icons/Edit';
 import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
+import Print from '@react-spectrum/s2/icons/Print';
 import Refresh from '@react-spectrum/s2/icons/Refresh';
 import Share from '@react-spectrum/s2/icons/Share';
 import User from '@react-spectrum/s2/icons/User';
@@ -26,6 +27,7 @@ import {
   buildShareBlurb,
   buildVCardString,
   downloadTextFile,
+  exportBusinessCardPdf,
   exportBusinessCardPng
 } from '../utils/vcard.js';
 import { CardFace } from './CardFace.jsx';
@@ -244,6 +246,18 @@ export function CardStudioModal({
                       <Text>Copy vCard</Text>
                     </Button>
                   </div>
+                  <Button
+                    variant="secondary"
+                    fillStyle="outline"
+                    size="S"
+                    onPress={async () => {
+                      await exportBusinessCardPdf(state, { cardType, qrPayload });
+                      showToast('Print dialog opened — Save as PDF!', 'info');
+                    }}
+                  >
+                    <Print />
+                    <Text>Download PDF (Front &amp; Back)</Text>
+                  </Button>
                   <Button
                     variant="secondary"
                     fillStyle="outline"
