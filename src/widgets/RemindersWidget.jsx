@@ -4,16 +4,21 @@ import {
   ActionButton,
   Badge,
   Button,
+  Checkbox,
   DatePicker,
   Text,
-  TextField
+  TextField,
+  ToggleButton
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Bell from '@react-spectrum/s2/icons/Bell';
 import Checkmark from '@react-spectrum/s2/icons/Checkmark';
 import Clock from '@react-spectrum/s2/icons/Clock';
 import Delete from '@react-spectrum/s2/icons/Delete';
+import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
 import Refresh from '@react-spectrum/s2/icons/Refresh';
+import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
 
 const REMINDER_ALARM_PREFIX = 'rnt_reminder_';
@@ -123,12 +128,15 @@ const remCardCompact = style({
 export function RemindersWidget({ state, onUpdateState, showToast, fullPage = false }) {
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState(defaultDueValue);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const reminders = [...(state.reminders || [])].sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
     return a.dueAt - b.dueAt;
   });
   const activeCount = reminders.filter((r) => !r.done).length;
+  const selectedRems = reminders.filter((r) => selectedIds.includes(r.id));
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -158,15 +166,81 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
 
   return (
     <article aria-label="Reminders" className={fullPage ? remCardFull : remCardCompact}>
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
           <Bell />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Reminders</Text>
+          <Badge variant="neutral" fillStyle="subtle">
+            {activeCount} active
+          </Badge>
         </div>
-        <Badge variant="neutral" fillStyle="subtle">
-          {activeCount} active
-        </Badge>
+        <ToggleButton
+          size="S"
+          isSelected={selectMode}
+          onChange={(val) => {
+            setSelectMode(val);
+            if (!val) setSelectedIds([]);
+          }}
+        >
+          <ListMultiSelect />
+          <Text>Select</Text>
+        </ToggleButton>
       </div>
+
+      {selectMode && (
+        <BulkActionBar
+          totalCount={reminders.length}
+          selectedIds={selectedIds}
+          onSelectAll={() => setSelectedIds(reminders.map((r) => r.id))}
+          onClearSelection={() => setSelectedIds([])}
+          onExitSelectMode={() => {
+            setSelectMode(false);
+            setSelectedIds([]);
+          }}
+          onExportCsv={() => {
+            exportItemsCsv(
+              'reminders-export.csv',
+              [
+                { header: 'Title', accessor: 'title' },
+                { header: 'Due', accessor: (r) => new Date(r.dueAt).toISOString() },
+                { header: 'Done', accessor: (r) => (r.done ? 'Yes' : 'No') }
+              ],
+              selectedRems
+            );
+            showToast(`Exported ${selectedRems.length} reminders as CSV!`, 'positive');
+          }}
+          onExportJson={() => {
+            exportItemsJson('reminders-export.json', selectedRems);
+            showToast(`Exported ${selectedRems.length} reminders as JSON!`, 'positive');
+          }}
+          onDeleteSelected={async () => {
+            for (const id of selectedIds) await clearReminderAlarm(id);
+            await onUpdateState((draft) => {
+              draft.reminders = draft.reminders.filter((r) => !selectedIds.includes(r.id));
+            });
+            showToast(`Deleted ${selectedIds.length} reminders.`);
+            setSelectedIds([]);
+          }}
+          extraActions={
+            <ActionButton
+              size="S"
+              isDisabled={selectedIds.length === 0}
+              onPress={async () => {
+                for (const id of selectedIds) await clearReminderAlarm(id);
+                await onUpdateState((draft) => {
+                  for (const r of draft.reminders) {
+                    if (selectedIds.includes(r.id)) r.done = true;
+                  }
+                });
+                showToast(`Marked ${selectedIds.length} reminders done!`, 'positive');
+                setSelectedIds([]);
+              }}
+            >
+              <Text>Mark Done</Text>
+            </ActionButton>
+          }
+        />
+      )}
 
       <form onSubmit={handleAdd} className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
         <TextField
@@ -203,6 +277,13 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
             return (
               <div key={r.id} className={rowClass}>
                 <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                  {selectMode && (
+                    <Checkbox
+                      aria-label={`Select ${r.title}`}
+                      isSelected={selectedIds.includes(r.id)}
+                      onChange={() => setSelectedIds((prev) => toggleIdInArray(prev, r.id))}
+                    />
+                  )}
                   {isOverdue ? <Bell /> : <Clock />}
                   <div className={style({ display: 'flex', flexDirection: 'column', minWidth: 0 })}>
                     <Text styles={reminderTitleNormal}>{r.title}</Text>

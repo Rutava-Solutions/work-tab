@@ -10,12 +10,16 @@ import {
   SegmentedControlItem,
   StatusLight,
   Text,
-  TextField
+  TextField,
+  ToggleButton
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Add from '@react-spectrum/s2/icons/Add';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
 import Delete from '@react-spectrum/s2/icons/Delete';
+import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
+import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
 
 const PRIORITY_VARIANT = {
@@ -52,14 +56,17 @@ const todoCardCompact = style({
   gap: 12
 });
 
-export function TodosWidget({ state, onUpdateState, fullPage = false }) {
+export function TodosWidget({ state, onUpdateState, showToast, fullPage = false }) {
   const [filter, setFilter] = useState('active');
   const [text, setText] = useState('');
   const [priority, setPriority] = useState('med');
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const todos = state.todos || [];
   const doneCount = todos.filter((t) => t.done).length;
   const filtered = todos.filter((t) => (filter === 'done' ? t.done : !t.done));
+  const selectedTodos = todos.filter((t) => selectedIds.includes(t.id));
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -79,15 +86,80 @@ export function TodosWidget({ state, onUpdateState, fullPage = false }) {
 
   return (
     <article aria-label="To-do list" className={fullPage ? todoCardFull : todoCardCompact}>
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
           <CheckBoxIcon />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>To-Do List</Text>
+          <Badge variant="neutral" fillStyle="subtle">
+            {doneCount}/{todos.length}
+          </Badge>
         </div>
-        <Badge variant="neutral" fillStyle="subtle">
-          {doneCount}/{todos.length}
-        </Badge>
+        <ToggleButton
+          size="S"
+          isSelected={selectMode}
+          onChange={(val) => {
+            setSelectMode(val);
+            if (!val) setSelectedIds([]);
+          }}
+        >
+          <ListMultiSelect />
+          <Text>Select</Text>
+        </ToggleButton>
       </div>
+
+      {selectMode && (
+        <BulkActionBar
+          totalCount={filtered.length}
+          selectedIds={selectedIds}
+          onSelectAll={() => setSelectedIds(filtered.map((t) => t.id))}
+          onClearSelection={() => setSelectedIds([])}
+          onExitSelectMode={() => {
+            setSelectMode(false);
+            setSelectedIds([]);
+          }}
+          onExportCsv={() => {
+            exportItemsCsv(
+              'todos-export.csv',
+              [
+                { header: 'Task', accessor: 'text' },
+                { header: 'Priority', accessor: 'priority' },
+                { header: 'Completed', accessor: (t) => (t.done ? 'Yes' : 'No') }
+              ],
+              selectedTodos
+            );
+            showToast?.(`Exported ${selectedTodos.length} tasks as CSV!`, 'positive');
+          }}
+          onExportJson={() => {
+            exportItemsJson('todos-export.json', selectedTodos);
+            showToast?.(`Exported ${selectedTodos.length} tasks as JSON!`, 'positive');
+          }}
+          onDeleteSelected={async () => {
+            await onUpdateState((draft) => {
+              draft.todos = draft.todos.filter((t) => !selectedIds.includes(t.id));
+            });
+            showToast?.(`Deleted ${selectedIds.length} tasks.`);
+            setSelectedIds([]);
+          }}
+          extraActions={
+            <ActionButton
+              size="S"
+              isDisabled={selectedIds.length === 0}
+              onPress={async () => {
+                const markAsDone = filter !== 'done';
+                await onUpdateState((draft) => {
+                  for (const t of draft.todos) {
+                    if (selectedIds.includes(t.id)) t.done = markAsDone;
+                  }
+                });
+                showToast?.(`Updated ${selectedIds.length} tasks!`, 'positive');
+                setSelectedIds([]);
+              }}
+            >
+              <Text>{filter === 'done' ? 'Mark Active' : 'Mark Done'}</Text>
+            </ActionButton>
+          }
+        />
+      )}
 
       <form onSubmit={handleAdd} className={style({ display: 'flex', gap: 8, alignItems: 'end' })}>
         <TextField
@@ -116,7 +188,10 @@ export function TodosWidget({ state, onUpdateState, fullPage = false }) {
         <SegmentedControl
           aria-label="Filter tasks"
           selectedKey={filter}
-          onSelectionChange={(k) => setFilter(String(k))}
+          onSelectionChange={(k) => {
+            setFilter(String(k));
+            setSelectedIds([]);
+          }}
         >
           <SegmentedControlItem id="active">Active</SegmentedControlItem>
           <SegmentedControlItem id="done">Done</SegmentedControlItem>
@@ -162,18 +237,28 @@ export function TodosWidget({ state, onUpdateState, fullPage = false }) {
                 backgroundColor: 'layer-1'
               })}
             >
-              <Checkbox
-                isSelected={Boolean(t.done)}
-                onChange={(checked) =>
-                  onUpdateState((draft) => {
-                    const target = draft.todos.find((x) => x.id === t.id);
-                    if (target) target.done = checked;
-                  })
-                }
-                styles={style({ flexGrow: 1 })}
-              >
-                {t.text}
-              </Checkbox>
+              {selectMode ? (
+                <Checkbox
+                  isSelected={selectedIds.includes(t.id)}
+                  onChange={() => setSelectedIds((prev) => toggleIdInArray(prev, t.id))}
+                  styles={style({ flexGrow: 1 })}
+                >
+                  {t.text}
+                </Checkbox>
+              ) : (
+                <Checkbox
+                  isSelected={Boolean(t.done)}
+                  onChange={(checked) =>
+                    onUpdateState((draft) => {
+                      const target = draft.todos.find((x) => x.id === t.id);
+                      if (target) target.done = checked;
+                    })
+                  }
+                  styles={style({ flexGrow: 1 })}
+                >
+                  {t.text}
+                </Checkbox>
+              )}
               <div className={style({ display: 'flex', alignItems: 'center', gap: 4 })}>
                 <StatusLight variant={PRIORITY_VARIANT[t.priority] || 'notice'} />
                 <ActionButton

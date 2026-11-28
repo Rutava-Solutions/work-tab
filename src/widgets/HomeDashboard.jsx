@@ -117,9 +117,11 @@ export function HomeDashboard({
 
   const quickCreateActions = [
     { id: 'lead', label: 'Lead', icon: UserAdd, variant: 'accent', onPress: () => onOpenQuickAdd('lead') },
+    { id: 'invoice', label: 'Invoice', icon: FileText, variant: 'secondary', onPress: () => onNavigate('invoices') },
+    { id: 'quote', label: 'Quote', icon: TextAdd, variant: 'secondary', onPress: () => onNavigate('quotes') },
     { id: 'todo', label: 'To-Do', icon: CheckBoxIcon, variant: 'secondary', onPress: () => onOpenQuickAdd('todo') },
     { id: 'reminder', label: 'Reminder', icon: CalendarAdd, variant: 'secondary', onPress: () => onOpenQuickAdd('reminder') },
-    { id: 'note', label: 'Note', icon: TextAdd, variant: 'secondary', onPress: () => onOpenQuickAdd('note') },
+    { id: 'note', label: 'Note', icon: FileText, variant: 'secondary', onPress: () => onOpenQuickAdd('note') },
     { id: 'link', label: 'Link', icon: LinkIcon, variant: 'secondary', onPress: onOpenAddLink }
   ];
 
@@ -281,7 +283,7 @@ export function HomeDashboard({
       </article>
 
       {/* Row 3: Links Row */}
-      <LinksWidget state={state} onOpenAddLink={onOpenAddLink} showToast={showToast} />
+      <LinksWidget state={state} onUpdateState={onUpdateState} onOpenAddLink={onOpenAddLink} showToast={showToast} />
 
       {/* Row 4: Top 10 Recent Data Feeds (Read-only overview; full CRUD lives in each section tab) */}
       {/* Recent Top 10 Leads */}

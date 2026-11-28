@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActionButton,
   Avatar as S2Avatar,
-  Badge,
   Button,
   Provider,
+  Tab,
+  TabList,
+  Tabs,
   Text,
   ToastContainer,
   ToastQueue
@@ -15,11 +17,15 @@ import Bell from '@react-spectrum/s2/icons/Bell';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
 import Contrast from '@react-spectrum/s2/icons/Contrast';
 import Download from '@react-spectrum/s2/icons/Download';
+import FileIcon from '@react-spectrum/s2/icons/File';
 import FileText from '@react-spectrum/s2/icons/FileText';
+import Files from '@react-spectrum/s2/icons/Files';
 import HomeIcon from '@react-spectrum/s2/icons/Home';
+import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import User from '@react-spectrum/s2/icons/User';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import { AboutAgencyModal } from './components/AboutAgencyModal.jsx';
 import { AddLinkModal } from './components/AddLinkModal.jsx';
 import { PRESET_AVATAR_ICONS } from './components/Avatar.jsx';
 import { BusinessVaultModal } from './components/BusinessVaultModal.jsx';
@@ -40,6 +46,7 @@ import {
 } from './utils/storage.js';
 import { getS2ColorScheme, nextThemeMode } from './utils/theme.js';
 import { buildVCardString, downloadTextFile } from './utils/vcard.js';
+import { BillingWidget } from './widgets/BillingWidget.jsx';
 import { HomeDashboard } from './widgets/HomeDashboard.jsx';
 import { LeadsWidget } from './widgets/LeadsWidget.jsx';
 import { NotesWidget } from './widgets/NotesWidget.jsx';
@@ -112,9 +119,9 @@ export function App() {
     }
   }, [state?.onboardingCompleted]);
 
+  // Ordered intuitively: Home -> Daily Productivity (To-Do, Reminders, Notes) -> Business Flow (Leads, Quotations, Invoices)
   const navTabs = [
     { id: 'home', label: 'Home', icon: HomeIcon, count: null },
-    { id: 'leads', label: 'Leads', icon: UserGroup, count: (state?.leads || []).length },
     { id: 'todos', label: 'To-Do', icon: CheckBoxIcon, count: (state?.todos || []).filter((t) => !t.done).length },
     {
       id: 'reminders',
@@ -122,7 +129,10 @@ export function App() {
       icon: Bell,
       count: (state?.reminders || []).filter((r) => !r.done).length
     },
-    { id: 'notes', label: 'Notes', icon: FileText, count: (state?.notes || []).length }
+    { id: 'notes', label: 'Notes', icon: FileText, count: (state?.notes || []).length },
+    { id: 'leads', label: 'Leads', icon: UserGroup, count: (state?.leads || []).length },
+    { id: 'quotes', label: 'Quotations', icon: Files, count: (state?.quotes || []).length },
+    { id: 'invoices', label: 'Invoices', icon: FileIcon, count: (state?.invoices || []).length }
   ];
 
   return (
@@ -235,7 +245,7 @@ export function App() {
               </div>
             </header>
 
-            {/* Second Sticky Bar: Section Tabs (Home, Leads, To-Do, Reminders, Notes) */}
+            {/* Second Sticky Bar: Spectrum Section Tabs */}
             <nav
               aria-label="Workspace sections"
               className={style({
@@ -245,35 +255,35 @@ export function App() {
                 borderBottomStyle: 'solid',
                 borderBottomColor: 'gray-300',
                 paddingX: 24,
-                paddingY: 8,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8,
+                paddingTop: 4,
                 overflowX: 'auto'
               })}
             >
-              {navTabs.map((tab) => {
-                const Icon = tab.icon;
-                const isSelected = activeSection === tab.id;
-                return (
-                  <Button
-                    key={tab.id}
-                    variant={isSelected ? 'accent' : 'secondary'}
-                    fillStyle={isSelected ? 'fill' : 'outline'}
-                    size="S"
-                    aria-current={isSelected ? 'page' : undefined}
-                    onPress={() => setActiveSection(tab.id)}
-                  >
-                    <Icon />
-                    <Text>{tab.label}</Text>
-                    {tab.count !== null && tab.count > 0 && (
-                      <Badge variant={isSelected ? 'neutral' : 'neutral'} fillStyle="subtle" size="S">
-                        {tab.count}
-                      </Badge>
-                    )}
-                  </Button>
-                );
-              })}
+              <Tabs
+                aria-label="Workspace navigation tabs"
+                density="compact"
+                selectedKey={activeSection}
+                onSelectionChange={(k) => setActiveSection(String(k))}
+              >
+                <TabList>
+                  {navTabs.map((tab) => {
+                    const Icon = tab.icon;
+                    return (
+                      <Tab key={tab.id} id={tab.id}>
+                        <Icon />
+                        <Text>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <span>{tab.label}</span>
+                            {tab.count !== null && tab.count > 0 && (
+                              <span className="nav-tab-count">{tab.count}</span>
+                            )}
+                          </span>
+                        </Text>
+                      </Tab>
+                    );
+                  })}
+                </TabList>
+              </Tabs>
             </nav>
           </div>
 
@@ -324,8 +334,28 @@ export function App() {
                 />
               )}
 
+              {activeSection === 'invoices' && (
+                <BillingWidget
+                  state={state}
+                  docType="invoice"
+                  onUpdateState={handleUpdateState}
+                  onNavigateSection={setActiveSection}
+                  showToast={showToast}
+                />
+              )}
+
+              {activeSection === 'quotes' && (
+                <BillingWidget
+                  state={state}
+                  docType="quote"
+                  onUpdateState={handleUpdateState}
+                  onNavigateSection={setActiveSection}
+                  showToast={showToast}
+                />
+              )}
+
               {activeSection === 'todos' && (
-                <TodosWidget state={state} onUpdateState={handleUpdateState} fullPage />
+                <TodosWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} fullPage />
               )}
 
               {activeSection === 'reminders' && (
@@ -413,6 +443,40 @@ export function App() {
         onUpdateState={handleUpdateState}
         showToast={showToast}
       />
+
+      <AboutAgencyModal
+        isOpen={modal?.type === 'about'}
+        onClose={() => setModal(null)}
+        showToast={showToast}
+      />
+
+      {/* Floating Info Trigger for About & Hire Us */}
+      {state?.onboardingCompleted && (
+        <div
+          className={style({
+            position: 'fixed',
+            bottom: 20,
+            right: 20,
+            zIndex: 35
+          })}
+        >
+          <Button
+            variant="secondary"
+            size="M"
+            aria-label="About Rutava Solutions and Hire Us"
+            onPress={() => setModal({ type: 'about' })}
+            UNSAFE_style={{
+              width: 44,
+              height: 44,
+              borderRadius: '9999px',
+              padding: 0,
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.28)'
+            }}
+          >
+            <InfoCircle />
+          </Button>
+        </div>
+      )}
 
       <ToastContainer placement="bottom" />
     </Provider>

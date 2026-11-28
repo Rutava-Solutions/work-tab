@@ -96,8 +96,20 @@ export function TopbarSearch({ state, showToast }) {
       }
     }
 
+    for (const doc of [...(state.invoices || []), ...(state.quotes || [])]) {
+      if (`${doc.number} ${doc.clientName} ${doc.clientEmail}`.toLowerCase().includes(q)) {
+        hits.push({
+          id: doc.id,
+          type: doc.docType === 'quote' ? 'Quote' : 'Invoice',
+          title: doc.number,
+          sub: `${doc.clientName || 'Unnamed Client'} · ${doc.status || 'draft'}`,
+          action: () => showToast(`${doc.number}: ${doc.clientName || 'Client'}`)
+        });
+      }
+    }
+
     return hits.slice(0, 8);
-  }, [query, state.business, state.notes, state.todos, state.leads, showToast]);
+  }, [query, state.business, state.notes, state.todos, state.leads, state.invoices, state.quotes, showToast]);
 
   const runSearch = async (rawQuery) => {
     const q = (rawQuery ?? query).trim();

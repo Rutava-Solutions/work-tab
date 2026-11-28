@@ -3,25 +3,30 @@ import {
   ActionButton,
   Badge,
   Button,
+  Checkbox,
   Picker,
   PickerItem,
   SegmentedControl,
   SegmentedControlItem,
   StatusLight,
   Text,
-  TextField
+  TextField,
+  ToggleButton
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Add from '@react-spectrum/s2/icons/Add';
 import CommentIcon from '@react-spectrum/s2/icons/Comment';
 import Copy from '@react-spectrum/s2/icons/Copy';
 import Delete from '@react-spectrum/s2/icons/Delete';
+import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
 import ViewGrid from '@react-spectrum/s2/icons/ViewGrid';
 import ViewList from '@react-spectrum/s2/icons/ViewList';
+import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { LEAD_STAGES, STAGE_META } from '../components/LeadDetailModal.jsx';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
+import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
 
 const fullCardClass = style({
@@ -118,11 +123,14 @@ export function LeadsWidget({
   const [serviceId, setServiceId] = useState('none');
   const [draggingId, setDraggingId] = useState(null);
   const [dragOverStage, setDragOverStage] = useState(null);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const viewMode = state.settings?.leadsViewMode === 'list' ? 'list' : 'kanban';
   const currency = state.settings?.currency || 'USD';
   const services = state.services || [];
   const leads = state.leads || [];
+  const selectedLeads = leads.filter((l) => selectedIds.includes(l.id));
 
   const totalPipelineValue = useMemo(
     () => leads.reduce((sum, l) => sum + parseMoneyValue(l.value), 0),
@@ -235,8 +243,82 @@ export function LeadsWidget({
             <Settings />
             <Text>Products &amp; Services ({services.length})</Text>
           </ActionButton>
+
+          <ToggleButton
+            size="S"
+            isSelected={selectMode}
+            onChange={(val) => {
+              setSelectMode(val);
+              if (!val) setSelectedIds([]);
+            }}
+          >
+            <ListMultiSelect />
+            <Text>Select</Text>
+          </ToggleButton>
         </div>
       </div>
+
+      {selectMode && (
+        <BulkActionBar
+          totalCount={leads.length}
+          selectedIds={selectedIds}
+          onSelectAll={() => setSelectedIds(leads.map((l) => l.id))}
+          onClearSelection={() => setSelectedIds([])}
+          onExitSelectMode={() => {
+            setSelectMode(false);
+            setSelectedIds([]);
+          }}
+          onExportCsv={() => {
+            exportItemsCsv(
+              'leads-export.csv',
+              [
+                { header: 'Name', accessor: 'name' },
+                { header: 'Contact', accessor: 'contact' },
+                { header: 'Value', accessor: (l) => Number(l.value) || 0 },
+                { header: 'Service', accessor: 'serviceName' },
+                { header: 'Status', accessor: 'status' }
+              ],
+              selectedLeads
+            );
+            showToast(`Exported ${selectedLeads.length} leads as CSV!`, 'positive');
+          }}
+          onExportJson={() => {
+            exportItemsJson('leads-export.json', selectedLeads);
+            showToast(`Exported ${selectedLeads.length} leads as JSON!`, 'positive');
+          }}
+          onDeleteSelected={async () => {
+            await onUpdateState((draft) => {
+              draft.leads = draft.leads.filter((l) => !selectedIds.includes(l.id));
+            });
+            showToast(`Deleted ${selectedIds.length} leads.`);
+            setSelectedIds([]);
+          }}
+          extraActions={
+            <Picker
+              aria-label="Move selected leads to stage"
+              placeholder="Move Stage..."
+              size="S"
+              isDisabled={selectedIds.length === 0}
+              onSelectionChange={async (k) => {
+                const targetStage = String(k);
+                await onUpdateState((draft) => {
+                  for (const l of draft.leads) {
+                    if (selectedIds.includes(l.id)) l.status = targetStage;
+                  }
+                });
+                showToast(`Moved ${selectedIds.length} leads to ${targetStage}!`, 'positive');
+              }}
+              styles={style({ width: 140 })}
+            >
+              {LEAD_STAGES.map((s) => (
+                <PickerItem key={s.id} id={s.id}>
+                  Move → {s.label}
+                </PickerItem>
+              ))}
+            </Picker>
+          }
+        />
+      )}
 
       <form onSubmit={handleAddLead} className={style({ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' })}>
         <TextField
@@ -382,6 +464,13 @@ export function LeadsWidget({
                           style={isDragging ? { opacity: 0.45 } : undefined}
                         >
                           <div className={style({ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: 4 })}>
+                            {selectMode && (
+                              <Checkbox
+                                aria-label={`Select ${lead.name}`}
+                                isSelected={selectedIds.includes(lead.id)}
+                                onChange={() => setSelectedIds((prev) => toggleIdInArray(prev, lead.id))}
+                              />
+                            )}
                             <button
                               type="button"
                               onClick={() => onOpenLeadDetail?.(lead.id)}
@@ -522,6 +611,13 @@ export function LeadsWidget({
                   minWidth: 0
                 })}
               >
+                {selectMode && (
+                  <Checkbox
+                    aria-label={`Select ${lead.name}`}
+                    isSelected={selectedIds.includes(lead.id)}
+                    onChange={() => setSelectedIds((prev) => toggleIdInArray(prev, lead.id))}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => onOpenLeadDetail?.(lead.id)}

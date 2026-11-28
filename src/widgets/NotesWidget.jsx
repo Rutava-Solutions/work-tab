@@ -3,6 +3,7 @@ import {
   ActionButton,
   Badge,
   Button,
+  Checkbox,
   Content,
   Dialog,
   DialogContainer,
@@ -13,7 +14,8 @@ import {
   Switch,
   Text,
   TextArea,
-  TextField
+  TextField,
+  ToggleButton
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Add from '@react-spectrum/s2/icons/Add';
@@ -21,7 +23,10 @@ import Copy from '@react-spectrum/s2/icons/Copy';
 import Delete from '@react-spectrum/s2/icons/Delete';
 import Edit from '@react-spectrum/s2/icons/Edit';
 import FileText from '@react-spectrum/s2/icons/FileText';
+import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
 import PinOn from '@react-spectrum/s2/icons/PinOn';
+import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
 
 const NOTE_TINTS = [
@@ -140,15 +145,18 @@ const noteCardCompact = style({
 
 export function NotesWidget({ state, onUpdateState, showToast, fullPage = false }) {
   const [editingNote, setEditingNote] = useState(undefined);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
 
   const notes = [...(state.notes || [])].sort((a, b) => {
     if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
     return (b.updatedAt || 0) - (a.updatedAt || 0);
   });
+  const selectedNotes = notes.filter((n) => selectedIds.includes(n.id));
 
   return (
     <article aria-label="Notes" className={fullPage ? noteCardFull : noteCardCompact}>
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
           <FileText />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Notes &amp; Scratchpad</Text>
@@ -156,11 +164,76 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
             {notes.length}
           </Badge>
         </div>
-        <Button variant="secondary" size="S" onPress={() => setEditingNote(null)}>
-          <Add />
-          <Text>New Note</Text>
-        </Button>
+        <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+          <ToggleButton
+            size="S"
+            isSelected={selectMode}
+            onChange={(val) => {
+              setSelectMode(val);
+              if (!val) setSelectedIds([]);
+            }}
+          >
+            <ListMultiSelect />
+            <Text>Select</Text>
+          </ToggleButton>
+          <Button variant="secondary" size="S" onPress={() => setEditingNote(null)}>
+            <Add />
+            <Text>New Note</Text>
+          </Button>
+        </div>
       </div>
+
+      {selectMode && (
+        <BulkActionBar
+          totalCount={notes.length}
+          selectedIds={selectedIds}
+          onSelectAll={() => setSelectedIds(notes.map((n) => n.id))}
+          onClearSelection={() => setSelectedIds([])}
+          onExitSelectMode={() => {
+            setSelectMode(false);
+            setSelectedIds([]);
+          }}
+          onExportCsv={() => {
+            exportItemsCsv(
+              'notes-export.csv',
+              [
+                { header: 'Title', accessor: 'title' },
+                { header: 'Body', accessor: 'body' },
+                { header: 'Pinned', accessor: (n) => (n.pinned ? 'Yes' : 'No') }
+              ],
+              selectedNotes
+            );
+            showToast(`Exported ${selectedNotes.length} notes as CSV!`, 'positive');
+          }}
+          onExportJson={() => {
+            exportItemsJson('notes-export.json', selectedNotes);
+            showToast(`Exported ${selectedNotes.length} notes as JSON!`, 'positive');
+          }}
+          onDeleteSelected={async () => {
+            await onUpdateState((draft) => {
+              draft.notes = draft.notes.filter((n) => !selectedIds.includes(n.id));
+            });
+            showToast(`Deleted ${selectedIds.length} notes.`);
+            setSelectedIds([]);
+          }}
+          extraActions={
+            <ActionButton
+              size="S"
+              isDisabled={selectedIds.length === 0}
+              onPress={async () => {
+                await onUpdateState((draft) => {
+                  for (const n of draft.notes) {
+                    if (selectedIds.includes(n.id)) n.pinned = !n.pinned;
+                  }
+                });
+                showToast('Toggled pin on selected notes!', 'positive');
+              }}
+            >
+              <Text>Toggle Pin</Text>
+            </ActionButton>
+          }
+        />
+      )}
 
       {notes.length === 0 ? (
         <div className={style({ padding: 20, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center', flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' })}>
@@ -184,6 +257,13 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
             >
               <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
                 <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                  {selectMode && (
+                    <Checkbox
+                      aria-label={`Select ${n.title || 'note'}`}
+                      isSelected={selectedIds.includes(n.id)}
+                      onChange={() => setSelectedIds((prev) => toggleIdInArray(prev, n.id))}
+                    />
+                  )}
                   {n.pinned && <PinOn />}
                   <Text styles={style({ font: 'title-sm', fontWeight: 'bold', truncate: true })}>
                     {n.title || 'Quick Note'}
@@ -246,7 +326,7 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
                 if (idx >= 0) draft.notes[idx] = saved;
                 else draft.notes.unshift(saved);
               });
-              showToast(editingNote ? 'Note updated!' : 'Note saved!', 'positive');
+              showToast('Note saved!', 'positive');
             }}
           />
         )}

@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
   ActionButton,
+  Avatar as S2Avatar,
   Badge,
   Button,
   Content,
   Dialog,
   DialogContainer,
+  Divider,
   FileTrigger,
   Footer,
   Heading,
-  InlineAlert,
   Picker,
   PickerItem,
   Radio,
@@ -48,15 +49,77 @@ import { makeId } from '../utils/storage.js';
 import { THEME_MODES } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
 
-const SETTINGS_SECTIONS = [
-  { id: 'profile', label: 'Profile', icon: User },
-  { id: 'services', label: 'Products & Services', icon: Tag },
-  { id: 'currency', label: 'Currency & CRM', icon: Percentage },
-  { id: 'appearance', label: 'Appearance & Clock', icon: Contrast },
-  { id: 'permissions', label: 'Permissions', icon: UserLock },
-  { id: 'business', label: 'Business & Cards', icon: Briefcase },
-  { id: 'backup', label: 'Backup & Reset', icon: DataSettings }
+const CARD_STYLE_LABELS = [
+  { id: 'funky-m3', label: 'Spectrum Blue' },
+  { id: 'tonal-light', label: 'Spectrum Light' },
+  { id: 'sleek-dark', label: 'Spectrum Darkest' },
+  { id: 'pop-lime', label: 'Spectrum Creative' }
 ];
+
+// Ordered logically: Identity & Business first, followed by Workspace & System controls.
+const SETTINGS_GROUPS = [
+  {
+    id: 'account',
+    items: [
+      { id: 'profile', label: 'Profile', icon: User },
+      { id: 'business', label: 'Business & Cards', icon: Briefcase },
+      { id: 'services', label: 'Products & Services', icon: Tag },
+      { id: 'currency', label: 'Currency & CRM', icon: Percentage }
+    ]
+  },
+  {
+    id: 'system',
+    items: [
+      { id: 'appearance', label: 'Appearance & Clock', icon: Contrast },
+      { id: 'permissions', label: 'Permissions', icon: UserLock },
+      { id: 'backup', label: 'Backup & Reset', icon: DataSettings }
+    ]
+  }
+];
+
+const SECTION_META = {
+  profile: {
+    title: 'Personal Profile',
+    subtitle: 'Manage your avatar, name, personal email, phone number, and bio.'
+  },
+  business: {
+    title: 'Business & Cards',
+    subtitle: 'Review company identity, default card theme, and launch the Card Studio.'
+  },
+  services: {
+    title: 'Products & Services',
+    subtitle: 'Maintain your offerings catalog to tag incoming leads and deals.'
+  },
+  currency: {
+    title: 'Currency & CRM Defaults',
+    subtitle: 'Choose your pipeline display currency and preferred Lead Management layout.'
+  },
+  appearance: {
+    title: 'Appearance & Clock',
+    subtitle: 'Customize Spectrum color scheme, clock format, and default search provider.'
+  },
+  permissions: {
+    title: 'Chrome Permissions',
+    subtitle: 'Inspect extension permissions and toggle optional desktop reminder alerts.'
+  },
+  backup: {
+    title: 'Backup & Reset',
+    subtitle: 'Export JSON snapshots, restore local data, or reset your workspace.'
+  }
+};
+
+function SectionHeader({ sectionId }) {
+  const meta = SECTION_META[sectionId] || SECTION_META.profile;
+  return (
+    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+      <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+        <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>{meta.title}</Text>
+        <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>{meta.subtitle}</Text>
+      </div>
+      <Divider size="S" />
+    </div>
+  );
+}
 
 export function SettingsModal({
   isOpen,
@@ -156,29 +219,31 @@ export function SettingsModal({
   };
 
   const currency = state.settings?.currency || 'USD';
+  const biz = state.business || {};
 
   return (
     <DialogContainer onDismiss={onClose}>
       {isOpen && (
-        <Dialog size="L" isDismissible>
+        <Dialog size="XL" isDismissible>
           <Heading>Settings &amp; Preferences</Heading>
           <Content>
             <div
               className={style({
                 display: 'grid',
-                gridTemplateColumns: { default: '1fr', sm: '[210px minmax(0, 1fr)]' },
-                gap: 20,
-                alignItems: 'start'
+                gridTemplateColumns: { default: '1fr', sm: '[232px minmax(0, 1fr)]' },
+                gap: 24,
+                alignItems: 'start',
+                minHeight: '[380px]'
               })}
             >
-              {/* Left Sidebar Options */}
+              {/* Left Sidebar Navigation */}
               <nav
                 aria-label="Settings sections"
                 className={style({
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 4,
-                  padding: 8,
+                  gap: 8,
+                  padding: 12,
                   borderRadius: 'lg',
                   backgroundColor: 'layer-1',
                   borderWidth: 1,
@@ -186,29 +251,47 @@ export function SettingsModal({
                   borderColor: 'gray-200'
                 })}
               >
-                {SETTINGS_SECTIONS.map((sec) => {
-                  const Icon = sec.icon;
-                  const active = activeTab === sec.id;
-                  return (
-                    <ActionButton
-                      key={sec.id}
-                      isQuiet={!active}
-                      aria-current={active ? 'page' : undefined}
-                      styles={style({ width: 'full', justifyContent: 'start' })}
-                      onPress={() => {
-                        setActiveTab(sec.id);
-                        setConfirmReset(false);
-                      }}
-                    >
-                      <Icon />
-                      <Text>{sec.label}</Text>
-                    </ActionButton>
-                  );
-                })}
+                {SETTINGS_GROUPS.map((group, idx) => (
+                  <React.Fragment key={group.id}>
+                    {idx > 0 && <Divider size="S" />}
+                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+                      {group.items.map((sec) => {
+                        const Icon = sec.icon;
+                        const active = activeTab === sec.id;
+                        return (
+                          <ActionButton
+                            key={sec.id}
+                            isQuiet={!active}
+                            aria-current={active ? 'page' : undefined}
+                            styles={style({ width: 'full' })}
+                            UNSAFE_style={{ justifyContent: 'flex-start' }}
+                            onPress={() => {
+                              setActiveTab(sec.id);
+                              setConfirmReset(false);
+                            }}
+                          >
+                            <Icon />
+                            <Text>{sec.label}</Text>
+                          </ActionButton>
+                        );
+                      })}
+                    </div>
+                  </React.Fragment>
+                ))}
               </nav>
 
-              {/* Right Content Section */}
-              <section aria-label="Active setting section" className={style({ minWidth: 0 })}>
+              {/* Right Active Section Pane */}
+              <section
+                aria-label="Active setting section"
+                className={style({
+                  minWidth: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 16
+                })}
+              >
+                <SectionHeader sectionId={activeTab} />
+
                 {activeTab === 'profile' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
                     <div
@@ -219,11 +302,14 @@ export function SettingsModal({
                         gap: 16,
                         padding: 16,
                         borderRadius: 'lg',
-                        backgroundColor: 'layer-1'
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
                       })}
                     >
                       <Avatar profile={state.profile} size={64} />
-                      <div className={style({ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: 12 })}>
+                      <div className={style({ flex: 1, minWidth: 220, display: 'flex', flexDirection: 'column', gap: 12 })}>
                         <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
                           <FileTrigger acceptedFileTypes={['image/*']} onSelect={handleAvatarFiles}>
                             <Button variant="secondary" size="S">
@@ -267,16 +353,155 @@ export function SettingsModal({
                       </div>
                     </div>
 
-                    <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 })}>
-                      <TextField label="Name" value={name} onChange={setName} />
-                      <TextField label="Email" type="email" value={email} onChange={setEmail} />
+                    <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 })}>
+                      <TextField label="Full Name" value={name} onChange={setName} />
+                      <TextField label="Email Address" type="email" value={email} onChange={setEmail} />
                       <TextField label="Personal Phone" type="tel" value={phone} onChange={setPhone} placeholder="+1 555 000 1234" />
                       <TextField label="Tagline / Bio" value={tagline} onChange={setTagline} />
                     </div>
-                    <div>
-                      <Button variant="accent" size="S" onPress={handleSaveProfile}>
+
+                    <div className={style({ display: 'flex', justifyContent: 'end' })}>
+                      <Button variant="accent" onPress={handleSaveProfile}>
                         Save Profile
                       </Button>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'business' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                    <div
+                      className={style({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 16,
+                        flexWrap: 'wrap',
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
+                      })}
+                    >
+                      <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 })}>
+                        {biz.logoDataUrl ? (
+                          <div
+                            style={{
+                              width: biz.logoShape === 'rectangle' ? 112 : 48,
+                              height: 48,
+                              borderRadius: 10,
+                              background: 'rgba(255,255,255,0.94)',
+                              padding: biz.logoShape === 'rectangle' ? '4px 8px' : 0,
+                              overflow: 'hidden',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0
+                            }}
+                          >
+                            <img
+                              src={biz.logoDataUrl}
+                              alt={biz.companyName || 'Business logo'}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: biz.logoShape === 'rectangle' ? 'contain' : 'cover'
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <S2Avatar src="" alt={biz.companyName || 'B'} size={48} />
+                        )}
+                        <div className={style({ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 })}>
+                          <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                            <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+                              {biz.companyName || 'Business Profile Not Set'}
+                            </Text>
+                            <Badge variant="neutral" fillStyle="subtle" size="S">
+                              {biz.logoShape === 'rectangle' ? 'Rectangle Logo' : 'Square Logo'}
+                            </Badge>
+                          </div>
+                          <Text styles={style({ font: 'body-sm', color: 'neutral-subdued', truncate: true })}>
+                            {[biz.role, biz.businessEmail, biz.phone].filter(Boolean).join(' · ') ||
+                              'Add company details, website, and logo for vCard & PNG cards.'}
+                          </Text>
+                        </div>
+                      </div>
+
+                      <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                        <Button
+                          variant="secondary"
+                          size="S"
+                          onPress={() => {
+                            onClose();
+                            onOpenBizVault();
+                          }}
+                        >
+                          <LinkIcon />
+                          <Text>Edit Business Info</Text>
+                        </Button>
+                        <Button
+                          variant="accent"
+                          size="S"
+                          onPress={() => {
+                            onClose();
+                            onOpenCardStudio();
+                          }}
+                        >
+                          <UserAvatar />
+                          <Text>Open Card Studio</Text>
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div
+                      className={style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: 16,
+                        alignItems: 'end'
+                      })}
+                    >
+                      <Picker
+                        label="Default Business Card Theme"
+                        selectedKey={biz.cardStyle || 'funky-m3'}
+                        onSelectionChange={(k) => {
+                          const styleKey = String(k);
+                          onUpdateState((draft) => {
+                            draft.business.cardStyle = styleKey;
+                          });
+                          showToast('Card theme updated!', 'positive');
+                        }}
+                      >
+                        {CARD_STYLE_LABELS.map((c) => (
+                          <PickerItem key={c.id} id={c.id}>
+                            {c.label}
+                          </PickerItem>
+                        ))}
+                      </Picker>
+
+                      <RadioGroup
+                        label="Logo Container Shape"
+                        orientation="horizontal"
+                        value={biz.logoShape === 'rectangle' ? 'rectangle' : 'square'}
+                        onChange={(val) => {
+                          onUpdateState((draft) => {
+                            draft.business.logoShape = val;
+                          });
+                          showToast(`Logo shape set to ${val}.`, 'positive');
+                        }}
+                      >
+                        <Radio value="square">Square (1:1)</Radio>
+                        <Radio value="rectangle">Rectangle (Wide)</Radio>
+                      </RadioGroup>
                     </div>
                   </div>
                 )}
@@ -303,11 +528,14 @@ export function SettingsModal({
                       }}
                       className={style({
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
                         gap: 12,
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200',
                         alignItems: 'end'
                       })}
                     >
@@ -323,7 +551,7 @@ export function SettingsModal({
                         <PickerItem id="product">Product</PickerItem>
                       </Picker>
                       <TextField
-                        label="Price / Rate (Optional)"
+                        label={`Price (${currency}, optional)`}
                         placeholder="e.g. 2500"
                         value={svcPrice}
                         onChange={setSvcPrice}
@@ -334,7 +562,7 @@ export function SettingsModal({
                       </Button>
                     </form>
 
-                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '[240px]', overflowY: 'auto' })}>
+                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '[260px]', overflowY: 'auto' })}>
                       {(state.services || []).length === 0 ? (
                         <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
                           <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
@@ -353,7 +581,10 @@ export function SettingsModal({
                               paddingX: 12,
                               paddingY: 8,
                               borderRadius: 'lg',
-                              backgroundColor: 'layer-1'
+                              backgroundColor: 'layer-1',
+                              borderWidth: 1,
+                              borderStyle: 'solid',
+                              borderColor: 'gray-200'
                             })}
                           >
                             <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
@@ -362,7 +593,7 @@ export function SettingsModal({
                                 {svc.type === 'product' ? 'Product' : 'Service'}
                               </Badge>
                               {svc.price && (
-                                <Badge variant="accent" fillStyle="subtle" size="S">
+                                <Badge variant="positive" fillStyle="subtle" size="S">
                                   {formatMoney(svc.price, currency)}
                                 </Badge>
                               )}
@@ -388,9 +619,22 @@ export function SettingsModal({
 
                 {activeTab === 'currency' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
-                    <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
+                    <div
+                      className={style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: 16,
+                        alignItems: 'center'
+                      })}
+                    >
                       <Picker
-                        label="Default Currency for Leads & Stats"
+                        label="Display Currency"
                         selectedKey={currency}
                         onSelectionChange={(k) => {
                           const code = String(k);
@@ -406,47 +650,86 @@ export function SettingsModal({
                           </PickerItem>
                         ))}
                       </Picker>
-                      <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-                        Sample deal formatting: {formatMoney(2500, currency)}
-                      </Text>
+
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
+                        <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>PREVIEW</Text>
+                        <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>
+                          {formatMoney(2500, currency)}
+                        </Text>
+                      </div>
                     </div>
 
-                    <RadioGroup
-                      label="Default Leads View"
-                      orientation="horizontal"
-                      value={state.settings?.leadsViewMode || 'kanban'}
-                      onChange={(val) =>
-                        onUpdateState((draft) => {
-                          draft.settings.leadsViewMode = val;
-                        })
-                      }
+                    <div
+                      className={style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
+                      })}
                     >
-                      <Radio value="kanban">Kanban Board</Radio>
-                      <Radio value="list">List View</Radio>
-                    </RadioGroup>
+                      <RadioGroup
+                        label="Default Leads View"
+                        orientation="horizontal"
+                        value={state.settings?.leadsViewMode || 'kanban'}
+                        onChange={(val) =>
+                          onUpdateState((draft) => {
+                            draft.settings.leadsViewMode = val;
+                          })
+                        }
+                      >
+                        <Radio value="kanban">Kanban Board</Radio>
+                        <Radio value="list">List View</Radio>
+                      </RadioGroup>
+                    </div>
                   </div>
                 )}
 
                 {activeTab === 'appearance' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
-                    <RadioGroup
-                      label="Theme Mode"
-                      orientation="horizontal"
-                      value={state.settings.themeMode}
-                      onChange={(val) =>
-                        onUpdateState((draft) => {
-                          draft.settings.themeMode = val;
-                        })
-                      }
+                    <div
+                      className={style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
+                      })}
                     >
-                      {THEME_MODES.map((m) => (
-                        <Radio key={m.id} value={m.id}>
-                          {m.label}
-                        </Radio>
-                      ))}
-                    </RadioGroup>
+                      <RadioGroup
+                        label="Theme Mode"
+                        orientation="horizontal"
+                        value={state.settings.themeMode}
+                        onChange={(val) =>
+                          onUpdateState((draft) => {
+                            draft.settings.themeMode = val;
+                          })
+                        }
+                      >
+                        {THEME_MODES.map((m) => (
+                          <Radio key={m.id} value={m.id}>
+                            {m.label}
+                          </Radio>
+                        ))}
+                      </RadioGroup>
+                    </div>
 
-                    <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 })}>
+                    <div
+                      className={style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: 16,
+                        alignItems: 'end'
+                      })}
+                    >
                       <Picker
                         label="Clock Format"
                         selectedKey={state.settings.clockFormat}
@@ -483,7 +766,7 @@ export function SettingsModal({
                         })
                       }
                     >
-                      Show seconds on clock
+                      Show seconds on dashboard clock
                     </Switch>
                   </div>
                 )}
@@ -502,7 +785,10 @@ export function SettingsModal({
                             gap: 12,
                             padding: 16,
                             borderRadius: 'lg',
-                            backgroundColor: 'layer-1'
+                            backgroundColor: 'layer-1',
+                            borderWidth: 1,
+                            borderStyle: 'solid',
+                            borderColor: 'gray-200'
                           })}
                         >
                           <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
@@ -550,39 +836,6 @@ export function SettingsModal({
                   </div>
                 )}
 
-                {activeTab === 'business' && (
-                  <InlineAlert variant="informative">
-                    <Heading>Business Info, Quick Links &amp; Shareable Cards</Heading>
-                    <Content>
-                      Keep all company details, links, vCard (.vcf), and custom business cards ready to copy or download in seconds.
-                      <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 })}>
-                        <Button
-                          variant="secondary"
-                          size="S"
-                          onPress={() => {
-                            onClose();
-                            onOpenBizVault();
-                          }}
-                        >
-                          <LinkIcon />
-                          <Text>Edit Business Info</Text>
-                        </Button>
-                        <Button
-                          variant="accent"
-                          size="S"
-                          onPress={() => {
-                            onClose();
-                            onOpenCardStudio();
-                          }}
-                        >
-                          <UserAvatar />
-                          <Text>Open Business Card Studio</Text>
-                        </Button>
-                      </div>
-                    </Content>
-                  </InlineAlert>
-                )}
-
                 {activeTab === 'backup' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
                     <div
@@ -593,7 +846,10 @@ export function SettingsModal({
                         gap: 12,
                         padding: 16,
                         borderRadius: 'lg',
-                        backgroundColor: 'layer-1'
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
                       })}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
@@ -616,7 +872,10 @@ export function SettingsModal({
                         gap: 12,
                         padding: 16,
                         borderRadius: 'lg',
-                        backgroundColor: 'layer-1'
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
                       })}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
@@ -641,7 +900,10 @@ export function SettingsModal({
                         gap: 12,
                         padding: 16,
                         borderRadius: 'lg',
-                        backgroundColor: 'layer-1'
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200'
                       })}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
@@ -672,7 +934,10 @@ export function SettingsModal({
                         gap: 12,
                         padding: 16,
                         borderRadius: 'lg',
-                        backgroundColor: 'negative-subtle'
+                        backgroundColor: 'negative-subtle',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'negative'
                       })}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>

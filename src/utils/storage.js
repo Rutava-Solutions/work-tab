@@ -37,7 +37,9 @@ export const DEFAULT_STATE = {
     links: []
   },
   services: [], // { id, name, type: 'service' | 'product', price }
-  leads: [], // { id, name, contact, serviceId, serviceName, status, createdAt }
+  leads: [], // { id, name, contact, value, serviceId, serviceName, status, comments, createdAt }
+  invoices: [], // { id, docType: 'invoice', number, ... }
+  quotes: [], // { id, docType: 'quote', number, ... }
   todos: [],
   reminders: [],
   notes: []
