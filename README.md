@@ -1,6 +1,6 @@
 <div align="center">
 
-# Rony's New Tab
+# Work Tab
 
 **An offline-first Chrome New Tab workspace built with React 19, Vite, and Adobe React Spectrum S2.**
 
@@ -14,7 +14,7 @@ Replace Chrome's blank tab with a calm, high-contrast Spectrum workspace featuri
 
 <br />
 
-<img src="./docs/screenshots/home-dark.webp" alt="Rony's New Tab — Spectrum Dark Home Workspace" width="100%" />
+<img src="./docs/screenshots/home-dark.webp" alt="Work Tab — Spectrum Dark Home Workspace" width="100%" />
 
 </div>
 
@@ -61,7 +61,7 @@ Replace Chrome's blank tab with a calm, high-contrast Spectrum workspace featuri
 
 ## Download & Add as a Chrome Extension (User Guide)
 
-Follow these steps to download **Rony's New Tab** and install it in Google Chrome (or any Chromium browser such as Brave, Edge, or Arc):
+Follow these steps to download **Work Tab** and install it in Google Chrome (or any Chromium browser such as Brave, Edge, or Arc):
 
 ### Step 1: Download & Build the Extension
 
@@ -85,7 +85,7 @@ Follow these steps to download **Rony's New Tab** and install it in Google Chrom
 2. Turn **ON** the **Developer mode** toggle in the top-right corner.
 3. Click the **Load unpacked** button (top-left).
 4. Browse to your extracted project folder and select the **`dist`** folder (`work-tab/dist`).
-5. Open a **New Tab** (`Ctrl+T` on Windows/Linux or `Cmd+T` on macOS). Chrome may ask *"Change back to Google? / Keep it"* — click **Keep it** to set **Rony's New Tab** as your active New Tab workspace.
+5. Open a **New Tab** (`Ctrl+T` on Windows/Linux or `Cmd+T` on macOS). Chrome may ask *"Change back to Google? / Keep it"* — click **Keep it** to set **Work Tab** as your active New Tab workspace.
 
 ### Development Commands
 
@@ -114,7 +114,7 @@ All data stays local on your machine—no analytics, tracking, or external serve
 ## Project Structure
 
 ```text
-ronys-new-tab/
+work-tab/
 ├── index.html                  # Extension New Tab HTML entry
 ├── LICENSE                     # Apache License 2.0
 ├── docs/
@@ -199,7 +199,8 @@ Contributions, bug fixes, and UI polish PRs are welcome! Please run `pnpm build`
             <p>
               <strong><font color="#0f172a">Website:</font></strong> <a href="https://rutava.solutions">rutava.solutions</a> &nbsp;&middot;&nbsp;
               <strong><font color="#0f172a">Email:</font></strong> <a href="mailto:info@rutava.solutions">info@rutava.solutions</a><br />
-              <strong><font color="#0f172a">Phone:</font></strong> <a href="tel:+918018801808">(Ronak Thakkar) +918018801808</a>
+              <strong><font color="#0f172a">Phone:</font></strong> <a href="tel:+918018801808">(Ronak Thakkar) +918018801808</a> &nbsp;&middot;&nbsp;
+              <strong><font color="#0f172a">GitHub:</font></strong> <a href="https://github.com/Rutava-Solutions/work-tab">Rutava-Solutions/work-tab</a>
             </p>
           </td>
         </tr>

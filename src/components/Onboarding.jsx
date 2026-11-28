@@ -162,7 +162,7 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
         <div className={style({ padding: 24, backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
           <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
             <Badge variant="accent" fillStyle="subtle">
-              Rony&apos;s New Tab
+              Work Tab
             </Badge>
             <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>Step {step} of 4</Text>
           </div>
@@ -267,7 +267,7 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
                 <TextField
                   label="Your Name"
                   isRequired
-                  placeholder="e.g. Rony Sharma"
+                  placeholder="e.g. Alex Rivera"
                   value={draft.profile.name}
                   onChange={(val) => updateProfile({ name: val })}
                 />
@@ -275,7 +275,7 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
                   label="Email Address"
                   type="email"
                   isRequired
-                  placeholder="e.g. rony@studio.dev"
+                  placeholder="e.g. alex@studio.dev"
                   value={draft.profile.email}
                   onChange={(val) => updateProfile({ email: val })}
                 />
@@ -479,7 +479,7 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
               <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 })}>
                 <TextField
                   label="Business / Brand Name"
-                  placeholder="e.g. Rony Creative Lab"
+                  placeholder="e.g. Work Tab Studio"
                   value={draft.business.companyName}
                   onChange={(val) => updateBusiness({ companyName: val })}
                 />

@@ -230,7 +230,7 @@ export function BusinessVaultModal({
                   label="Business / Brand Name"
                   value={companyName}
                   onChange={setCompanyName}
-                  placeholder="Rony Creative Lab"
+                  placeholder="Work Tab Studio"
                 />
                 <TextField
                   label="Your Role / Title"

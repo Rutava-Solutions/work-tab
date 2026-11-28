@@ -12,6 +12,7 @@ import {
   Text
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
+import Code from '@react-spectrum/s2/icons/Code';
 import Copy from '@react-spectrum/s2/icons/Copy';
 import DevicePhone from '@react-spectrum/s2/icons/DevicePhone';
 import Email from '@react-spectrum/s2/icons/Email';
@@ -19,6 +20,8 @@ import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
 import HeartFilled from '@react-spectrum/s2/icons/HeartFilled';
 
 const AGENCY_INFO = {
+  appName: 'Work Tab',
+  repoUrl: 'https://github.com/Rutava-Solutions/work-tab',
   name: 'Rutava Solutions',
   website: 'https://rutava.solutions',
   logoUrl: 'https://rutava.solutions/_astro/logo-dark.CGGyetuD.webp',
@@ -35,7 +38,7 @@ export function AboutAgencyModal({ isOpen, onClose, showToast }) {
     <DialogContainer onDismiss={onClose}>
       {isOpen && (
         <Dialog size="M" isDismissible>
-          <Heading>About &amp; Hire Us</Heading>
+          <Heading>About {AGENCY_INFO.appName} &amp; Hire Us</Heading>
           <Content>
             <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
               {/* Minimal light-surface brand showcase so dark logo renders sharply in any theme */}
@@ -80,7 +83,7 @@ export function AboutAgencyModal({ isOpen, onClose, showToast }) {
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600 }}>
                   <HeartFilled UNSAFE_style={{ color: '#e11d48', width: 16, height: 16 }} />
-                  <span>Made with love by {AGENCY_INFO.name}</span>
+                  <span>{AGENCY_INFO.appName} is made with love by {AGENCY_INFO.name}</span>
                 </div>
 
                 <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: '#475569' }}>
@@ -178,6 +181,37 @@ export function AboutAgencyModal({ isOpen, onClose, showToast }) {
                     onPress={() => {
                       navigator.clipboard?.writeText(AGENCY_INFO.phone);
                       showToast('Copied phone number!', 'positive');
+                    }}
+                  >
+                    <Copy />
+                  </ActionButton>
+                </div>
+
+                <div
+                  className={style({
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    paddingX: 12,
+                    paddingY: 8,
+                    borderRadius: 'lg',
+                    backgroundColor: 'layer-1'
+                  })}
+                >
+                  <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                    <Code />
+                    <Link href={AGENCY_INFO.repoUrl} target="_blank" rel="noopener noreferrer">
+                      {AGENCY_INFO.repoUrl}
+                    </Link>
+                  </div>
+                  <ActionButton
+                    isQuiet
+                    size="S"
+                    aria-label="Copy GitHub repository URL"
+                    onPress={() => {
+                      navigator.clipboard?.writeText(AGENCY_INFO.repoUrl);
+                      showToast('Copied GitHub repository URL!', 'positive');
                     }}
                   >
                     <Copy />

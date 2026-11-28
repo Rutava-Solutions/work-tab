@@ -11,7 +11,7 @@ function cleanVCardField(str) {
  * Build a standards-compliant vCard 3.0 string combining profile + business info.
  */
 export function buildVCardString(state, { compact = false, cardType = 'business' } = {}) {
-  const name = (state.profile?.name || 'Rony').trim();
+  const name = (state.profile?.name || 'Work Tab User').trim();
   const parts = name.split(/\s+/);
   const first = parts[0] || '';
   const last = parts.slice(1).join(' ');

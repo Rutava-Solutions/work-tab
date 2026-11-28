@@ -22,7 +22,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         type: 'basic',
         iconUrl: 'assets/icons/icon128.png',
         title: `Reminder: ${reminder.title}`,
-        message: reminder.note || 'Scheduled in Rony\'s New Tab',
+        message: reminder.note || 'Scheduled in Work Tab',
         priority: 2,
         requireInteraction: true
       });

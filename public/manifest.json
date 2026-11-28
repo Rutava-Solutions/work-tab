@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Rony's New Tab",
+  "name": "Work Tab",
   "version": "1.0.0",
-  "description": "Funky Material 3 new tab workspace with onboarding, profile card, clock, search, to-dos, reminders, notes, business link vault, business card generator, and vCard sharing.",
+  "description": "Offline-first React Spectrum S2 New Tab workspace featuring Lead CRM, Invoice & Quotation builders, Business Card studio, tasks, reminders, and notes.",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

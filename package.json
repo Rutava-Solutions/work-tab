@@ -1,9 +1,9 @@
 {
-  "name": "ronys-new-tab",
+  "name": "work-tab",
   "version": "1.0.0",
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Rony's New Tab Chrome Extension built with Vite and Adobe Spectrum Design System",
+  "description": "Work Tab Chrome Extension built with Vite and Adobe React Spectrum S2",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
