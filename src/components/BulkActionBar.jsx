@@ -4,6 +4,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Delete from '@react-spectrum/s2/icons/Delete';
 import Download from '@react-spectrum/s2/icons/Download';
 import SelectAllItems from '@react-spectrum/s2/icons/SelectAllItems';
+import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 
 /**
  * Shared contextual bulk-action toolbar rendered at the top of any section
@@ -20,10 +21,12 @@ export function BulkActionBar({
   onDeleteSelected,
   extraActions = null
 }) {
+  const { confirmDialog, requestDelete } = useConfirmDelete();
   const count = selectedIds.length;
   const allSelected = totalCount > 0 && count === totalCount;
 
   return (
+    <>
     <div
       role="region"
       aria-label="Bulk selection actions"
@@ -74,7 +77,19 @@ export function BulkActionBar({
         )}
 
         {onDeleteSelected && (
-          <Button variant="negative" size="S" isDisabled={count === 0} onPress={onDeleteSelected}>
+          <Button
+            variant="negative"
+            size="S"
+            isDisabled={count === 0}
+            onPress={() =>
+              requestDelete({
+                title: `Delete ${count} selected ${count === 1 ? 'item' : 'items'}?`,
+                message: `This will permanently remove ${count} selected ${count === 1 ? 'item' : 'items'} from local storage. This action cannot be undone.`,
+                confirmLabel: `Delete (${count})`,
+                onConfirm: onDeleteSelected
+              })
+            }
+          >
             <Delete />
             <Text>Delete ({count})</Text>
           </Button>
@@ -85,5 +100,7 @@ export function BulkActionBar({
         </ActionButton>
       </div>
     </div>
+    {confirmDialog}
+    </>
   );
 }

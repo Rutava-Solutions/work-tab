@@ -24,6 +24,7 @@ import UserGroup from '@react-spectrum/s2/icons/UserGroup';
 import ViewGrid from '@react-spectrum/s2/icons/ViewGrid';
 import ViewList from '@react-spectrum/s2/icons/ViewList';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { LEAD_STAGES, STAGE_META } from '../components/LeadDetailModal.jsx';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
@@ -156,9 +157,18 @@ export function LeadsWidget({
     });
   };
 
+  const { confirmDialog, requestDelete } = useConfirmDelete();
+
   const handleDeleteLead = (leadId) => {
-    onUpdateState((draft) => {
-      draft.leads = draft.leads.filter((x) => x.id !== leadId);
+    const target = leads.find((x) => x.id === leadId);
+    requestDelete({
+      title: `Delete lead "${target?.name || 'Lead'}"?`,
+      message: 'This removes the lead and its comments from your pipeline.',
+      confirmLabel: 'Delete Lead',
+      onConfirm: () =>
+        onUpdateState((draft) => {
+          draft.leads = draft.leads.filter((x) => x.id !== leadId);
+        })
     });
   };
 
@@ -700,6 +710,7 @@ export function LeadsWidget({
           })}
         </div>
       )}
+      {confirmDialog}
     </article>
   );
 }

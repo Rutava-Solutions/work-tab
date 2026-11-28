@@ -46,6 +46,7 @@ import {
   requestOptionalPermission
 } from '../utils/permissions.js';
 import { makeId } from '../utils/storage.js';
+import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 import { THEME_MODES } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
 
@@ -166,6 +167,8 @@ export function SettingsModal({
     }
   }, [isOpen]);
 
+  const { confirmDialog, requestDelete } = useConfirmDelete();
+
   const handleAvatarFiles = async (files) => {
     const file = files?.[0];
     if (!file) return;
@@ -222,8 +225,9 @@ export function SettingsModal({
   const biz = state.business || {};
 
   return (
-    <DialogContainer onDismiss={onClose}>
-      {isOpen && (
+    <>
+      <DialogContainer onDismiss={onClose}>
+        {isOpen && (
         <Dialog size="XL" isDismissible>
           <Heading>Settings &amp; Preferences</Heading>
           <Content>
@@ -603,8 +607,14 @@ export function SettingsModal({
                               size="S"
                               aria-label={`Remove ${svc.name}`}
                               onPress={() =>
-                                onUpdateState((draft) => {
-                                  draft.services = (draft.services || []).filter((x) => x.id !== svc.id);
+                                requestDelete({
+                                  title: `Delete "${svc.name}"?`,
+                                  message: 'Remove this item from your Products & Services catalog?',
+                                  confirmLabel: 'Delete Item',
+                                  onConfirm: () =>
+                                    onUpdateState((draft) => {
+                                      draft.services = (draft.services || []).filter((x) => x.id !== svc.id);
+                                    })
                                 })
                               }
                             >
@@ -980,7 +990,9 @@ export function SettingsModal({
             </div>
           </Footer>
         </Dialog>
-      )}
-    </DialogContainer>
+        )}
+      </DialogContainer>
+      {confirmDialog}
+    </>
   );
 }

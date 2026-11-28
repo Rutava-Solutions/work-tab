@@ -26,6 +26,7 @@ import FileText from '@react-spectrum/s2/icons/FileText';
 import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
 import PinOn from '@react-spectrum/s2/icons/PinOn';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
 
@@ -147,6 +148,7 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
   const [editingNote, setEditingNote] = useState(undefined);
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const { confirmDialog, requestDelete } = useConfirmDelete();
 
   const notes = [...(state.notes || [])].sort((a, b) => {
     if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
@@ -301,8 +303,14 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
                   size="S"
                   aria-label={`Delete ${n.title || 'note'}`}
                   onPress={() =>
-                    onUpdateState((draft) => {
-                      draft.notes = draft.notes.filter((x) => x.id !== n.id);
+                    requestDelete({
+                      title: `Delete note "${n.title || 'Untitled Note'}"?`,
+                      message: 'This note will be permanently deleted.',
+                      confirmLabel: 'Delete Note',
+                      onConfirm: () =>
+                        onUpdateState((draft) => {
+                          draft.notes = draft.notes.filter((x) => x.id !== n.id);
+                        })
                     })
                   }
                 >
@@ -331,6 +339,7 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
           />
         )}
       </DialogContainer>
+      {confirmDialog}
     </article>
   );
 }

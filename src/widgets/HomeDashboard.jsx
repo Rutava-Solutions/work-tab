@@ -177,7 +177,7 @@ export function HomeDashboard({
         onOpenCardStudio={onOpenCardStudio}
         showToast={showToast}
       />
-      <CalendarWidget state={state} />
+      <CalendarWidget state={state} onUpdateState={onUpdateState} showToast={showToast} />
 
       {/* Row 2: Workspace Stats (6) + Quick Add & Share Rounded Icon Buttons (6) */}
       <article
@@ -195,7 +195,13 @@ export function HomeDashboard({
         >
           {/* Stats Summary */}
           <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
-            <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Overview &amp; Stats</Text>
+            <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+              <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Overview &amp; Stats</Text>
+              <ActionButton isQuiet size="S" onPress={() => onNavigate('analytics')}>
+                <Text>Analytics</Text>
+                <ChevronRight />
+              </ActionButton>
+            </div>
             <div className={style({ display: 'grid', gridTemplateColumns: { default: '[repeat(2, minmax(0, 1fr))]', sm: '[repeat(auto-fit, minmax(150px, 1fr))]' }, gap: 12 })}>
               <div className={style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>PIPELINE VALUE</Text>

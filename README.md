@@ -22,19 +22,49 @@ Replace Chrome's blank tab with a calm, high-contrast Spectrum workspace featuri
 
 ---
 
-## Feature Showcase (WebP)
+## Feature Showcase — Every Section (WebP)
+
+### Workspace Overview & Companion Surfaces
 
 | Spectrum Light Workspace | Business Card & vCard Studio |
 | :---: | :---: |
 | <img src="./docs/screenshots/home-light.webp" alt="Spectrum Light Mode Home Workspace" width="100%" /> | <img src="./docs/screenshots/card-studio.webp" alt="Business Card and vCard Studio" width="100%" /> |
 
-| Lead Management CRM (Kanban & List) | Invoice & Quotation Builder (4 Templates + HTML/PDF) |
+| Chrome Side Panel (`sidepanel.html`) | Mobile App Mode & Bottom Navigation |
 | :---: | :---: |
-| <img src="./docs/screenshots/leads-kanban.webp" alt="Lead Management Kanban Pipeline" width="100%" /> | <img src="./docs/screenshots/invoice-builder.webp" alt="Invoice and Quotation Builder with Live Preview" width="100%" /> |
+| <img src="./docs/screenshots/sidepanel-view.webp" alt="Work Tab Persistent Chrome Side Panel" height="460" /> | <img src="./docs/screenshots/mobile-app-view.webp" alt="Work Tab Mobile App View with Bottom Navigation" height="460" /> |
 
-### Left-Sidebar Settings & Preferences
+### Core Productivity & Organization
 
-<img src="./docs/screenshots/settings-dialog.webp" alt="Settings Dialog with Left-Sidebar Navigation" width="100%" />
+| To-Do List & Recurring Tasks | Reminders, Meetings & Google Calendar Sync | Notes & Scratchpad |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/todos-section.webp" alt="To-Do Management with Daily, Weekly and Monthly Recurring Tasks" width="100%" /> | <img src="./docs/screenshots/reminders-gcal.webp" alt="Reminders, Meetings and Synced Google Calendar Events" width="100%" /> | <img src="./docs/screenshots/notes-section.webp" alt="Notes and Scratchpad Workspace" width="100%" /> |
+
+### CRM, Billing & Client Operations
+
+| Client Management & Communication Log | Lead Management CRM (Kanban & List) |
+| :---: | :---: |
+| <img src="./docs/screenshots/clients-crm.webp" alt="Client Management Directory and Communication Logs" width="100%" /> | <img src="./docs/screenshots/leads-kanban.webp" alt="Lead Management Kanban Pipeline" width="100%" /> |
+
+| Quotation Builder (4 Templates + PDF/HTML) | Invoice Builder & Payment Tracking |
+| :---: | :---: |
+| <img src="./docs/screenshots/quotations-builder.webp" alt="Quotation Builder with Live Preview" width="100%" /> | <img src="./docs/screenshots/invoice-builder.webp" alt="Invoice Builder and Payment Tracking" width="100%" /> |
+
+### Finance, Outreach, Analytics & Security
+
+| Expense Tracker | Email Templates Studio (`{{` Variable Autocomplete) |
+| :---: | :---: |
+| <img src="./docs/screenshots/expenses-tracker.webp" alt="Categorized Business Expense Tracker" width="100%" /> | <img src="./docs/screenshots/email-templates.webp" alt="Email Templates Studio with Live Preview and Variable Picker" width="100%" /> |
+
+| Business Analytics Dashboard | PIN-Encrypted Credential Vault (`AES-GCM-256`) |
+| :---: | :---: |
+| <img src="./docs/screenshots/analytics-dashboard.webp" alt="Business Analytics Dashboard" width="100%" /> | <img src="./docs/screenshots/credential-vault.webp" alt="PIN-Encrypted Password and Credential Vault" width="100%" /> |
+
+### Settings & About Work Tab
+
+| Left-Sidebar Settings & Preferences | About Work Tab & Rutava Solutions |
+| :---: | :---: |
+| <img src="./docs/screenshots/settings-dialog.webp" alt="Settings Dialog with Left-Sidebar Navigation" width="100%" /> | <img src="./docs/screenshots/about-agency.webp" alt="About Work Tab and Rutava Solutions Dialog" width="100%" /> |
 
 ---
 
@@ -46,19 +76,27 @@ Replace Chrome's blank tab with a calm, high-contrast Spectrum workspace featuri
   - Interactive 3D flip preview in **Card Studio**, 4 Spectrum card themes, 1-click `.vcf` vCard download/copy, Share Kit blurb copy, and high-DPI (`1050×600`) front/back card export.
 - **Sticky Dual Workspace Navigation & Chrome Side Panel**
   - **Top Navbar:** Left profile pill, centered Smart Search (`/` shortcut — searches saved links, notes, tasks, leads, quotations, and invoices live, or routes web queries via Google / DuckDuckGo / Chrome's default engine on `Enter`), Quick vCard download, Add Link, theme cycle, and Settings.
-  - **Ordered Section Tabs (`Home` · `To-Do` · `Reminders` · `Notes` · `Leads` · `Quotations` · `Invoices`):** Spectrum S2 compact tabs with clean count pills; Home surfaces Workspace Stats (`Pipeline Value`, active counts), large rounded **Quick Add** & **Share** actions, Quick Links, and recent items, plus a floating bottom-right Info button (`Rutava Solutions`).
+  - **Ordered Section Tabs (`Home` · `To-Do` · `Reminders` · `Notes` · `Clients` · `Leads` · `Quotations` · `Invoices` · `Expenses` · `Emails` · `Analytics` · `Vault`):** Spectrum S2 compact tabs with clean count pills; Home surfaces Workspace Stats (`Pipeline Value`, active counts), large rounded **Quick Add** & **Share** actions, Quick Links, and recent items, plus a floating bottom-right Info button (`Rutava Solutions`).
   - **Persistent Chrome Side Panel (`sidepanel.html`):** Click the **Work Tab** toolbar icon on any website to open the Side Panel with 1-click **Quick Actions** (`Lead`, `To-Do`, `Reminder`, `Note`, `Link`, `Quote`, `Invoice`, `.vcf` / Share Kit), direct **Section Shortcuts**, and live checkable Tasks & Reminders synced via `chrome.storage.local`.
 - **Companion Browser Toolbar & Tab Themes (`browser-theme/` & `browser-theme-light/`)**
   - Matching static Chrome MV3 Theme packages for **Spectrum Dark** and **Spectrum Light** that color Chrome's tab strip, toolbar, omnibox, and bookmark bar to match **Work Tab**. *(Chrome requires static `"theme"` packages to be loaded separately from functional extensions.)*
-- **Invoice & Quotation Builders**
-  - Dedicated **Quotations** and **Invoices** tabs with **4 exportable document designs**: `Simple`, `Corporate`, `Creative`, and `Modern`.
-  - Pre-fill clients directly from saved **Leads**, insert line items from your **Products & Services** catalog, configure tax/discount/currency, preview live, and **Export as standalone HTML or Print/PDF**.
+- **Invoice & Quotation Builders + Payment Tracking**
+  - Dedicated **Quotations** and **Invoices** tabs with **4 exportable document designs**: `Simple`, `Corporate`, `Creative`, and `Modern`, plus paper-size preview tabs (`A4`, `A5`, `Letter`, `Legal`).
+  - Pre-fill clients directly from **Clients** or **Leads**, insert line items from **Products & Services**, record partial/full **Invoice Payments** (Bank Transfer, Card, UPI, PayPal, Cash) with live paid/balance progress, and **Export as standalone HTML or Print/PDF**.
+- **Client Management & Communication CRM + Email Templates**
+  - Dedicated **Clients** directory with timestamped **Communication Logs** (Email, Phone Call, Meeting, Chat, Note), billing totals per client, and 1-click **Promote to Client** from Leads.
+  - Reusable **Email Templates** studio for Quotations, Follow-Ups, Payment Reminders, and Introductions featuring instant `{{` variable autocomplete (`{{client_name}}`, `{{client_email}}`, `{{company_name}}`, `{{sender_name}}`, `{{sender_email}}`, `{{amount}}`, `{{due_date}}`), live email preview, 1-click Copy, **Open Mail App** (`mailto:`), and **Open in Gmail** compose launch.
+  - Spectrum **Confirm Delete Dialogs** (`ConfirmDeleteDialog.jsx`) across every single-item and bulk delete action so nothing is removed accidentally.
+- **Expenses, Analytics & PIN-Encrypted Credential Vault**
+  - **Expense Tracker & Business Analytics Dashboard:** Log categorized expenses (`Software`, `Hosting`, `Contractors`, `Marketing`, `Travel`, `Office`), view real-time **Revenue Collected**, **Expenses**, **Net Profit**, **Pending Payments**, and a 6-month **Monthly Performance** chart.
+  - **PIN-Locked Credential Vault:** Store website credentials, hosting logins, API keys, and client access notes encrypted in-browser using **PBKDF2-SHA256 + AES-GCM-256** (`vaultCrypto.js`) — stored payloads are completely unreadable without the PIN.
 - **Minimal Lead Management CRM & Bulk Actions**
   - Manage prospects across **New**, **Contacted**, **Qualified**, and **Won** stages with a persisted **Kanban Board** (drag-and-drop) & **List View** toggle, optional deal values, and timestamped **Comments**.
-  - **Bulk Selection, JSON/CSV Export & Batch Deletion** across Leads, Quotations, Invoices, To-Dos, Reminders, Notes, and Quick Links.
-- **Productivity & Notifications**
-  - **Clock & Stock S2 Calendar:** Live greeting clock (`12h`/`24h`, optional seconds) and interactive monthly calendar showing due-reminder badges.
-  - **To-Do List, Chrome Alarm Reminders & Notes:** Priority levels, Chrome Alarms background notifications, and color-tinted pinned notes.
+  - **Bulk Selection, JSON/CSV Export & Batch Deletion** across Leads, Clients, Expenses, Email Templates, Quotations, Invoices, To-Dos, Reminders, Notes, and Quick Links.
+- **Productivity, Recurring Tasks & Google Calendar Integration**
+  - **Clock & Calendar (`GCal Sync`):** Live greeting clock (`12h`/`24h`, optional seconds), interactive monthly calendar with **Google Calendar `.ics` export & iCal feed/file sync**, plus 1-click **Add to Google Calendar** buttons on Reminders & Meetings.
+  - **Recurring Tasks:** Auto-generate **Daily**, **Weekly**, and **Monthly** recurring tasks inside To-Do Management alongside Chrome Alarms reminders and pinned Notes.
+  - **Mobile App Shell:** Translucent mobile top app bar, fixed 5-tab **Bottom Navigation Bar**, and **More** drawer below `768px`.
 - **Privacy-First & Customizable**
   - Guided 4-step Onboarding wizard, left-sidebar **Settings Dialog**, JSON backup export/import, and 100% local `chrome.storage.local` persistence (with automatic `localStorage` fallback in standalone Vite preview).
 
@@ -130,13 +168,25 @@ work-tab/
 ├── browser-theme-light/        # Companion Chrome Spectrum Light frame/toolbar theme
 ├── docs/
 │   ├── work-tab-logo.webp      # Work Tab square mark for README branding
-│   └── screenshots/            # WebP feature screenshots for README
+│   └── screenshots/            # 18 WebP feature & section screenshots for README
 │       ├── home-dark.webp
 │       ├── home-light.webp
 │       ├── card-studio.webp
+│       ├── sidepanel-view.webp
+│       ├── mobile-app-view.webp
+│       ├── todos-section.webp
+│       ├── reminders-gcal.webp
+│       ├── notes-section.webp
+│       ├── clients-crm.webp
 │       ├── leads-kanban.webp
+│       ├── quotations-builder.webp
 │       ├── invoice-builder.webp
-│       └── settings-dialog.webp
+│       ├── expenses-tracker.webp
+│       ├── email-templates.webp
+│       ├── analytics-dashboard.webp
+│       ├── credential-vault.webp
+│       ├── settings-dialog.webp
+│       └── about-agency.webp
 ├── public/
 │   ├── manifest.json           # Chrome Manifest V3 configuration
 │   ├── background.js           # Service worker for alarms, notifications & Side Panel
@@ -157,28 +207,38 @@ work-tab/
 │   │   ├── CardFace.jsx        # Shared Personal & Business digital card renderer
 │   │   ├── CardStudioModal.jsx # 3D flip preview, card templates & .vcf/card export
 │   │   ├── BulkActionBar.jsx   # Shared bulk selection, JSON/CSV export & batch delete bar
+│   │   ├── ConfirmDeleteDialog.jsx # Shared confirmation dialog for all delete actions
 │   │   ├── BusinessVaultModal.jsx
 │   │   ├── AddLinkModal.jsx
-│   │   ├── LeadDetailModal.jsx # Deal value editor, stage switcher & comments timeline
+│   │   ├── MobileBottomNav.jsx # Fixed mobile app bottom navigation & More sheet
+│   │   ├── LeadDetailModal.jsx # Deal value editor, stage switcher & Promote to Client
 │   │   ├── QuickAddModal.jsx   # Fast create dialogs for Leads, To-Dos, Reminders, Notes
 │   │   ├── ProfileCardModal.jsx
 │   │   ├── SettingsModal.jsx   # Left-sidebar preferences, currency, services & JSON backup
-│   │   ├── AboutAgencyModal.jsx# Floating Info dialog ("Made with love by Rutava Solutions")
+│   │   ├── AboutAgencyModal.jsx# Floating Info dialog ("Work Tab is made with love by Rutava Solutions")
 │   │   └── Avatar.jsx
 │   ├── widgets/
 │   │   ├── HomeDashboard.jsx   # Stats, big rounded Quick Add & Share icons, top-10 feeds
 │   │   ├── ClockWidget.jsx
-│   │   ├── IdentityCardsWidget.jsx
-│   │   ├── CalendarWidget.jsx
+│   │   ├── IdentityCardsWidget.jsx # Dual cards + Download Image & Download PDF
+│   │   ├── CalendarWidget.jsx  # S2 Calendar + Google Calendar .ics export & feed import
 │   │   ├── LinksWidget.jsx
+│   │   ├── ClientsWidget.jsx   # Client CRM & timestamped Communication Log
 │   │   ├── LeadsWidget.jsx     # Persisted Kanban board & List CRM with drag-and-drop
-│   │   ├── BillingWidget.jsx   # Invoice & Quotation Builders (4 designs, HTML & PDF)
-│   │   ├── TodosWidget.jsx
-│   │   ├── RemindersWidget.jsx
+│   │   ├── BillingWidget.jsx   # Invoice & Quotation Builders + Payment Tracking
+│   │   ├── ExpensesWidget.jsx  # Categorized Expense Tracker
+│   │   ├── EmailTemplatesWidget.jsx # Reusable Outreach & Billing Templates
+│   │   ├── AnalyticsWidget.jsx # Revenue, Expenses, Net Profit & Monthly Performance
+│   │   ├── VaultWidget.jsx     # PIN-encrypted Website, Hosting, API & Client Vault
+│   │   ├── TodosWidget.jsx     # To-Do List + Daily/Weekly/Monthly Recurring Tasks
+│   │   ├── RemindersWidget.jsx # Reminders, Meetings & Google Calendar links
 │   │   └── NotesWidget.jsx
 │   ├── utils/
 │   │   ├── storage.js          # chrome.storage.local + localStorage state layer
-│   │   ├── billing.js          # Invoice/Quotation calculators & 4 HTML/Print-PDF templates
+│   │   ├── vaultCrypto.js      # PBKDF2-SHA256 + AES-GCM-256 browser encryption
+│   │   ├── recurring.js        # Daily/Weekly/Monthly recurring task generator
+│   │   ├── calendarSync.js     # RFC 5545 .ics exporter/parser & GCal URL builder
+│   │   ├── billing.js          # Invoice/Quotation calculators, payments & 4 HTML/PDF templates
 │   │   ├── export.js           # JSON & CSV bulk export helpers
 │   │   ├── vcard.js            # vCard 3.0 builder & 1050x600 Canvas card exporter
 │   │   ├── qrcode.js           # Zero-dependency SVG/Canvas QR matrix generator

@@ -6,18 +6,24 @@ import {
   Button,
   Checkbox,
   DatePicker,
+  SegmentedControl,
+  SegmentedControlItem,
   Text,
   TextField,
   ToggleButton
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Bell from '@react-spectrum/s2/icons/Bell';
+import CalendarIcon from '@react-spectrum/s2/icons/Calendar';
 import Checkmark from '@react-spectrum/s2/icons/Checkmark';
 import Clock from '@react-spectrum/s2/icons/Clock';
 import Delete from '@react-spectrum/s2/icons/Delete';
+import Download from '@react-spectrum/s2/icons/Download';
 import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
 import Refresh from '@react-spectrum/s2/icons/Refresh';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
+import { buildGoogleCalendarUrl, exportScheduleToIcs } from '../utils/calendarSync.js';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
 
@@ -127,14 +133,18 @@ const remCardCompact = style({
 
 export function RemindersWidget({ state, onUpdateState, showToast, fullPage = false }) {
   const [title, setTitle] = useState('');
+  const [kind, setKind] = useState('reminder');
+  const [meetingLink, setMeetingLink] = useState('');
   const [dueDate, setDueDate] = useState(defaultDueValue);
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const { confirmDialog, requestDelete } = useConfirmDelete();
 
   const reminders = [...(state.reminders || [])].sort((a, b) => {
     if (a.done !== b.done) return a.done ? 1 : -1;
     return a.dueAt - b.dueAt;
   });
+  const importedEvents = state.calendarSync?.importedEvents || [];
   const activeCount = reminders.filter((r) => !r.done).length;
   const selectedRems = reminders.filter((r) => selectedIds.includes(r.id));
 
@@ -150,6 +160,8 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
     const reminder = {
       id: makeId('rem'),
       title: trimmed,
+      kind,
+      meetingLink: kind === 'meeting' ? meetingLink.trim() : '',
       dueAt,
       done: false,
       notified: false,
@@ -160,31 +172,47 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
       draft.reminders.push(reminder);
     });
     setTitle('');
+    setMeetingLink('');
     setDueDate(defaultDueValue());
-    showToast('Reminder scheduled!', 'positive');
+    showToast(`${kind === 'meeting' ? 'Meeting' : 'Reminder'} scheduled!`, 'positive');
   };
 
   return (
     <article aria-label="Reminders" className={fullPage ? remCardFull : remCardCompact}>
       <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
-        <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+        <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <Bell />
-          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Reminders</Text>
+          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Reminders &amp; Meetings</Text>
           <Badge variant="neutral" fillStyle="subtle">
             {activeCount} active
           </Badge>
         </div>
-        <ToggleButton
-          size="S"
-          isSelected={selectMode}
-          onChange={(val) => {
-            setSelectMode(val);
-            if (!val) setSelectedIds([]);
-          }}
-        >
-          <ListMultiSelect />
-          <Text>Select</Text>
-        </ToggleButton>
+        <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+          <ActionButton
+            size="S"
+            onPress={() => {
+              exportScheduleToIcs({
+                reminders: state.reminders || [],
+                todos: state.todos || []
+              });
+              showToast('Exported schedule (.ics) for Google Calendar!', 'positive');
+            }}
+          >
+            <Download />
+            <Text>.ics Sync</Text>
+          </ActionButton>
+          <ToggleButton
+            size="S"
+            isSelected={selectMode}
+            onChange={(val) => {
+              setSelectMode(val);
+              if (!val) setSelectedIds([]);
+            }}
+          >
+            <ListMultiSelect />
+            <Text>Select</Text>
+          </ToggleButton>
+        </div>
       </div>
 
       {selectMode && (
@@ -243,12 +271,27 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
       )}
 
       <form onSubmit={handleAdd} className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
-        <TextField
-          aria-label="Reminder title"
-          placeholder="Remind me to..."
-          value={title}
-          onChange={setTitle}
-        />
+        <div className={style({ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' })}>
+          <SegmentedControl aria-label="Reminder or Meeting type" size="S" selectedKey={kind} onSelectionChange={(k) => setKind(String(k))}>
+            <SegmentedControlItem id="reminder">Reminder</SegmentedControlItem>
+            <SegmentedControlItem id="meeting">Meeting</SegmentedControlItem>
+          </SegmentedControl>
+          <TextField
+            aria-label="Reminder or meeting title"
+            placeholder={kind === 'meeting' ? 'Client call, sprint review...' : 'Remind me to...'}
+            value={title}
+            onChange={setTitle}
+            styles={style({ flexGrow: 1, minWidth: { default: 0, sm: 180 } })}
+          />
+        </div>
+        {kind === 'meeting' && (
+          <TextField
+            aria-label="Meeting link or location"
+            placeholder="Meet / Zoom link or room (optional)"
+            value={meetingLink}
+            onChange={setMeetingLink}
+          />
+        )}
         <div className={style({ display: 'flex', gap: 8, alignItems: 'end' })}>
           <DatePicker
             aria-label="Due date and time"
@@ -286,14 +329,39 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
                   )}
                   {isOverdue ? <Bell /> : <Clock />}
                   <div className={style({ display: 'flex', flexDirection: 'column', minWidth: 0 })}>
-                    <Text styles={reminderTitleNormal}>{r.title}</Text>
+                    <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                      <Text styles={reminderTitleNormal}>{r.title}</Text>
+                      {r.kind === 'meeting' && (
+                        <Badge variant="informative" fillStyle="subtle" size="S">
+                          Meeting
+                        </Badge>
+                      )}
+                    </div>
                     <Text styles={isOverdue ? reminderSubOverdue : reminderSubNormal}>
                       {isOverdue ? 'Due now · ' : ''}
                       {formatDue(r.dueAt)}
+                      {r.meetingLink ? ` · ${r.meetingLink}` : ''}
                     </Text>
                   </div>
                 </div>
                 <div className={style({ display: 'flex', gap: 2, alignItems: 'center' })}>
+                  <ActionButton
+                    isQuiet
+                    size="S"
+                    aria-label={`Add ${r.title} to Google Calendar`}
+                    onPress={() => {
+                      const url = buildGoogleCalendarUrl({
+                        title: r.kind === 'meeting' ? `Meeting: ${r.title}` : r.title,
+                        startTs: r.dueAt,
+                        endTs: r.dueAt + 1800000,
+                        details: r.note || 'Scheduled via Work Tab',
+                        location: r.meetingLink || ''
+                      });
+                      window.open(url, '_blank', 'noopener');
+                    }}
+                  >
+                    <CalendarIcon />
+                  </ActionButton>
                   {!r.done && (
                     <ActionButton
                       isQuiet
@@ -338,12 +406,19 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
                     isQuiet
                     size="S"
                     aria-label={`Delete ${r.title}`}
-                    onPress={async () => {
-                      await clearReminderAlarm(r.id);
-                      await onUpdateState((draft) => {
-                        draft.reminders = draft.reminders.filter((x) => x.id !== r.id);
-                      });
-                    }}
+                    onPress={() =>
+                      requestDelete({
+                        title: `Delete "${r.title}"?`,
+                        message: 'This reminder and its Chrome alarm will be permanently removed.',
+                        confirmLabel: 'Delete Reminder',
+                        onConfirm: async () => {
+                          await clearReminderAlarm(r.id);
+                          await onUpdateState((draft) => {
+                            draft.reminders = draft.reminders.filter((x) => x.id !== r.id);
+                          });
+                        }
+                      })
+                    }
                   >
                     <Delete />
                   </ActionButton>
@@ -352,7 +427,32 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
             );
           })
         )}
+        {fullPage && importedEvents.length > 0 && (
+          <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 8 })}>
+            <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+              Synced Google Calendar Events ({importedEvents.length})
+            </Text>
+            {importedEvents.slice(0, 10).map((ev) => (
+              <div key={ev.id} className={reminderRowBase}>
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                  <CalendarIcon />
+                  <div className={style({ display: 'flex', flexDirection: 'column', minWidth: 0 })}>
+                    <Text styles={reminderTitleNormal}>{ev.title}</Text>
+                    <Text styles={reminderSubNormal}>
+                      {formatDue(ev.startTs)}
+                      {ev.location ? ` · ${ev.location}` : ''}
+                    </Text>
+                  </div>
+                </div>
+                <Badge variant="positive" fillStyle="subtle" size="S">
+                  GCal
+                </Badge>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+      {confirmDialog}
     </article>
   );
 }

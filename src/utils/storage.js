@@ -1,8 +1,43 @@
 export const STORAGE_KEY = 'ronys_new_tab_state';
 const THEME_CACHE_KEY = 'rnt_theme_cache';
 
+export const DEFAULT_EMAIL_TEMPLATES = [
+  {
+    id: 'tpl_intro',
+    category: 'introduction',
+    name: 'Warm Studio Introduction',
+    subject: 'Quick hello from {{company_name}} — {{client_name}}',
+    body: 'Hi {{client_name}},\n\nI wanted to reach out and introduce {{company_name}}. We help teams ship crisp design systems, web applications, and digital products quickly.\n\nWould you be open to a brief 15-minute intro call this week?\n\nBest regards,\n{{sender_name}}',
+    updatedAt: 1700000000000
+  },
+  {
+    id: 'tpl_quote',
+    category: 'quotation',
+    name: 'Quotation & Scope Proposal',
+    subject: 'Proposal & Quotation ({{amount}}) for {{client_name}}',
+    body: 'Hi {{client_name}},\n\nThank you for discussing your upcoming project with us. Attached is our quotation totaling {{amount}}, valid until {{due_date}}.\n\nPlease review the line items and let us know if you have any questions before we kick off.\n\nWarm regards,\n{{sender_name}}\n{{company_name}}',
+    updatedAt: 1700000000000
+  },
+  {
+    id: 'tpl_followup',
+    category: 'follow-up',
+    name: 'Friendly Proposal Follow-Up',
+    subject: 'Following up on our proposal — {{client_name}}',
+    body: 'Hi {{client_name}},\n\nHope your week is going great! Checking in to see if you had a chance to look over the proposal we sent over.\n\nHappy to jump on a quick call or tweak scope to match your timeline.\n\nBest,\n{{sender_name}}',
+    updatedAt: 1700000000000
+  },
+  {
+    id: 'tpl_payment',
+    category: 'payment-reminder',
+    name: 'Polite Payment Reminder',
+    subject: 'Payment Reminder: Invoice due {{due_date}} ({{amount}})',
+    body: 'Hi {{client_name}},\n\nJust a gentle reminder that your invoice for {{amount}} is due on {{due_date}}.\n\nPlease let us know once the transfer has been initiated or if you need an updated copy.\n\nThank you,\n{{sender_name}}\n{{company_name}}',
+    updatedAt: 1700000000000
+  }
+];
+
 export const DEFAULT_STATE = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   onboardingCompleted: false,
   settings: {
     themeMode: 'system', // 'light' | 'dark' | 'system'
@@ -11,7 +46,7 @@ export const DEFAULT_STATE = {
     searchEngine: 'chrome-default', // 'chrome-default' | 'google' | 'duckduckgo'
     leadsViewMode: 'kanban', // 'kanban' | 'list'
     currency: 'USD', // 'USD' | 'INR' | 'EUR' | 'GBP' | 'CAD' | 'AUD' | 'JPY'
-    activeSection: 'home' // 'home' | 'leads' | 'todos' | 'reminders' | 'notes'
+    activeSection: 'home'
   },
   profile: {
     name: '',
@@ -38,8 +73,26 @@ export const DEFAULT_STATE = {
   },
   services: [], // { id, name, type: 'service' | 'product', price }
   leads: [], // { id, name, contact, value, serviceId, serviceName, status, comments, createdAt }
-  invoices: [], // { id, docType: 'invoice', number, ... }
+  clients: [], // { id, name, company, email, phone, address, notes, communications, createdAt, updatedAt }
+  invoices: [], // { id, docType: 'invoice', number, ..., payments: [] }
   quotes: [], // { id, docType: 'quote', number, ... }
+  expenses: [], // { id, title, category, amount, date, vendor, notes, createdAt }
+  emailTemplates: DEFAULT_EMAIL_TEMPLATES, // { id, category, name, subject, body, updatedAt }
+  recurringTasks: [], // { id, text, priority, frequency: 'daily'|'weekly'|'monthly', nextDueDate, active, lastGeneratedAt, createdAt }
+  calendarSync: {
+    gcalIcalUrl: '',
+    lastSyncedAt: 0,
+    importedEvents: [] // { id, title, startTs, endTs, location, description }
+  },
+  vault: {
+    isSetup: false,
+    saltB64: '',
+    verifierIvB64: '',
+    verifierCipherB64: '',
+    payloadIvB64: '',
+    payloadCipherB64: '',
+    updatedAt: 0
+  },
   todos: [],
   reminders: [],
   notes: []

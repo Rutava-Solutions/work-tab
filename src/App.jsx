@@ -16,16 +16,21 @@ import Add from '@react-spectrum/s2/icons/Add';
 import Bell from '@react-spectrum/s2/icons/Bell';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
 import Contrast from '@react-spectrum/s2/icons/Contrast';
+import DataIcon from '@react-spectrum/s2/icons/Data';
 import Download from '@react-spectrum/s2/icons/Download';
+import Email from '@react-spectrum/s2/icons/Email';
 import FileIcon from '@react-spectrum/s2/icons/File';
 import FileText from '@react-spectrum/s2/icons/FileText';
 import Files from '@react-spectrum/s2/icons/Files';
 import HomeIcon from '@react-spectrum/s2/icons/Home';
 import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
+import Lock from '@react-spectrum/s2/icons/Lock';
+import People from '@react-spectrum/s2/icons/People';
 import SearchIcon from '@react-spectrum/s2/icons/Search';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import User from '@react-spectrum/s2/icons/User';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import Wallet from '@react-spectrum/s2/icons/Wallet';
 import { AboutAgencyModal } from './components/AboutAgencyModal.jsx';
 import { AddLinkModal } from './components/AddLinkModal.jsx';
 import { PRESET_AVATAR_ICONS } from './components/Avatar.jsx';
@@ -38,6 +43,8 @@ import { ProfileCardModal } from './components/ProfileCardModal.jsx';
 import { QuickAddModal } from './components/QuickAddModal.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
 import { TopbarSearch } from './components/TopbarSearch.jsx';
+import { todayIsoDate } from './utils/billing.js';
+import { materializeDueRecurringTasks } from './utils/recurring.js';
 import {
   DEFAULT_STATE,
   loadState,
@@ -48,18 +55,24 @@ import {
 } from './utils/storage.js';
 import { getS2ColorScheme, nextThemeMode } from './utils/theme.js';
 import { buildVCardString, downloadTextFile } from './utils/vcard.js';
+import { AnalyticsWidget } from './widgets/AnalyticsWidget.jsx';
 import { BillingWidget } from './widgets/BillingWidget.jsx';
+import { ClientsWidget } from './widgets/ClientsWidget.jsx';
+import { EmailTemplatesWidget } from './widgets/EmailTemplatesWidget.jsx';
+import { ExpensesWidget } from './widgets/ExpensesWidget.jsx';
 import { HomeDashboard } from './widgets/HomeDashboard.jsx';
 import { LeadsWidget } from './widgets/LeadsWidget.jsx';
 import { NotesWidget } from './widgets/NotesWidget.jsx';
 import { RemindersWidget } from './widgets/RemindersWidget.jsx';
 import { TodosWidget } from './widgets/TodosWidget.jsx';
+import { VaultWidget } from './widgets/VaultWidget.jsx';
 
 export function App() {
   const [state, setState] = useState(null);
   const [previewThemeMode, setPreviewThemeMode] = useState(null);
   const [modal, setModal] = useState(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [prefillClient, setPrefillClient] = useState(null);
 
   const showToast = useCallback((message, variant = 'neutral') => {
     if (variant === 'positive') ToastQueue.positive(message, { timeout: 2600 });
@@ -73,10 +86,31 @@ export function App() {
     loadState().then((loaded) => {
       if (!mounted) return;
       const requestedSection = new URLSearchParams(window.location.search).get('section');
-      const allowed = ['home', 'todos', 'reminders', 'notes', 'leads', 'quotes', 'invoices'];
-      if (requestedSection && allowed.includes(requestedSection) && loaded.settings?.activeSection !== requestedSection) {
+      const allowed = [
+        'home',
+        'todos',
+        'reminders',
+        'notes',
+        'clients',
+        'leads',
+        'quotes',
+        'invoices',
+        'expenses',
+        'templates',
+        'analytics',
+        'vault'
+      ];
+      const todayIso = todayIsoDate(0);
+      const hasDueRecurring = (loaded.recurringTasks || []).some(
+        (r) => r.active && r.nextDueDate && r.nextDueDate <= todayIso
+      );
+      const needsSectionUpdate =
+        requestedSection && allowed.includes(requestedSection) && loaded.settings?.activeSection !== requestedSection;
+
+      if (hasDueRecurring || needsSectionUpdate) {
         updateState((draft) => {
-          draft.settings.activeSection = requestedSection;
+          if (hasDueRecurring) materializeDueRecurringTasks(draft, todayIso);
+          if (needsSectionUpdate) draft.settings.activeSection = requestedSection;
         }).then((updated) => {
           if (mounted) setState(updated);
         });
@@ -135,7 +169,7 @@ export function App() {
     }
   }, [state?.onboardingCompleted]);
 
-  // Ordered intuitively: Home -> Daily Productivity (To-Do, Reminders, Notes) -> Business Flow (Leads, Quotations, Invoices)
+  // Ordered intuitively: Home -> Daily Productivity -> Client CRM & Billing -> Operations & Security
   const navTabs = [
     { id: 'home', label: 'Home', icon: HomeIcon, count: null },
     { id: 'todos', label: 'To-Do', icon: CheckBoxIcon, count: (state?.todos || []).filter((t) => !t.done).length },
@@ -146,9 +180,14 @@ export function App() {
       count: (state?.reminders || []).filter((r) => !r.done).length
     },
     { id: 'notes', label: 'Notes', icon: FileText, count: (state?.notes || []).length },
+    { id: 'clients', label: 'Clients', icon: People, count: (state?.clients || []).length },
     { id: 'leads', label: 'Leads', icon: UserGroup, count: (state?.leads || []).length },
     { id: 'quotes', label: 'Quotations', icon: Files, count: (state?.quotes || []).length },
-    { id: 'invoices', label: 'Invoices', icon: FileIcon, count: (state?.invoices || []).length }
+    { id: 'invoices', label: 'Invoices', icon: FileIcon, count: (state?.invoices || []).length },
+    { id: 'expenses', label: 'Expenses', icon: Wallet, count: (state?.expenses || []).length },
+    { id: 'templates', label: 'Emails', icon: Email, count: (state?.emailTemplates || []).length },
+    { id: 'analytics', label: 'Analytics', icon: DataIcon, count: null },
+    { id: 'vault', label: 'Vault', icon: Lock, count: null }
   ];
 
   return (
@@ -390,6 +429,18 @@ export function App() {
                 />
               )}
 
+              {activeSection === 'clients' && (
+                <ClientsWidget
+                  state={state}
+                  onUpdateState={handleUpdateState}
+                  onCreateDocForClient={(cli, type = 'invoice') => {
+                    setPrefillClient(cli);
+                    setActiveSection(type === 'quote' ? 'quotes' : 'invoices');
+                  }}
+                  showToast={showToast}
+                />
+              )}
+
               {activeSection === 'leads' && (
                 <LeadsWidget
                   state={state}
@@ -405,6 +456,8 @@ export function App() {
                 <BillingWidget
                   state={state}
                   docType="invoice"
+                  prefillClient={prefillClient}
+                  onClearPrefillClient={() => setPrefillClient(null)}
                   onUpdateState={handleUpdateState}
                   onNavigateSection={setActiveSection}
                   showToast={showToast}
@@ -415,10 +468,28 @@ export function App() {
                 <BillingWidget
                   state={state}
                   docType="quote"
+                  prefillClient={prefillClient}
+                  onClearPrefillClient={() => setPrefillClient(null)}
                   onUpdateState={handleUpdateState}
                   onNavigateSection={setActiveSection}
                   showToast={showToast}
                 />
+              )}
+
+              {activeSection === 'expenses' && (
+                <ExpensesWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
+              )}
+
+              {activeSection === 'templates' && (
+                <EmailTemplatesWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
+              )}
+
+              {activeSection === 'analytics' && (
+                <AnalyticsWidget state={state} onNavigate={setActiveSection} />
+              )}
+
+              {activeSection === 'vault' && (
+                <VaultWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
               )}
 
               {activeSection === 'todos' && (
@@ -555,9 +626,12 @@ export function App() {
             todos: (state?.todos || []).filter((t) => !t.done).length,
             reminders: (state?.reminders || []).filter((r) => !r.done).length,
             notes: (state?.notes || []).length,
+            clients: (state?.clients || []).length,
             leads: (state?.leads || []).length,
             quotes: (state?.quotes || []).length,
-            invoices: (state?.invoices || []).length
+            invoices: (state?.invoices || []).length,
+            expenses: (state?.expenses || []).length,
+            templates: (state?.emailTemplates || []).length
           }}
           onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'business' })}
           onDownloadVCard={() => {

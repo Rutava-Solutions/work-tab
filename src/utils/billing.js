@@ -100,7 +100,11 @@ export function calculateDocTotals(doc) {
   const taxAmount = (afterDiscount * taxPct) / 100;
   const total = afterDiscount + taxAmount;
 
-  return { subtotal, discountAmount: discountVal, taxAmount, total };
+  const payments = Array.isArray(doc?.payments) ? doc.payments : [];
+  const amountPaid = payments.reduce((sum, p) => sum + Math.max(0, parseMoneyValue(p.amount)), 0);
+  const balanceDue = Math.max(0, total - amountPaid);
+
+  return { subtotal, discountAmount: discountVal, taxAmount, total, amountPaid, balanceDue };
 }
 
 export function nextDocumentNumber(existingDocs = [], docType = 'invoice') {
@@ -188,7 +192,7 @@ export function buildDocumentHtml(doc, state) {
   const logoUrl = biz.logoDataUrl || '';
   const isRectLogo = biz.logoShape === 'rectangle';
 
-  const { subtotal, discountAmount, taxAmount, total } = calculateDocTotals(doc);
+  const { subtotal, discountAmount, taxAmount, total, amountPaid, balanceDue } = calculateDocTotals(doc);
   const items = Array.isArray(doc.items) ? doc.items : [];
 
   const logoMarkup = logoUrl
@@ -318,6 +322,7 @@ export function buildDocumentHtml(doc, state) {
         ${discountAmount > 0 ? `<div class="total-row"><span class="muted">Discount</span><span>-${escapeHtml(formatMoney(discountAmount, currency))}</span></div>` : ''}
         ${Number(doc.taxRate) > 0 ? `<div class="total-row"><span class="muted">Tax (${Number(doc.taxRate)}%)</span><span>${escapeHtml(formatMoney(taxAmount, currency))}</span></div>` : ''}
         <div class="grand-row"><span>Total</span><span>${escapeHtml(formatMoney(total, currency))}</span></div>
+        ${!isQuote && amountPaid > 0 ? `<div class="total-row" style="margin-top:8px;"><span class="muted">Amount Paid</span><span>-${escapeHtml(formatMoney(amountPaid, currency))}</span></div><div class="total-row" style="font-weight:700;"><span>Balance Due</span><span>${escapeHtml(formatMoney(balanceDue, currency))}</span></div>` : ''}
       </div>
     </div>
   </div>

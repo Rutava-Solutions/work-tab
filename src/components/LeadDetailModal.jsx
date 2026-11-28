@@ -20,9 +20,11 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import CommentIcon from '@react-spectrum/s2/icons/Comment';
 import Copy from '@react-spectrum/s2/icons/Copy';
 import Delete from '@react-spectrum/s2/icons/Delete';
+import People from '@react-spectrum/s2/icons/People';
 import Send from '@react-spectrum/s2/icons/Send';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
 import { makeId } from '../utils/storage.js';
+import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 
 export const LEAD_STAGES = [
   { id: 'new', label: 'New', variant: 'informative' },
@@ -39,6 +41,7 @@ export function LeadDetailModal({ isOpen, state, leadId, onClose, onUpdateState,
 
   const [commentText, setCommentText] = useState('');
   const [editValue, setEditValue] = useState('');
+  const { confirmDialog, requestDelete } = useConfirmDelete();
 
   useEffect(() => {
     if (isOpen && lead) {
@@ -82,8 +85,9 @@ export function LeadDetailModal({ isOpen, state, leadId, onClose, onUpdateState,
   };
 
   return (
-    <DialogContainer onDismiss={onClose}>
-      <Dialog size="M" isDismissible>
+    <>
+      <DialogContainer onDismiss={onClose}>
+        <Dialog size="M" isDismissible>
         <Heading>{lead.name}</Heading>
         <Content>
           <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
@@ -225,11 +229,17 @@ export function LeadDetailModal({ isOpen, state, leadId, onClose, onUpdateState,
                         size="S"
                         aria-label="Delete comment"
                         onPress={() =>
-                          onUpdateState((draft) => {
-                            const target = draft.leads.find((l) => l.id === lead.id);
-                            if (target) {
-                              target.comments = (target.comments || []).filter((x) => x.id !== cmt.id);
-                            }
+                          requestDelete({
+                            title: 'Delete comment?',
+                            message: 'Permanently remove this comment from the lead thread?',
+                            confirmLabel: 'Delete Comment',
+                            onConfirm: () =>
+                              onUpdateState((draft) => {
+                                const target = draft.leads.find((l) => l.id === lead.id);
+                                if (target) {
+                                  target.comments = (target.comments || []).filter((x) => x.id !== cmt.id);
+                                }
+                              })
                           })
                         }
                       >
@@ -243,13 +253,52 @@ export function LeadDetailModal({ isOpen, state, leadId, onClose, onUpdateState,
           </div>
         </Content>
         <Footer>
-          <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
+          <div className={style({ display: 'flex', justifyContent: 'space-between', gap: 8, width: 'full', flexWrap: 'wrap' })}>
+            <Button
+              variant="secondary"
+              fillStyle="outline"
+              onPress={async () => {
+                const contactStr = String(lead.contact || '').trim();
+                const looksEmail = contactStr.includes('@');
+                await onUpdateState((draft) => {
+                  draft.clients = draft.clients || [];
+                  const exists = draft.clients.some(
+                    (c) => (c.name || '').toLowerCase() === (lead.name || '').toLowerCase()
+                  );
+                  if (!exists) {
+                    draft.clients.unshift({
+                      id: makeId('cli'),
+                      name: lead.name,
+                      company: '',
+                      email: looksEmail ? contactStr : '',
+                      phone: looksEmail ? '' : contactStr,
+                      address: '',
+                      notes: lead.serviceName ? `Interested in: ${lead.serviceName}` : '',
+                      communications: (lead.comments || []).map((cmt) => ({
+                        id: makeId('comm'),
+                        channel: 'note',
+                        summary: cmt.text,
+                        createdAt: cmt.createdAt || Date.now()
+                      })),
+                      createdAt: Date.now(),
+                      updatedAt: Date.now()
+                    });
+                  }
+                });
+                showToast(`${lead.name} saved to Client Management!`, 'positive');
+              }}
+            >
+              <People />
+              <Text>Promote to Client</Text>
+            </Button>
             <Button variant="secondary" onPress={onClose}>
               Done
             </Button>
           </div>
         </Footer>
-      </Dialog>
-    </DialogContainer>
+        </Dialog>
+      </DialogContainer>
+      {confirmDialog}
+    </>
   );
 }

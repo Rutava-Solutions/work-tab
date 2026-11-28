@@ -7,6 +7,7 @@ import {
   Divider,
   Picker,
   PickerItem,
+  ProgressBar,
   SegmentedControl,
   SegmentedControlItem,
   Tab,
@@ -29,6 +30,7 @@ import FileConvert from '@react-spectrum/s2/icons/FileConvert';
 import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
 import Print from '@react-spectrum/s2/icons/Print';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import {
   DOC_TEMPLATES,
   INVOICE_STATUSES,
@@ -56,6 +58,7 @@ function createBlankDoc(existingDocs, docType) {
     paperSize: 'a4',
     issueDate: todayIsoDate(0),
     dueDate: todayIsoDate(docType === 'quote' ? 30 : 14),
+    clientId: '',
     clientName: '',
     clientCompany: '',
     clientEmail: '',
@@ -63,25 +66,56 @@ function createBlankDoc(existingDocs, docType) {
     items: [{ id: makeId('itm'), description: '', qty: 1, rate: '' }],
     taxRate: '0',
     discount: '0',
+    payments: [],
     notes: docType === 'quote' ? 'Valid for 30 days. 50% deposit upon acceptance.' : 'Thank you for your business. Payment due within 14 days.',
     createdAt: Date.now(),
     updatedAt: Date.now()
   };
 }
 
-export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNavigateSection, showToast }) {
+export function BillingWidget({ state, docType = 'invoice', prefillClient = null, onClearPrefillClient, onUpdateState, onNavigateSection, showToast }) {
   const isQuote = docType === 'quote';
   const collectionKey = isQuote ? 'quotes' : 'invoices';
   const docs = state[collectionKey] || [];
   const leads = state.leads || [];
+  const clients = state.clients || [];
   const services = state.services || [];
   const currency = state.settings?.currency || 'USD';
   const statuses = isQuote ? QUOTE_STATUSES : INVOICE_STATUSES;
   const statusMap = Object.fromEntries(statuses.map((s) => [s.id, s]));
 
-  const [editingDoc, setEditingDoc] = useState(null);
+  const [editingDoc, setEditingDoc] = useState(() => {
+    if (!prefillClient) return null;
+    const blank = createBlankDoc(docs, docType);
+    return {
+      ...blank,
+      clientId: prefillClient.id || '',
+      clientName: prefillClient.name || '',
+      clientCompany: prefillClient.company || '',
+      clientEmail: [prefillClient.email, prefillClient.phone].filter(Boolean).join(' · '),
+      clientAddress: prefillClient.address || ''
+    };
+  });
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [payAmount, setPayAmount] = useState('');
+  const [payDate, setPayDate] = useState(() => todayIsoDate(0));
+  const [payMethod, setPayMethod] = useState('Bank Transfer');
+  const [payNote, setPayNote] = useState('');
+
+  React.useEffect(() => {
+    if (!prefillClient) return;
+    const blank = createBlankDoc(docs, docType);
+    setEditingDoc({
+      ...blank,
+      clientId: prefillClient.id || '',
+      clientName: prefillClient.name || '',
+      clientCompany: prefillClient.company || '',
+      clientEmail: [prefillClient.email, prefillClient.phone].filter(Boolean).join(' · '),
+      clientAddress: prefillClient.address || ''
+    });
+    onClearPrefillClient?.();
+  }, [prefillClient]);
 
   const livePreviewHtml = useMemo(() => {
     if (!editingDoc) return '';
@@ -149,11 +183,21 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
     showToast(`Duplicated as ${copy.number}!`, 'positive');
   };
 
-  const handleDeleteOne = async (id) => {
-    await onUpdateState((draft) => {
-      draft[collectionKey] = (draft[collectionKey] || []).filter((d) => d.id !== id);
+  const { confirmDialog, requestDelete } = useConfirmDelete();
+
+  const handleDeleteOne = (doc) => {
+    requestDelete({
+      title: `Delete ${isQuote ? 'Quotation' : 'Invoice'} ${doc.number}?`,
+      message: 'This document and any recorded payments will be permanently deleted.',
+      confirmLabel: `Delete ${doc.number}`,
+      onConfirm: async () => {
+        await onUpdateState((draft) => {
+          draft[collectionKey] = (draft[collectionKey] || []).filter((d) => d.id !== doc.id);
+        });
+        setSelectedIds((prev) => prev.filter((x) => x !== doc.id));
+        showToast(`Deleted ${doc.number}.`);
+      }
     });
-    setSelectedIds((prev) => prev.filter((x) => x !== id));
   };
 
   const selectedDocs = docs.filter((d) => selectedIds.includes(d.id));
@@ -282,28 +326,56 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
             <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
               <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
                 <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Client / Bill To</Text>
-                {leads.length > 0 && (
-                  <Picker
-                    aria-label="Prefill client from Lead"
-                    placeholder="Fill from Lead..."
-                    onSelectionChange={(k) => {
-                      const lead = leads.find((l) => l.id === String(k));
-                      if (!lead) return;
-                      setEditingDoc((prev) => ({
-                        ...prev,
-                        clientName: lead.name || prev.clientName,
-                        clientEmail: lead.contact || prev.clientEmail
-                      }));
-                    }}
-                    styles={style({ width: 200 })}
-                  >
-                    {leads.map((l) => (
-                      <PickerItem key={l.id} id={l.id}>
-                        {l.name}
-                      </PickerItem>
-                    ))}
-                  </Picker>
-                )}
+                <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                  {clients.length > 0 && (
+                    <Picker
+                      aria-label="Select saved Client"
+                      placeholder="Fill from Client..."
+                      selectedKey={editingDoc.clientId || null}
+                      onSelectionChange={(k) => {
+                        const cli = clients.find((c) => c.id === String(k));
+                        if (!cli) return;
+                        setEditingDoc((prev) => ({
+                          ...prev,
+                          clientId: cli.id,
+                          clientName: cli.name || prev.clientName,
+                          clientCompany: cli.company || prev.clientCompany,
+                          clientEmail: [cli.email, cli.phone].filter(Boolean).join(' · ') || prev.clientEmail,
+                          clientAddress: cli.address || prev.clientAddress
+                        }));
+                      }}
+                      styles={style({ width: 180 })}
+                    >
+                      {clients.map((c) => (
+                        <PickerItem key={c.id} id={c.id}>
+                          {c.company ? `${c.name} (${c.company})` : c.name}
+                        </PickerItem>
+                      ))}
+                    </Picker>
+                  )}
+                  {leads.length > 0 && (
+                    <Picker
+                      aria-label="Prefill client from Lead"
+                      placeholder="Fill from Lead..."
+                      onSelectionChange={(k) => {
+                        const lead = leads.find((l) => l.id === String(k));
+                        if (!lead) return;
+                        setEditingDoc((prev) => ({
+                          ...prev,
+                          clientName: lead.name || prev.clientName,
+                          clientEmail: lead.contact || prev.clientEmail
+                        }));
+                      }}
+                      styles={style({ width: 180 })}
+                    >
+                      {leads.map((l) => (
+                        <PickerItem key={l.id} id={l.id}>
+                          {l.name}
+                        </PickerItem>
+                      ))}
+                    </Picker>
+                  )}
+                </div>
               </div>
 
               <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 })}>
@@ -427,10 +499,16 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
                       size="S"
                       aria-label="Remove line item"
                       onPress={() =>
-                        setEditingDoc((prev) => ({
-                          ...prev,
-                          items: prev.items.filter((x) => x.id !== item.id)
-                        }))
+                        requestDelete({
+                          title: 'Delete line item?',
+                          message: item.description ? `Remove "${item.description}" from this document?` : 'Remove this line item?',
+                          confirmLabel: 'Remove Item',
+                          onConfirm: () =>
+                            setEditingDoc((prev) => ({
+                              ...prev,
+                              items: prev.items.filter((x) => x.id !== item.id)
+                            }))
+                        })
                       }
                     >
                       <Delete />
@@ -458,6 +536,135 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
               value={editingDoc.notes}
               onChange={(v) => setEditingDoc((prev) => ({ ...prev, notes: v }))}
             />
+
+            {!isQuote && (
+              <div
+                aria-label="Invoice payment tracking"
+                className={style({
+                  padding: 16,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 12
+                })}
+              >
+                <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
+                  <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Payment Tracking</Text>
+                  <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
+                    <Badge variant="positive" fillStyle="subtle" size="S">
+                      Paid: {formatMoney(totals.amountPaid, currency)}
+                    </Badge>
+                    <Badge variant={totals.balanceDue > 0 ? 'notice' : 'positive'} fillStyle="subtle" size="S">
+                      Balance: {formatMoney(totals.balanceDue, currency)}
+                    </Badge>
+                  </div>
+                </div>
+
+                <ProgressBar
+                  aria-label="Invoice payment progress"
+                  value={totals.total > 0 ? Math.min(100, Math.round((totals.amountPaid / totals.total) * 100)) : 0}
+                  styles={style({ width: 'full' })}
+                />
+
+                <div className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 120px), 1fr))]', gap: 8, alignItems: 'end' })}>
+                  <TextField
+                    label={`Amount (${currency})`}
+                    placeholder={String(Math.max(0, Math.round(totals.balanceDue)))}
+                    value={payAmount}
+                    onChange={setPayAmount}
+                  />
+                  <Picker label="Method" selectedKey={payMethod} onSelectionChange={(k) => setPayMethod(String(k))}>
+                    <PickerItem id="Bank Transfer">Bank Transfer</PickerItem>
+                    <PickerItem id="Card">Card</PickerItem>
+                    <PickerItem id="UPI">UPI</PickerItem>
+                    <PickerItem id="PayPal">PayPal</PickerItem>
+                    <PickerItem id="Cash">Cash</PickerItem>
+                  </Picker>
+                  <TextField label="Date" type="date" value={payDate} onChange={setPayDate} />
+                  <TextField label="Ref / Note" placeholder="TXN ID..." value={payNote} onChange={setPayNote} />
+                  <Button
+                    variant="secondary"
+                    size="S"
+                    onPress={() => {
+                      const val = parseMoneyValue(payAmount);
+                      if (val <= 0) return showToast('Enter a valid payment amount.', 'negative');
+                      const entry = {
+                        id: makeId('pay'),
+                        amount: val,
+                        method: payMethod,
+                        date: payDate || todayIsoDate(0),
+                        note: payNote.trim(),
+                        createdAt: Date.now()
+                      };
+                      setEditingDoc((prev) => {
+                        const nextPayments = [...(prev.payments || []), entry];
+                        const nextTotals = calculateDocTotals({ ...prev, payments: nextPayments });
+                        return {
+                          ...prev,
+                          payments: nextPayments,
+                          status: nextTotals.balanceDue <= 0 ? 'paid' : prev.status === 'draft' ? 'sent' : prev.status
+                        };
+                      });
+                      setPayAmount('');
+                      setPayNote('');
+                      showToast('Payment recorded! Click Save Invoice to persist.', 'positive');
+                    }}
+                  >
+                    <Add />
+                    <Text>Record Payment</Text>
+                  </Button>
+                </div>
+
+                {(editingDoc.payments || []).length > 0 && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+                    {editingDoc.payments.map((p) => (
+                      <div
+                        key={p.id}
+                        className={style({
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                          paddingX: 12,
+                          paddingY: 8,
+                          borderRadius: 'default',
+                          backgroundColor: 'layer-2'
+                        })}
+                      >
+                        <Text styles={style({ font: 'body-xs' })}>
+                          {p.date} · {p.method}{p.note ? ` (${p.note})` : ''}
+                        </Text>
+                        <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+                          <Text styles={style({ font: 'body-xs', fontWeight: 'bold' })}>
+                            {formatMoney(p.amount, currency)}
+                          </Text>
+                          <ActionButton
+                            isQuiet
+                            size="S"
+                            aria-label="Remove payment"
+                            onPress={() =>
+                              requestDelete({
+                                title: 'Remove recorded payment?',
+                                message: `Remove ${p.date} payment (${formatMoney(p.amount, currency)}) from this invoice?`,
+                                confirmLabel: 'Remove Payment',
+                                onConfirm: () =>
+                                  setEditingDoc((prev) => ({
+                                    ...prev,
+                                    payments: (prev.payments || []).filter((x) => x.id !== p.id)
+                                  }))
+                              })
+                            }
+                          >
+                            <Delete />
+                          </ActionButton>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Right Live Preview iframe with Paper Size Tabs */}
@@ -520,6 +727,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
             </div>
           </div>
         </div>
+        {confirmDialog}
       </article>
     );
   }
@@ -702,6 +910,11 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
                         <Badge variant={meta.variant} fillStyle="subtle" size="S">
                           {meta.label}
                         </Badge>
+                        {!isQuote && totals.amountPaid > 0 && totals.balanceDue > 0 && (
+                          <Badge variant="notice" fillStyle="subtle" size="S">
+                            Paid {formatMoney(totals.amountPaid, currency)}
+                          </Badge>
+                        )}
                         <Badge variant="neutral" fillStyle="subtle" size="S">
                           {doc.template || 'modern'}
                         </Badge>
@@ -745,7 +958,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
                   <ActionButton isQuiet size="S" aria-label={`Duplicate ${doc.number}`} onPress={() => handleDuplicate(doc)}>
                     <Duplicate />
                   </ActionButton>
-                  <ActionButton isQuiet size="S" aria-label={`Delete ${doc.number}`} onPress={() => handleDeleteOne(doc.id)}>
+                  <ActionButton isQuiet size="S" aria-label={`Delete ${doc.number}`} onPress={() => handleDeleteOne(doc)}>
                     <Delete />
                   </ActionButton>
                 </div>
@@ -754,6 +967,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
           })}
         </div>
       )}
+      {confirmDialog}
     </article>
   );
 }

@@ -16,14 +16,19 @@ import Add from '@react-spectrum/s2/icons/Add';
 import Apps from '@react-spectrum/s2/icons/Apps';
 import Bell from '@react-spectrum/s2/icons/Bell';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
+import DataIcon from '@react-spectrum/s2/icons/Data';
 import Download from '@react-spectrum/s2/icons/Download';
+import Email from '@react-spectrum/s2/icons/Email';
 import FileIcon from '@react-spectrum/s2/icons/File';
 import FileText from '@react-spectrum/s2/icons/FileText';
 import Files from '@react-spectrum/s2/icons/Files';
 import HomeIcon from '@react-spectrum/s2/icons/Home';
 import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
+import Lock from '@react-spectrum/s2/icons/Lock';
+import People from '@react-spectrum/s2/icons/People';
 import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import Wallet from '@react-spectrum/s2/icons/Wallet';
 
 /**
  * Native-style mobile bottom tab bar (< 768px) with 5 thumb-friendly targets
@@ -41,7 +46,7 @@ export function MobileBottomNav({
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const isMoreSection = ['reminders', 'notes', 'quotes'].includes(activeSection);
+  const isMoreSection = ['reminders', 'notes', 'quotes', 'clients', 'expenses', 'templates', 'analytics', 'vault'].includes(activeSection);
   const moreBadgeCount = (counts.reminders || 0);
 
   const primaryItems = [
@@ -53,9 +58,14 @@ export function MobileBottomNav({
   ];
 
   const secondarySections = [
-    { id: 'reminders', label: 'Reminders', sub: 'Alarms & scheduled alerts', icon: Bell, count: counts.reminders },
-    { id: 'notes', label: 'Notes & Scratchpad', sub: 'Pinned ideas & snippets', icon: FileText, count: counts.notes },
-    { id: 'quotes', label: 'Quotations', sub: 'Client estimates & proposals', icon: Files, count: counts.quotes }
+    { id: 'clients', label: 'Clients', sub: 'Directory & comms logs', icon: People, count: counts.clients || 0 },
+    { id: 'reminders', label: 'Reminders', sub: 'Alarms, meetings & GCal', icon: Bell, count: counts.reminders || 0 },
+    { id: 'notes', label: 'Notes & Scratchpad', sub: 'Pinned ideas & snippets', icon: FileText, count: counts.notes || 0 },
+    { id: 'quotes', label: 'Quotations', sub: 'Client estimates & proposals', icon: Files, count: counts.quotes || 0 },
+    { id: 'expenses', label: 'Expenses', sub: 'Costs, tools & payouts', icon: Wallet, count: counts.expenses || 0 },
+    { id: 'templates', label: 'Email Templates', sub: 'Reusable outreach copy', icon: Email, count: counts.templates || 0 },
+    { id: 'analytics', label: 'Analytics', sub: 'Revenue, profit & pending', icon: DataIcon, count: 0 },
+    { id: 'vault', label: 'Credential Vault', sub: 'PIN-encrypted secrets', icon: Lock, count: 0 }
   ];
 
   return (

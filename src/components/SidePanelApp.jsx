@@ -17,16 +17,21 @@ import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
 import Checkmark from '@react-spectrum/s2/icons/Checkmark';
 import Contrast from '@react-spectrum/s2/icons/Contrast';
 import Copy from '@react-spectrum/s2/icons/Copy';
+import DataIcon from '@react-spectrum/s2/icons/Data';
 import Download from '@react-spectrum/s2/icons/Download';
+import Email from '@react-spectrum/s2/icons/Email';
 import FileIcon from '@react-spectrum/s2/icons/File';
 import FileText from '@react-spectrum/s2/icons/FileText';
 import Files from '@react-spectrum/s2/icons/Files';
 import HomeIcon from '@react-spectrum/s2/icons/Home';
 import LinkIcon from '@react-spectrum/s2/icons/Link';
+import Lock from '@react-spectrum/s2/icons/Lock';
 import OpenIn from '@react-spectrum/s2/icons/OpenIn';
+import People from '@react-spectrum/s2/icons/People';
 import Share from '@react-spectrum/s2/icons/Share';
 import UserAdd from '@react-spectrum/s2/icons/UserAdd';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import Wallet from '@react-spectrum/s2/icons/Wallet';
 import { AddLinkModal } from './AddLinkModal.jsx';
 import { QuickAddModal } from './QuickAddModal.jsx';
 import { loadState, subscribeStateChanges, updateState } from '../utils/storage.js';
@@ -115,9 +120,14 @@ export function SidePanelApp() {
     { id: 'todos', label: 'To-Do', icon: CheckBoxIcon, count: activeTodos.length },
     { id: 'reminders', label: 'Reminders', icon: Bell, count: dueReminders.length },
     { id: 'notes', label: 'Notes', icon: FileText, count: notes.length },
+    { id: 'clients', label: 'Clients', icon: People, count: (state?.clients || []).length },
     { id: 'leads', label: 'Leads', icon: UserGroup, count: leads.length },
     { id: 'quotes', label: 'Quotations', icon: Files, count: quotes.length },
-    { id: 'invoices', label: 'Invoices', icon: FileIcon, count: invoices.length }
+    { id: 'invoices', label: 'Invoices', icon: FileIcon, count: invoices.length },
+    { id: 'expenses', label: 'Expenses', icon: Wallet, count: (state?.expenses || []).length },
+    { id: 'templates', label: 'Emails', icon: Email, count: (state?.emailTemplates || []).length },
+    { id: 'analytics', label: 'Analytics', icon: DataIcon, count: null },
+    { id: 'vault', label: 'Vault', icon: Lock, count: null }
   ];
 
   const quickActions = [

@@ -18,8 +18,12 @@ import Add from '@react-spectrum/s2/icons/Add';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
 import Delete from '@react-spectrum/s2/icons/Delete';
 import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
+import Refresh from '@react-spectrum/s2/icons/Refresh';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
+import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
+import { todayIsoDate } from '../utils/billing.js';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
+import { addFrequencyToIso, materializeDueRecurringTasks, RECURRING_FREQUENCIES } from '../utils/recurring.js';
 import { makeId } from '../utils/storage.js';
 
 const PRIORITY_VARIANT = {
@@ -60,10 +64,13 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
   const [filter, setFilter] = useState('active');
   const [text, setText] = useState('');
   const [priority, setPriority] = useState('med');
+  const [repeatFreq, setRepeatFreq] = useState('none');
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const { confirmDialog, requestDelete } = useConfirmDelete();
 
   const todos = state.todos || [];
+  const recurringTasks = state.recurringTasks || [];
   const doneCount = todos.filter((t) => t.done).length;
   const filtered = todos.filter((t) => (filter === 'done' ? t.done : !t.done));
   const selectedTodos = todos.filter((t) => selectedIds.includes(t.id));
@@ -72,16 +79,36 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
     e.preventDefault();
     const trimmed = text.trim();
     if (!trimmed) return;
-    await onUpdateState((draft) => {
-      draft.todos.unshift({
-        id: makeId('todo'),
-        text: trimmed,
-        priority,
-        done: false,
-        createdAt: Date.now()
+    if (repeatFreq !== 'none') {
+      const todayIso = todayIsoDate(0);
+      await onUpdateState((draft) => {
+        draft.recurringTasks = draft.recurringTasks || [];
+        draft.recurringTasks.unshift({
+          id: makeId('rec'),
+          text: trimmed,
+          priority,
+          frequency: repeatFreq,
+          active: true,
+          nextDueDate: todayIso,
+          lastGeneratedAt: 0,
+          createdAt: Date.now()
+        });
+        materializeDueRecurringTasks(draft, todayIso);
       });
-    });
+      showToast?.(`Recurring (${repeatFreq}) task created!`, 'positive');
+    } else {
+      await onUpdateState((draft) => {
+        draft.todos.unshift({
+          id: makeId('todo'),
+          text: trimmed,
+          priority,
+          done: false,
+          createdAt: Date.now()
+        });
+      });
+    }
     setText('');
+    setRepeatFreq('none');
   };
 
   return (
@@ -161,13 +188,13 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
         />
       )}
 
-      <form onSubmit={handleAdd} className={style({ display: 'flex', gap: 8, alignItems: 'end' })}>
+      <form onSubmit={handleAdd} className={style({ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' })}>
         <TextField
           aria-label="Add a task"
           placeholder="Add a task..."
           value={text}
           onChange={setText}
-          styles={style({ flexGrow: 1 })}
+          styles={style({ flexGrow: 1, minWidth: { default: 0, sm: 180 } })}
         />
         <Picker
           aria-label="Task priority"
@@ -178,6 +205,19 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
           <PickerItem id="med">Med</PickerItem>
           <PickerItem id="high">High</PickerItem>
           <PickerItem id="low">Low</PickerItem>
+        </Picker>
+        <Picker
+          aria-label="Repeat frequency"
+          selectedKey={repeatFreq}
+          onSelectionChange={(k) => setRepeatFreq(String(k))}
+          styles={style({ width: 120 })}
+        >
+          <PickerItem id="none">One-time</PickerItem>
+          {RECURRING_FREQUENCIES.map((f) => (
+            <PickerItem key={f.id} id={f.id}>
+              {f.label}
+            </PickerItem>
+          ))}
         </Picker>
         <Button type="submit" variant="accent" aria-label="Add task">
           <Add />
@@ -195,14 +235,21 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
         >
           <SegmentedControlItem id="active">Active</SegmentedControlItem>
           <SegmentedControlItem id="done">Done</SegmentedControlItem>
+          <SegmentedControlItem id="recurring">Recurring ({recurringTasks.length})</SegmentedControlItem>
         </SegmentedControl>
         {doneCount > 0 && (
           <ActionButton
             isQuiet
             size="S"
             onPress={() =>
-              onUpdateState((draft) => {
-                draft.todos = draft.todos.filter((t) => !t.done);
+              requestDelete({
+                title: `Clear ${doneCount} completed ${doneCount === 1 ? 'task' : 'tasks'}?`,
+                message: 'Completed tasks will be permanently removed from your list.',
+                confirmLabel: 'Clear Completed',
+                onConfirm: () =>
+                  onUpdateState((draft) => {
+                    draft.todos = draft.todos.filter((t) => !t.done);
+                  })
               })
             }
           >
@@ -212,7 +259,101 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
       </div>
 
       <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })}>
-        {filtered.length === 0 ? (
+        {filter === 'recurring' ? (
+          recurringTasks.length === 0 ? (
+            <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+              <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                No recurring schedules yet. Pick Daily, Weekly, or Monthly above when adding a task!
+              </Text>
+            </div>
+          ) : (
+            recurringTasks.map((rule) => (
+              <div
+                key={rule.id}
+                className={style({
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  paddingX: 12,
+                  paddingY: 8,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1',
+                  flexWrap: 'wrap'
+                })}
+              >
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                  <Refresh />
+                  <div className={style({ display: 'flex', flexDirection: 'column', minWidth: 0 })}>
+                    <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                      <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{rule.text}</Text>
+                      <Badge variant="informative" fillStyle="subtle" size="S">
+                        {rule.frequency}
+                      </Badge>
+                      <Badge variant={rule.active ? 'positive' : 'neutral'} fillStyle="subtle" size="S">
+                        {rule.active ? `Next: ${rule.nextDueDate}` : 'Paused'}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+                <div className={style({ display: 'flex', gap: 4, alignItems: 'center' })}>
+                  <ActionButton
+                    size="S"
+                    onPress={async () => {
+                      await onUpdateState((draft) => {
+                        const target = (draft.recurringTasks || []).find((x) => x.id === rule.id);
+                        if (!target) return;
+                        draft.todos.unshift({
+                          id: makeId('todo'),
+                          text: target.text,
+                          priority: target.priority || 'med',
+                          done: false,
+                          recurringId: target.id,
+                          recurringFrequency: target.frequency,
+                          createdAt: Date.now()
+                        });
+                        target.lastGeneratedAt = Date.now();
+                        target.nextDueDate = addFrequencyToIso(todayIsoDate(0), target.frequency);
+                      });
+                      showToast?.('Generated task now!', 'positive');
+                    }}
+                  >
+                    Generate Now
+                  </ActionButton>
+                  <ActionButton
+                    size="S"
+                    onPress={() =>
+                      onUpdateState((draft) => {
+                        const target = (draft.recurringTasks || []).find((x) => x.id === rule.id);
+                        if (target) target.active = !target.active;
+                      })
+                    }
+                  >
+                    {rule.active ? 'Pause' : 'Resume'}
+                  </ActionButton>
+                  <ActionButton
+                    isQuiet
+                    size="S"
+                    aria-label={`Delete recurring rule ${rule.text}`}
+                    onPress={() =>
+                      requestDelete({
+                        title: `Delete recurring schedule "${rule.text}"?`,
+                        message: `Stop generating this ${rule.frequency} task? Existing generated tasks remain unchanged.`,
+                        confirmLabel: 'Delete Schedule',
+                        onConfirm: () =>
+                          onUpdateState((draft) => {
+                            draft.recurringTasks = (draft.recurringTasks || []).filter((x) => x.id !== rule.id);
+                          })
+                      })
+                    }
+                  >
+                    <Delete />
+                  </ActionButton>
+                </div>
+              </div>
+            ))
+          )
+        ) : filtered.length === 0 ? (
           <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
             <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
               {todos.length === 0
@@ -260,14 +401,25 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
                 </Checkbox>
               )}
               <div className={style({ display: 'flex', alignItems: 'center', gap: 4 })}>
+                {t.recurringFrequency && (
+                  <Badge variant="informative" fillStyle="subtle" size="S">
+                    {t.recurringFrequency}
+                  </Badge>
+                )}
                 <StatusLight variant={PRIORITY_VARIANT[t.priority] || 'notice'} />
                 <ActionButton
                   isQuiet
                   size="S"
                   aria-label={`Delete ${t.text}`}
                   onPress={() =>
-                    onUpdateState((draft) => {
-                      draft.todos = draft.todos.filter((x) => x.id !== t.id);
+                    requestDelete({
+                      title: 'Delete task?',
+                      message: `Permanently delete "${t.text}"?`,
+                      confirmLabel: 'Delete Task',
+                      onConfirm: () =>
+                        onUpdateState((draft) => {
+                          draft.todos = draft.todos.filter((x) => x.id !== t.id);
+                        })
                     })
                   }
                 >
@@ -278,6 +430,7 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
           ))
         )}
       </div>
+      {confirmDialog}
     </article>
   );
 }

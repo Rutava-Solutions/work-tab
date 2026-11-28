@@ -22,6 +22,7 @@ import Delete from '@react-spectrum/s2/icons/Delete';
 import Star from '@react-spectrum/s2/icons/Star';
 import StarFilled from '@react-spectrum/s2/icons/StarFilled';
 import { makeId } from '../utils/storage.js';
+import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 
 const LINK_CATEGORIES = [
   { id: 'website', label: 'Website' },
@@ -38,6 +39,7 @@ export function AddLinkModal({ isOpen, state, onClose, onUpdateState, showToast 
   const [category, setCategory] = useState('website');
   const [url, setUrl] = useState('');
   const [pinned, setPinned] = useState(true);
+  const { confirmDialog, requestDelete } = useConfirmDelete();
 
   useEffect(() => {
     if (isOpen) {
@@ -75,8 +77,9 @@ export function AddLinkModal({ isOpen, state, onClose, onUpdateState, showToast 
   };
 
   return (
-    <DialogContainer onDismiss={onClose}>
-      {isOpen && (
+    <>
+      <DialogContainer onDismiss={onClose}>
+        {isOpen && (
         <Dialog size="M" isDismissible>
           <Heading>Add &amp; Manage Quick Links</Heading>
           <Content>
@@ -198,8 +201,14 @@ export function AddLinkModal({ isOpen, state, onClose, onUpdateState, showToast 
                           size="S"
                           aria-label={`Delete ${l.label}`}
                           onPress={() =>
-                            onUpdateState((draft) => {
-                              draft.business.links = draft.business.links.filter((x) => x.id !== l.id);
+                            requestDelete({
+                              title: `Delete quick link "${l.label}"?`,
+                              message: 'Remove this saved URL from your Quick Links?',
+                              confirmLabel: 'Delete Link',
+                              onConfirm: () =>
+                                onUpdateState((draft) => {
+                                  draft.business.links = draft.business.links.filter((x) => x.id !== l.id);
+                                })
                             })
                           }
                         >
@@ -220,7 +229,9 @@ export function AddLinkModal({ isOpen, state, onClose, onUpdateState, showToast 
             </div>
           </Footer>
         </Dialog>
-      )}
-    </DialogContainer>
+        )}
+      </DialogContainer>
+      {confirmDialog}
+    </>
   );
 }
