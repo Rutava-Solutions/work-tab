@@ -384,7 +384,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
                     key={item.id}
                     className={style({
                       display: 'grid',
-                      gridTemplateColumns: '[minmax(0, 1fr) 80px 110px 36px]',
+                      gridTemplateColumns: { default: '[minmax(0, 1fr) minmax(0, 1fr)]', sm: '[minmax(0, 1fr) 80px 110px 36px]' },
                       gap: 8,
                       alignItems: 'end'
                     })}
@@ -491,7 +491,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
             <div
               aria-label={`Paper preview ${paperSpec.label}`}
               className={style({
-                padding: 16,
+                padding: { default: 8, sm: 16 },
                 borderRadius: 'lg',
                 backgroundColor: 'layer-1',
                 borderWidth: 1,
@@ -501,7 +501,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
                 justifyContent: 'center',
                 alignItems: 'start',
                 overflow: 'auto',
-                minHeight: '[620px]'
+                minHeight: { default: '[440px]', sm: '[620px]' }
               })}
             >
               <iframe
@@ -663,7 +663,7 @@ export function BillingWidget({ state, docType = 'invoice', onUpdateState, onNav
         <div
           className={style({
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+            gridTemplateColumns: '[repeat(auto-fill, minmax(min(100%, 300px), 1fr))]',
             gap: 12,
             alignContent: 'start'
           })}

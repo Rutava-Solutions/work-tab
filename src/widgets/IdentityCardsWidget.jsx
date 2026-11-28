@@ -40,9 +40,9 @@ export function IdentityCardsWidget({
         borderWidth: 1,
         borderStyle: 'solid',
         borderColor: 'gray-200',
-        padding: 16,
+        padding: { default: 12, sm: 16 },
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+        gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 260px), 1fr))]',
         gap: 16,
         alignItems: 'stretch'
       })}

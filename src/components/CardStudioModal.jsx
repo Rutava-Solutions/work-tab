@@ -81,7 +81,7 @@ export function CardStudioModal({
         <Dialog size="L" isDismissible>
           <Heading>Business Card &amp; vCard Studio</Heading>
           <Content>
-            <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20, alignItems: 'start' })}>
+            <div className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 260px), 1fr))]', gap: 20, alignItems: 'start' })}>
               <div className="biz-card-stage">
                 <div className={`biz-card-3d ${flipped ? 'flipped' : ''}`}>
                   <CardFace

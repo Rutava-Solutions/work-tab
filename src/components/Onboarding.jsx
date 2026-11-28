@@ -141,7 +141,7 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: 24
+        padding: { default: 12, sm: 24 }
       })}
     >
       <div

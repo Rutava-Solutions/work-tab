@@ -142,15 +142,15 @@ export function TopbarSearch({ state, showToast }) {
   return (
     <div
       ref={containerRef}
-      className={style({
+      className={`topbar-search-wrap ${style({
         position: 'relative',
         flexGrow: 1,
         flexShrink: 1,
-        minWidth: 240,
+        minWidth: { default: 0, md: 240 },
         maxWidth: '[640px]',
         display: 'flex',
         alignItems: 'center'
-      })}
+      })}`}
     >
       <SearchField
         ref={inputRef}

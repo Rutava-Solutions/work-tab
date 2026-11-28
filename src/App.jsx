@@ -22,6 +22,7 @@ import FileText from '@react-spectrum/s2/icons/FileText';
 import Files from '@react-spectrum/s2/icons/Files';
 import HomeIcon from '@react-spectrum/s2/icons/Home';
 import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
+import SearchIcon from '@react-spectrum/s2/icons/Search';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import User from '@react-spectrum/s2/icons/User';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
@@ -31,6 +32,7 @@ import { PRESET_AVATAR_ICONS } from './components/Avatar.jsx';
 import { BusinessVaultModal } from './components/BusinessVaultModal.jsx';
 import { CardStudioModal } from './components/CardStudioModal.jsx';
 import { LeadDetailModal } from './components/LeadDetailModal.jsx';
+import { MobileBottomNav } from './components/MobileBottomNav.jsx';
 import { Onboarding } from './components/Onboarding.jsx';
 import { ProfileCardModal } from './components/ProfileCardModal.jsx';
 import { QuickAddModal } from './components/QuickAddModal.jsx';
@@ -57,6 +59,7 @@ export function App() {
   const [state, setState] = useState(null);
   const [previewThemeMode, setPreviewThemeMode] = useState(null);
   const [modal, setModal] = useState(null);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const showToast = useCallback((message, variant = 'neutral') => {
     if (variant === 'positive') ToastQueue.positive(message, { timeout: 2600 });
@@ -110,6 +113,9 @@ export function App() {
 
   const activeThemeMode = previewThemeMode || state?.settings?.themeMode || 'system';
   const colorScheme = getS2ColorScheme(activeThemeMode);
+  const isDarkTheme =
+    colorScheme === 'dark' ||
+    (colorScheme === undefined && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const activeSection = state?.settings?.activeSection || 'home';
 
@@ -170,28 +176,28 @@ export function App() {
             })}
           >
             <header
-              className={style({
+              className={`mobile-app-header ${style({
                 width: 'full',
                 backgroundColor: 'base',
                 borderBottomWidth: 1,
                 borderBottomStyle: 'solid',
                 borderBottomColor: 'gray-300'
-              })}
+              })}`}
             >
               <div
                 className={style({
                   width: 'full',
-                  paddingX: 24,
-                  paddingY: 12,
+                  paddingX: { default: 12, sm: 24 },
+                  paddingY: { default: 8, sm: 12 },
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 16,
+                  gap: { default: 8, sm: 16 },
                   flexWrap: 'wrap'
                 })}
               >
                 {/* Left: Work Tab Brand + User mini card */}
-                <div className={style({ display: 'flex', alignItems: 'center', gap: 12 })}>
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
                   <button
                     type="button"
                     aria-label="Work Tab Home"
@@ -230,31 +236,44 @@ export function App() {
                         User;
                       return <TopIcon />;
                     })()}
-                    <Text>{state.profile?.name || 'Profile'}</Text>
+                    <Text UNSAFE_className="mobile-profile-label">{state.profile?.name || 'Profile'}</Text>
                   </ActionButton>
                 </div>
 
-                {/* Center: Smart Search */}
-                <TopbarSearch state={state} showToast={showToast} />
+                {/* Center: Smart Search (permanently shown on desktop/tablet, toggleable drawer on mobile) */}
+                <div className={`mobile-search-drawer ${mobileSearchOpen ? '' : 'is-collapsed'} topbar-search-wrap`}>
+                  <TopbarSearch state={state} showToast={showToast} />
+                </div>
 
-                {/* Right: Quick vCard, Add Link, Theme & Settings */}
-                <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
-                  <Button
-                    variant="accent"
-                    size="S"
-                    onPress={() => {
-                      downloadTextFile(`${safeName}.vcf`, buildVCardString(state, { compact: false }));
-                      showToast('vCard (.vcf) downloaded!', 'positive');
-                    }}
+                {/* Right: Desktop quick actions + Mobile compact app bar tools */}
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' })}>
+                  <div className={`desktop-only-inline ${style({ display: 'flex', alignItems: 'center', gap: 8 })}`}>
+                    <Button
+                      variant="accent"
+                      size="S"
+                      onPress={() => {
+                        downloadTextFile(`${safeName}.vcf`, buildVCardString(state, { compact: false }));
+                        showToast('vCard (.vcf) downloaded!', 'positive');
+                      }}
+                    >
+                      <Download />
+                      <Text>Quick vCard</Text>
+                    </Button>
+
+                    <Button variant="secondary" size="S" onPress={() => setModal({ type: 'add-link' })}>
+                      <Add />
+                      <Text>Add Link</Text>
+                    </Button>
+                  </div>
+
+                  <ActionButton
+                    isQuiet={!mobileSearchOpen}
+                    aria-label="Toggle mobile search"
+                    UNSAFE_className="mobile-only-inline"
+                    onPress={() => setMobileSearchOpen((v) => !v)}
                   >
-                    <Download />
-                    <Text>Quick vCard</Text>
-                  </Button>
-
-                  <Button variant="secondary" size="S" onPress={() => setModal({ type: 'add-link' })}>
-                    <Add />
-                    <Text>Add Link</Text>
-                  </Button>
+                    <SearchIcon />
+                  </ActionButton>
 
                   <ActionButton
                     isQuiet
@@ -271,6 +290,16 @@ export function App() {
                   >
                     <Contrast />
                   </ActionButton>
+
+                  <ActionButton
+                    isQuiet
+                    aria-label="About Work Tab"
+                    UNSAFE_className="mobile-only-inline"
+                    onPress={() => setModal({ type: 'about' })}
+                  >
+                    <InfoCircle />
+                  </ActionButton>
+
                   <ActionButton
                     isQuiet
                     aria-label="Open settings"
@@ -282,19 +311,19 @@ export function App() {
               </div>
             </header>
 
-            {/* Second Sticky Bar: Spectrum Section Tabs */}
+            {/* Second Sticky Bar: Desktop/Tablet Spectrum Section Tabs (hidden on <768px where Bottom Nav takes over) */}
             <nav
               aria-label="Workspace sections"
-              className={style({
+              className={`desktop-only-tabs nav-tabs-scroller ${style({
                 width: 'full',
                 backgroundColor: 'layer-1',
                 borderBottomWidth: 1,
                 borderBottomStyle: 'solid',
                 borderBottomColor: 'gray-300',
-                paddingX: 24,
+                paddingX: { default: 12, sm: 24 },
                 paddingTop: 4,
                 overflowX: 'auto'
-              })}
+              })}`}
             >
               <Tabs
                 aria-label="Workspace navigation tabs"
@@ -325,15 +354,16 @@ export function App() {
           </div>
 
           <main
-            className={style({
+            className={`mobile-main-pad ${style({
               width: 'full',
               maxWidth: '[1680px]',
               marginX: 'auto',
-              padding: 24,
+              padding: { default: 12, sm: 24 },
+              paddingBottom: 80,
               display: 'flex',
               flexDirection: 'column',
               gap: 16
-            })}
+            })}`}
           >
             <section
               aria-label="Workspace grid"
@@ -487,15 +517,15 @@ export function App() {
         showToast={showToast}
       />
 
-      {/* Floating Info Trigger for About & Hire Us */}
+      {/* Floating Info Trigger for Desktop; mobile opens About from Top Bar or More sheet */}
       {state?.onboardingCompleted && (
         <div
-          className={style({
+          className={`desktop-only-fab ${style({
             position: 'fixed',
             bottom: 20,
             right: 20,
             zIndex: 35
-          })}
+          })}`}
         >
           <Button
             variant="secondary"
@@ -513,6 +543,30 @@ export function App() {
             <InfoCircle />
           </Button>
         </div>
+      )}
+
+      {/* Native Mobile Bottom Navigation Bar (< 768px) */}
+      {state?.onboardingCompleted && (
+        <MobileBottomNav
+          activeSection={activeSection}
+          onSelectSection={setActiveSection}
+          isDarkTheme={isDarkTheme}
+          counts={{
+            todos: (state?.todos || []).filter((t) => !t.done).length,
+            reminders: (state?.reminders || []).filter((r) => !r.done).length,
+            notes: (state?.notes || []).length,
+            leads: (state?.leads || []).length,
+            quotes: (state?.quotes || []).length,
+            invoices: (state?.invoices || []).length
+          }}
+          onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'business' })}
+          onDownloadVCard={() => {
+            downloadTextFile(`${safeName}.vcf`, buildVCardString(state, { compact: false }));
+            showToast('vCard (.vcf) downloaded!', 'positive');
+          }}
+          onOpenAddLink={() => setModal({ type: 'add-link' })}
+          onOpenAbout={() => setModal({ type: 'about' })}
+        />
       )}
 
       <ToastContainer placement="bottom" />

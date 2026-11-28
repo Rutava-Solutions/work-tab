@@ -326,27 +326,27 @@ export function LeadsWidget({
           placeholder="Lead / Client name..."
           value={name}
           onChange={setName}
-          styles={style({ flexGrow: 1, minWidth: 160 })}
+          styles={style({ flexGrow: 1, minWidth: { default: 0, sm: 160 } })}
         />
         <TextField
           aria-label="Lead email or phone"
           placeholder="Email or phone..."
           value={contact}
           onChange={setContact}
-          styles={style({ flexGrow: 1, minWidth: 160 })}
+          styles={style({ flexGrow: 1, minWidth: { default: 0, sm: 160 } })}
         />
         <TextField
           aria-label="Lead value"
           placeholder={`Value (${currency}, optional)`}
           value={valueInput}
           onChange={setValueInput}
-          styles={style({ width: 150 })}
+          styles={style({ width: { default: 'full', sm: 150 } })}
         />
         <Picker
           aria-label="Interested product or service"
           selectedKey={serviceId}
           onSelectionChange={(k) => setServiceId(String(k))}
-          styles={style({ minWidth: 180 })}
+          styles={style({ width: { default: 'full', sm: 180 } })}
         >
           <PickerItem id="none">General Inquiry</PickerItem>
           {services.map((s) => (
@@ -364,14 +364,14 @@ export function LeadsWidget({
       {viewMode === 'kanban' ? (
         <div
           aria-label="Lead kanban board"
-          className={style({
+          className={`kanban-scroll ${style({
             display: 'grid',
             gridTemplateColumns: 'repeat(4, minmax(220px, 1fr))',
             gap: 12,
             flexGrow: 1,
             minHeight: 0,
             overflowX: 'auto'
-          })}
+          })}`}
         >
           {LEAD_STAGES.map((col) => {
             const colLeads = leads.filter((l) => (l.status || 'new') === col.id);
@@ -585,7 +585,7 @@ export function LeadsWidget({
           aria-label="Lead list view"
           className={style({
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+            gridTemplateColumns: '[repeat(auto-fill, minmax(min(100%, 280px), 1fr))]',
             gap: 8,
             flexGrow: 1,
             minHeight: 0,

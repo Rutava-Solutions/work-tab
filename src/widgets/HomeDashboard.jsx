@@ -196,7 +196,7 @@ export function HomeDashboard({
           {/* Stats Summary */}
           <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
             <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Overview &amp; Stats</Text>
-            <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 })}>
+            <div className={style({ display: 'grid', gridTemplateColumns: { default: '[repeat(2, minmax(0, 1fr))]', sm: '[repeat(auto-fit, minmax(150px, 1fr))]' }, gap: 12 })}>
               <div className={style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>PIPELINE VALUE</Text>
                 <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>
@@ -257,7 +257,9 @@ export function HomeDashboard({
                 );
               })}
 
-              <Divider orientation="vertical" size="S" styles={style({ height: 48 })} />
+              <div className="mobile-hide-divider">
+                <Divider orientation="vertical" size="S" styles={style({ height: 48 })} />
+              </div>
 
               {shareActions.map((act) => {
                 const Icon = act.icon;

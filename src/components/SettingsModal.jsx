@@ -239,7 +239,7 @@ export function SettingsModal({
               {/* Left Sidebar Navigation */}
               <nav
                 aria-label="Settings sections"
-                className={style({
+                className={`settings-nav-rail ${style({
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,
@@ -249,7 +249,7 @@ export function SettingsModal({
                   borderWidth: 1,
                   borderStyle: 'solid',
                   borderColor: 'gray-200'
-                })}
+                })}`}
               >
                 {SETTINGS_GROUPS.map((group, idx) => (
                   <React.Fragment key={group.id}>
