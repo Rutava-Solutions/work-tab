@@ -1,6 +1,15 @@
 const STORAGE_KEY = 'ronys_new_tab_state';
 const REMINDER_ALARM_PREFIX = 'rnt_reminder_';
 
+const enableSidePanelOnActionClick = () => {
+  chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
+};
+
+enableSidePanelOnActionClick();
+chrome.runtime?.onInstalled?.addListener(() => {
+  enableSidePanelOnActionClick();
+});
+
 /**
  * Listen for scheduled reminder alarms and fire an OS notification when permitted.
  */

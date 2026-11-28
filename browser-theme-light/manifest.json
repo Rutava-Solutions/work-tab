@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Work Tab — Spectrum Light Theme",
+  "version": "1.0.0",
+  "description": "Companion Chrome browser theme matching Work Tab's Adobe React Spectrum Light toolbar, tab strip, and omnibox palette.",
+  "theme": {
+    "colors": {
+      "frame": [232, 236, 243],
+      "frame_inactive": [241, 244, 249],
+      "toolbar": [255, 255, 255],
+      "tab_text": [15, 23, 42],
+      "tab_background_text": [100, 116, 139],
+      "bookmark_text": [30, 41, 59],
+      "omnibox_background": [244, 246, 250],
+      "omnibox_text": [15, 23, 42],
+      "ntp_background": [245, 245, 245],
+      "ntp_text": [15, 23, 42],
+      "button_background": [39, 77, 234]
+    },
+    "tints": {
+      "buttons": [0.61, 0.55, 0.25]
+    }
+  }
+}

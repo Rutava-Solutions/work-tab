@@ -69,6 +69,16 @@ export function App() {
     let mounted = true;
     loadState().then((loaded) => {
       if (!mounted) return;
+      const requestedSection = new URLSearchParams(window.location.search).get('section');
+      const allowed = ['home', 'todos', 'reminders', 'notes', 'leads', 'quotes', 'invoices'];
+      if (requestedSection && allowed.includes(requestedSection) && loaded.settings?.activeSection !== requestedSection) {
+        updateState((draft) => {
+          draft.settings.activeSection = requestedSection;
+        }).then((updated) => {
+          if (mounted) setState(updated);
+        });
+        return;
+      }
       setState(loaded);
     });
     const unsubscribe = subscribeStateChanges((next) => {

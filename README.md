@@ -42,9 +42,12 @@ Replace Chrome's blank tab with a calm, high-contrast Spectrum workspace featuri
   - Live **Personal Card** and **Business Card** showcase on Home with embedded scannable QR codes and personal phone support.
   - Upload **Square (`1:1`)** or **Rectangle (wide)** business logos with aspect-preserving lossless resizing and adaptive card layout.
   - Interactive 3D flip preview in **Card Studio**, 4 Spectrum card themes, 1-click `.vcf` vCard download/copy, Share Kit blurb copy, and high-DPI (`1050×600`) front/back card export.
-- **Sticky Dual Workspace Navigation**
+- **Sticky Dual Workspace Navigation & Chrome Side Panel**
   - **Top Navbar:** Left profile pill, centered Smart Search (`/` shortcut — searches saved links, notes, tasks, leads, quotations, and invoices live, or routes web queries via Google / DuckDuckGo / Chrome's default engine on `Enter`), Quick vCard download, Add Link, theme cycle, and Settings.
   - **Ordered Section Tabs (`Home` · `To-Do` · `Reminders` · `Notes` · `Leads` · `Quotations` · `Invoices`):** Spectrum S2 compact tabs with clean count pills; Home surfaces Workspace Stats (`Pipeline Value`, active counts), large rounded **Quick Add** & **Share** actions, Quick Links, and recent items, plus a floating bottom-right Info button (`Rutava Solutions`).
+  - **Persistent Chrome Side Panel (`sidepanel.html`):** Click the **Work Tab** toolbar icon on any website to open the Side Panel with 1-click **Quick Actions** (`Lead`, `To-Do`, `Reminder`, `Note`, `Link`, `Quote`, `Invoice`, `.vcf` / Share Kit), direct **Section Shortcuts**, and live checkable Tasks & Reminders synced via `chrome.storage.local`.
+- **Companion Browser Toolbar & Tab Themes (`browser-theme/` & `browser-theme-light/`)**
+  - Matching static Chrome MV3 Theme packages for **Spectrum Dark** and **Spectrum Light** that color Chrome's tab strip, toolbar, omnibox, and bookmark bar to match **Work Tab**. *(Chrome requires static `"theme"` packages to be loaded separately from functional extensions.)*
 - **Invoice & Quotation Builders**
   - Dedicated **Quotations** and **Invoices** tabs with **4 exportable document designs**: `Simple`, `Corporate`, `Creative`, and `Modern`.
   - Pre-fill clients directly from saved **Leads**, insert line items from your **Products & Services** catalog, configure tax/discount/currency, preview live, and **Export as standalone HTML or Print/PDF**.
@@ -86,6 +89,8 @@ Follow these steps to download **Work Tab** and install it in Google Chrome (or 
 3. Click the **Load unpacked** button (top-left).
 4. Browse to your extracted project folder and select the **`dist`** folder (`work-tab/dist`).
 5. Open a **New Tab** (`Ctrl+T` on Windows/Linux or `Cmd+T` on macOS). Chrome may ask *"Change back to Google? / Keep it"* — click **Keep it** to set **Work Tab** as your active New Tab workspace.
+6. *(Optional — Match Browser Toolbar & Tab Colors)* On `chrome://extensions`, click **Load unpacked** and select `work-tab/browser-theme` (Spectrum Dark) or `work-tab/browser-theme-light` (Spectrum Light) to theme Chrome's top toolbar, active/inactive tabs, and omnibox to match **Work Tab**. *(Because Chrome forbids combining `"theme"` and extension scripts in one manifest, the browser frame theme is provided as a companion package.)*
+7. Click the pinned **Work Tab** icon in Chrome's toolbar anytime on any site to toggle the **Side Panel**.
 
 ### Development Commands
 
@@ -107,6 +112,7 @@ All data stays local on your machine—no analytics, tracking, or external serve
 | `storage` | Required | Saves your profile, business info, links, leads, quotations, invoices, services, tasks, reminders, notes, and settings locally. |
 | `alarms` | Required | Schedules background checks in `background.js` so timed reminders trigger reliably. |
 | `search` | Required | Routes Smart Search queries through Chrome's default search provider. |
+| `sidePanel` | Required | Powers the Chrome Side Panel (`sidepanel.html`) with Quick Actions, Section Shortcuts, and live Tasks/Reminders on any site. |
 | `notifications` | Optional | Delivers desktop popup notifications when a scheduled reminder comes due. |
 
 ---
@@ -116,7 +122,10 @@ All data stays local on your machine—no analytics, tracking, or external serve
 ```text
 work-tab/
 ├── index.html                  # Extension New Tab HTML entry
+├── sidepanel.html              # Chrome Side Panel HTML entry
 ├── LICENSE                     # Apache License 2.0
+├── browser-theme/              # Companion Chrome Spectrum Dark frame/toolbar theme
+├── browser-theme-light/        # Companion Chrome Spectrum Light frame/toolbar theme
 ├── docs/
 │   └── screenshots/            # WebP feature screenshots for README
 │       ├── home-dark.webp
@@ -132,7 +141,9 @@ work-tab/
 ├── src/
 │   ├── main.jsx                # React root & Spectrum S2 base CSS import
 │   ├── App.jsx                 # Sticky dual navigation stack, tabs & modal/agency routing
+│   ├── sidepanel.jsx           # Chrome Side Panel React entry
 │   ├── components/
+│   │   ├── SidePanelApp.jsx    # Side Panel quick actions, section shortcuts & Up Next feed
 │   │   ├── Onboarding.jsx      # 4-step first-run setup wizard
 │   │   ├── TopbarSearch.jsx    # Smart web + local links/notes/tasks/leads search
 │   │   ├── CardFace.jsx        # Shared Personal & Business digital card renderer

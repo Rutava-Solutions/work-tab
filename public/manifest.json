@@ -6,10 +6,22 @@
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Open Work Tab Side Panel",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
   "permissions": [
     "storage",
     "alarms",
-    "search"
+    "search",
+    "sidePanel"
   ],
   "optional_permissions": [
     "notifications"

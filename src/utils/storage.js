@@ -118,16 +118,32 @@ export async function resetState() {
 }
 
 export function subscribeStateChanges(callback) {
-  if (!hasChromeStorage() || !chrome.storage.onChanged) return () => {};
-  const listener = (changes, area) => {
-    if (area === 'local' && changes[STORAGE_KEY]?.newValue) {
-      const merged = mergeDeep(structuredClone(DEFAULT_STATE), changes[STORAGE_KEY].newValue);
-      syncThemeCache(merged);
-      callback(merged);
+  if (hasChromeStorage() && chrome.storage.onChanged) {
+    const listener = (changes, area) => {
+      if (area === 'local' && changes[STORAGE_KEY]?.newValue) {
+        const merged = mergeDeep(structuredClone(DEFAULT_STATE), changes[STORAGE_KEY].newValue);
+        syncThemeCache(merged);
+        callback(merged);
+      }
+    };
+    chrome.storage.onChanged.addListener(listener);
+    return () => chrome.storage.onChanged.removeListener(listener);
+  }
+
+  const onLocalStorage = (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      try {
+        const parsed = JSON.parse(e.newValue);
+        const merged = mergeDeep(structuredClone(DEFAULT_STATE), parsed);
+        syncThemeCache(merged);
+        callback(merged);
+      } catch (_) {
+        // Ignore malformed payloads
+      }
     }
   };
-  chrome.storage.onChanged.addListener(listener);
-  return () => chrome.storage.onChanged.removeListener(listener);
+  window.addEventListener('storage', onLocalStorage);
+  return () => window.removeEventListener('storage', onLocalStorage);
 }
 
 export function makeId(prefix = 'id') {
