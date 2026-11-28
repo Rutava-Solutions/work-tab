@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect x="0" y="0" width="128" height="128" rx="26" fill="#000000" />
+  <rect x="1" y="1" width="126" height="126" rx="25" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
+  <!-- Exact 7x6 pixel-block W geometry from work-tab-logo.png -->
+  <g fill="#ffffff">
+    <!-- Left vertical leg (col 0, rows 0..4) -->
+    <rect x="20" y="25" width="11.5" height="11.5" />
+    <rect x="20" y="38" width="11.5" height="11.5" />
+    <rect x="20" y="51" width="11.5" height="11.5" />
+    <rect x="20" y="64" width="11.5" height="11.5" />
+    <rect x="20" y="77" width="11.5" height="11.5" />
+    <!-- Bottom-left notch (col 1, row 5) -->
+    <rect x="33" y="90" width="11.5" height="11.5" />
+    <!-- Inner-left diagonal (col 2, row 4) -->
+    <rect x="46" y="77" width="11.5" height="11.5" />
+    <!-- Center peak (col 3, rows 2..3) -->
+    <rect x="58.25" y="51" width="11.5" height="11.5" />
+    <rect x="58.25" y="64" width="11.5" height="11.5" />
+    <!-- Inner-right diagonal (col 4, row 4) -->
+    <rect x="70.5" y="77" width="11.5" height="11.5" />
+    <!-- Bottom-right notch (col 5, row 5) -->
+    <rect x="83.5" y="90" width="11.5" height="11.5" />
+    <!-- Right vertical leg (col 6, rows 0..4) -->
+    <rect x="96.5" y="25" width="11.5" height="11.5" />
+    <rect x="96.5" y="38" width="11.5" height="11.5" />
+    <rect x="96.5" y="51" width="11.5" height="11.5" />
+    <rect x="96.5" y="64" width="11.5" height="11.5" />
+    <rect x="96.5" y="77" width="11.5" height="11.5" />
+  </g>
+</svg>

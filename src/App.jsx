@@ -190,22 +190,49 @@ export function App() {
                   flexWrap: 'wrap'
                 })}
               >
-                {/* Left: User mini card */}
-                <ActionButton
-                  size="M"
-                  aria-label="Open profile card"
-                  onPress={() => setModal({ type: 'profile' })}
-                >
-                  {state.profile?.avatar?.type === 'upload' && state.profile?.avatar?.value ? (
-                    <S2Avatar src={state.profile.avatar.value} alt={state.profile?.name || 'Profile'} />
-                  ) : (() => {
-                    const TopIcon =
-                      (state.profile?.avatar?.type === 'preset' && PRESET_AVATAR_ICONS[state.profile.avatar.value]) ||
-                      User;
-                    return <TopIcon />;
-                  })()}
-                  <Text>{state.profile?.name || 'Profile'}</Text>
-                </ActionButton>
+                {/* Left: Work Tab Brand + User mini card */}
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 12 })}>
+                  <button
+                    type="button"
+                    aria-label="Work Tab Home"
+                    onClick={() => setActiveSection('home')}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      padding: '4px 8px',
+                      marginLeft: -8,
+                      borderRadius: 8,
+                      border: 'none',
+                      background: 'transparent',
+                      color: 'inherit',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <img
+                      src="./assets/work-tab-logo.webp"
+                      alt="Work Tab"
+                      style={{ width: 28, height: 28, borderRadius: 7, objectFit: 'cover', display: 'block', flexShrink: 0 }}
+                    />
+                    <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Work Tab</Text>
+                  </button>
+
+                  <ActionButton
+                    size="M"
+                    aria-label="Open profile card"
+                    onPress={() => setModal({ type: 'profile' })}
+                  >
+                    {state.profile?.avatar?.type === 'upload' && state.profile?.avatar?.value ? (
+                      <S2Avatar src={state.profile.avatar.value} alt={state.profile?.name || 'Profile'} />
+                    ) : (() => {
+                      const TopIcon =
+                        (state.profile?.avatar?.type === 'preset' && PRESET_AVATAR_ICONS[state.profile.avatar.value]) ||
+                        User;
+                      return <TopIcon />;
+                    })()}
+                    <Text>{state.profile?.name || 'Profile'}</Text>
+                  </ActionButton>
+                </div>
 
                 {/* Center: Smart Search */}
                 <TopbarSearch state={state} showToast={showToast} />

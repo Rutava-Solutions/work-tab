@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./docs/work-tab-logo.webp" alt="Work Tab Logo" width="84" height="84" />
+
 # Work Tab
 
 **An offline-first Chrome New Tab workspace built with React 19, Vite, and Adobe React Spectrum S2.**
@@ -127,6 +129,7 @@ work-tab/
 ├── browser-theme/              # Companion Chrome Spectrum Dark frame/toolbar theme
 ├── browser-theme-light/        # Companion Chrome Spectrum Light frame/toolbar theme
 ├── docs/
+│   ├── work-tab-logo.webp      # Work Tab square mark for README branding
 │   └── screenshots/            # WebP feature screenshots for README
 │       ├── home-dark.webp
 │       ├── home-light.webp
@@ -136,8 +139,13 @@ work-tab/
 │       └── settings-dialog.webp
 ├── public/
 │   ├── manifest.json           # Chrome Manifest V3 configuration
-│   ├── background.js           # Service worker for reminder alarms & notifications
-│   └── assets/icons/           # Extension icons (16, 48, 128 px)
+│   ├── background.js           # Service worker for alarms, notifications & Side Panel
+│   ├── favicon.svg             # Vector favicon
+│   ├── favicon.ico             # Multi-size browser favicon
+│   ├── favicon-32x32.png       # 32x32 PNG favicon
+│   └── assets/
+│       ├── work-tab-logo.webp  # Extension navbar & Side Panel brand mark
+│       └── icons/              # Extension icons (16, 32, 48, 128 px)
 ├── src/
 │   ├── main.jsx                # React root & Spectrum S2 base CSS import
 │   ├── App.jsx                 # Sticky dual navigation stack, tabs & modal/agency routing

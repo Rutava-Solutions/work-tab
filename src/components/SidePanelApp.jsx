@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActionButton,
-  Avatar as S2Avatar,
   Badge,
   Button,
   Checkbox,
@@ -159,10 +158,10 @@ export function SidePanelApp() {
             })}
           >
             <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 })}>
-              <S2Avatar
-                size={32}
-                src={state.profile?.avatar?.type === 'upload' ? state.profile.avatar.value : undefined}
-                name={state.profile?.name || 'Work Tab'}
+              <img
+                src="./assets/work-tab-logo.webp"
+                alt="Work Tab"
+                style={{ width: 32, height: 32, borderRadius: 8, objectFit: 'cover', flexShrink: 0, display: 'block' }}
               />
               <div className={style({ display: 'flex', flexDirection: 'column', minWidth: 0 })}>
                 <Text styles={style({ font: 'title-sm', fontWeight: 'bold', truncate: true })}>Work Tab</Text>

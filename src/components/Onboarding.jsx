@@ -161,9 +161,16 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
       >
         <div className={style({ padding: 24, backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
           <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 })}>
-            <Badge variant="accent" fillStyle="subtle">
-              Work Tab
-            </Badge>
+            <div className={style({ display: 'flex', alignItems: 'center', gap: 12 })}>
+              <img
+                src="./assets/work-tab-logo.webp"
+                alt="Work Tab"
+                style={{ width: 28, height: 28, borderRadius: 7, objectFit: 'cover', display: 'block' }}
+              />
+              <Badge variant="accent" fillStyle="subtle">
+                Work Tab
+              </Badge>
+            </div>
             <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>Step {step} of 4</Text>
           </div>
           <ProgressBar

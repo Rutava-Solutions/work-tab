@@ -41,6 +41,29 @@ export function AboutAgencyModal({ isOpen, onClose, showToast }) {
           <Heading>About {AGENCY_INFO.appName} &amp; Hire Us</Heading>
           <Content>
             <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+              <div
+                className={style({
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: 12,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1'
+                })}
+              >
+                <img
+                  src="./assets/work-tab-logo.webp"
+                  alt="Work Tab"
+                  style={{ width: 38, height: 38, borderRadius: 9, objectFit: 'cover', display: 'block', flexShrink: 0 }}
+                />
+                <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
+                  <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Work Tab</Text>
+                  <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                    Chrome New Tab Workspace · Apache 2.0 Open Source
+                  </Text>
+                </div>
+              </div>
+
               {/* Minimal light-surface brand showcase so dark logo renders sharply in any theme */}
               <div
                 style={{
