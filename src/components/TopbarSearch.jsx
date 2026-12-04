@@ -65,6 +65,21 @@ export function TopbarSearch({ state, showToast }) {
       }
     }
 
+    for (const prm of state.prompts || []) {
+      if (`${prm.title} ${prm.category} ${(prm.tags || []).join(' ')} ${prm.body}`.toLowerCase().includes(q)) {
+        hits.push({
+          id: prm.id,
+          type: 'Prompt',
+          title: prm.title,
+          sub: `${prm.category || 'General'} · Click to copy`,
+          action: () => {
+            navigator.clipboard?.writeText(prm.body || prm.title);
+            showToast(`Copied prompt "${prm.title}"!`, 'positive');
+          }
+        });
+      }
+    }
+
     for (const todo of state.todos || []) {
       if (todo.text.toLowerCase().includes(q)) {
         hits.push({
@@ -109,7 +124,7 @@ export function TopbarSearch({ state, showToast }) {
     }
 
     return hits.slice(0, 8);
-  }, [query, state.business, state.notes, state.todos, state.leads, state.invoices, state.quotes, showToast]);
+  }, [query, state.business, state.notes, state.prompts, state.todos, state.leads, state.invoices, state.quotes, showToast]);
 
   const runSearch = async (rawQuery) => {
     const q = (rawQuery ?? query).trim();

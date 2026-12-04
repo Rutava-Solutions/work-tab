@@ -18,14 +18,15 @@ import {
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Add from '@react-spectrum/s2/icons/Add';
 import { parseMoneyValue } from '../utils/currency.js';
-import { makeId } from '../utils/storage.js';
+import { DEFAULT_PROMPT_CATEGORIES, makeId } from '../utils/storage.js';
 import { scheduleReminderAlarm } from '../widgets/RemindersWidget.jsx';
 
 const TITLES = {
   lead: 'Quick Add Lead',
   todo: 'Quick Add To-Do',
   reminder: 'Quick Add Reminder',
-  note: 'Quick Add Note'
+  note: 'Quick Add Note',
+  prompt: 'Quick Add Prompt'
 };
 
 export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState, showToast }) {
@@ -54,6 +55,16 @@ export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState
   const [noteTint, setNoteTint] = useState('primary');
   const [notePinned, setNotePinned] = useState(false);
 
+  // Prompt fields
+  const promptCategories =
+    Array.isArray(state.promptCategories) && state.promptCategories.length > 0
+      ? state.promptCategories
+      : DEFAULT_PROMPT_CATEGORIES;
+  const [promptTitle, setPromptTitle] = useState('');
+  const [promptCategory, setPromptCategory] = useState(promptCategories[0]);
+  const [promptCustomCat, setPromptCustomCat] = useState('');
+  const [promptBody, setPromptBody] = useState('');
+
   useEffect(() => {
     if (!isOpen) return;
     setLeadName('');
@@ -68,6 +79,10 @@ export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState
     setNoteBody('');
     setNoteTint('primary');
     setNotePinned(false);
+    setPromptTitle('');
+    setPromptCategory(promptCategories[0]);
+    setPromptCustomCat('');
+    setPromptBody('');
   }, [isOpen, quickType]);
 
   const handleSubmit = async (e) => {
@@ -151,6 +166,39 @@ export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState
         });
       });
       showToast('Note saved!', 'positive');
+      onClose();
+      return;
+    }
+
+    if (quickType === 'prompt') {
+      const trimmedTitle = promptTitle.trim();
+      const trimmedBody = promptBody.trim();
+      if (!trimmedTitle || !trimmedBody) {
+        return showToast('Enter a prompt title and content.', 'negative');
+      }
+      const chosenCat = promptCustomCat.trim() || promptCategory || promptCategories[0];
+      await onUpdateState((draft) => {
+        if (!Array.isArray(draft.promptCategories) || draft.promptCategories.length === 0) {
+          draft.promptCategories = [...DEFAULT_PROMPT_CATEGORIES];
+        }
+        if (!draft.promptCategories.includes(chosenCat)) {
+          draft.promptCategories.push(chosenCat);
+        }
+        if (!Array.isArray(draft.prompts)) draft.prompts = [];
+        draft.prompts.unshift({
+          id: makeId('prm'),
+          title: trimmedTitle,
+          category: chosenCat,
+          model: '',
+          tags: [],
+          favorite: false,
+          usageCount: 0,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          body: trimmedBody
+        });
+      });
+      showToast('Prompt saved!', 'positive');
       onClose();
     }
   };
@@ -268,6 +316,44 @@ export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState
                       Pin note
                     </Switch>
                   </div>
+                </>
+              )}
+
+              {quickType === 'prompt' && (
+                <>
+                  <TextField
+                    label="Prompt Title"
+                    placeholder="e.g., Landing Page Rewrite..."
+                    value={promptTitle}
+                    onChange={setPromptTitle}
+                    isRequired
+                    autoFocus
+                  />
+                  <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 })}>
+                    <Picker
+                      label="Category"
+                      selectedKey={promptCategory}
+                      onSelectionChange={(k) => setPromptCategory(String(k))}
+                    >
+                      {promptCategories.map((c) => (
+                        <PickerItem key={c} id={c}>
+                          {c}
+                        </PickerItem>
+                      ))}
+                    </Picker>
+                    <TextField
+                      label="Or New Category (Optional)"
+                      placeholder="Custom category..."
+                      value={promptCustomCat}
+                      onChange={setPromptCustomCat}
+                    />
+                  </div>
+                  <TextArea
+                    label="Prompt Content"
+                    placeholder="Write your prompt... Use {{var}} for quick placeholders."
+                    value={promptBody}
+                    onChange={setPromptBody}
+                  />
                 </>
               )}
             </form>

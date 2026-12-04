@@ -26,6 +26,7 @@ import HomeIcon from '@react-spectrum/s2/icons/Home';
 import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
 import Lock from '@react-spectrum/s2/icons/Lock';
 import People from '@react-spectrum/s2/icons/People';
+import PromptIcon from '@react-spectrum/s2/icons/Prompt';
 import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
 import Wallet from '@react-spectrum/s2/icons/Wallet';
@@ -46,7 +47,7 @@ export function MobileBottomNav({
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const isMoreSection = ['reminders', 'notes', 'quotes', 'clients', 'expenses', 'templates', 'analytics', 'vault'].includes(activeSection);
+  const isMoreSection = ['reminders', 'notes', 'quotes', 'clients', 'expenses', 'templates', 'prompts', 'analytics', 'vault'].includes(activeSection);
   const moreBadgeCount = (counts.reminders || 0);
 
   const primaryItems = [
@@ -64,6 +65,7 @@ export function MobileBottomNav({
     { id: 'quotes', label: 'Quotations', sub: 'Client estimates & proposals', icon: Files, count: counts.quotes || 0 },
     { id: 'expenses', label: 'Expenses', sub: 'Costs, tools & payouts', icon: Wallet, count: counts.expenses || 0 },
     { id: 'templates', label: 'Email Templates', sub: 'Reusable outreach copy', icon: Email, count: counts.templates || 0 },
+    { id: 'prompts', label: 'Prompt Library', sub: 'Saved AI prompts & categories', icon: PromptIcon, count: counts.prompts || 0 },
     { id: 'analytics', label: 'Analytics', sub: 'Revenue, profit & pending', icon: DataIcon, count: 0 },
     { id: 'vault', label: 'Credential Vault', sub: 'PIN-encrypted secrets', icon: Lock, count: 0 }
   ];

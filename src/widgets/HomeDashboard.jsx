@@ -10,6 +10,7 @@ import Copy from '@react-spectrum/s2/icons/Copy';
 import Download from '@react-spectrum/s2/icons/Download';
 import FileText from '@react-spectrum/s2/icons/FileText';
 import LinkIcon from '@react-spectrum/s2/icons/Link';
+import PromptIcon from '@react-spectrum/s2/icons/Prompt';
 import Share from '@react-spectrum/s2/icons/Share';
 import TextAdd from '@react-spectrum/s2/icons/TextAdd';
 import UserAdd from '@react-spectrum/s2/icons/UserAdd';
@@ -122,6 +123,7 @@ export function HomeDashboard({
     { id: 'todo', label: 'To-Do', icon: CheckBoxIcon, variant: 'secondary', onPress: () => onOpenQuickAdd('todo') },
     { id: 'reminder', label: 'Reminder', icon: CalendarAdd, variant: 'secondary', onPress: () => onOpenQuickAdd('reminder') },
     { id: 'note', label: 'Note', icon: FileText, variant: 'secondary', onPress: () => onOpenQuickAdd('note') },
+    { id: 'prompt', label: 'Prompt', icon: PromptIcon, variant: 'secondary', onPress: () => onOpenQuickAdd('prompt') },
     { id: 'link', label: 'Link', icon: LinkIcon, variant: 'secondary', onPress: onOpenAddLink }
   ];
 

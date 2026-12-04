@@ -26,6 +26,7 @@ import HomeIcon from '@react-spectrum/s2/icons/Home';
 import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
 import Lock from '@react-spectrum/s2/icons/Lock';
 import People from '@react-spectrum/s2/icons/People';
+import PromptIcon from '@react-spectrum/s2/icons/Prompt';
 import SearchIcon from '@react-spectrum/s2/icons/Search';
 import Settings from '@react-spectrum/s2/icons/Settings';
 import User from '@react-spectrum/s2/icons/User';
@@ -63,6 +64,7 @@ import { ExpensesWidget } from './widgets/ExpensesWidget.jsx';
 import { HomeDashboard } from './widgets/HomeDashboard.jsx';
 import { LeadsWidget } from './widgets/LeadsWidget.jsx';
 import { NotesWidget } from './widgets/NotesWidget.jsx';
+import { PromptsWidget } from './widgets/PromptsWidget.jsx';
 import { RemindersWidget } from './widgets/RemindersWidget.jsx';
 import { TodosWidget } from './widgets/TodosWidget.jsx';
 import { VaultWidget } from './widgets/VaultWidget.jsx';
@@ -97,6 +99,7 @@ export function App() {
         'invoices',
         'expenses',
         'templates',
+        'prompts',
         'analytics',
         'vault'
       ];
@@ -186,6 +189,7 @@ export function App() {
     { id: 'invoices', label: 'Invoices', icon: FileIcon, count: (state?.invoices || []).length },
     { id: 'expenses', label: 'Expenses', icon: Wallet, count: (state?.expenses || []).length },
     { id: 'templates', label: 'Emails', icon: Email, count: (state?.emailTemplates || []).length },
+    { id: 'prompts', label: 'Prompts', icon: PromptIcon, count: (state?.prompts || []).length },
     { id: 'analytics', label: 'Analytics', icon: DataIcon, count: null },
     { id: 'vault', label: 'Vault', icon: Lock, count: null }
   ];
@@ -484,6 +488,10 @@ export function App() {
                 <EmailTemplatesWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
               )}
 
+              {activeSection === 'prompts' && (
+                <PromptsWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
+              )}
+
               {activeSection === 'analytics' && (
                 <AnalyticsWidget state={state} onNavigate={setActiveSection} />
               )}
@@ -631,7 +639,8 @@ export function App() {
             quotes: (state?.quotes || []).length,
             invoices: (state?.invoices || []).length,
             expenses: (state?.expenses || []).length,
-            templates: (state?.emailTemplates || []).length
+            templates: (state?.emailTemplates || []).length,
+            prompts: (state?.prompts || []).length
           }}
           onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'business' })}
           onDownloadVCard={() => {

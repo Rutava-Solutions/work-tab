@@ -28,6 +28,7 @@ import LinkIcon from '@react-spectrum/s2/icons/Link';
 import Lock from '@react-spectrum/s2/icons/Lock';
 import OpenIn from '@react-spectrum/s2/icons/OpenIn';
 import People from '@react-spectrum/s2/icons/People';
+import PromptIcon from '@react-spectrum/s2/icons/Prompt';
 import Share from '@react-spectrum/s2/icons/Share';
 import UserAdd from '@react-spectrum/s2/icons/UserAdd';
 import UserGroup from '@react-spectrum/s2/icons/UserGroup';
@@ -114,6 +115,7 @@ export function SidePanelApp() {
   const leads = state?.leads || [];
   const quotes = state?.quotes || [];
   const invoices = state?.invoices || [];
+  const prompts = state?.prompts || [];
 
   const sectionShortcuts = [
     { id: 'home', label: 'Home', icon: HomeIcon, count: null },
@@ -126,6 +128,7 @@ export function SidePanelApp() {
     { id: 'invoices', label: 'Invoices', icon: FileIcon, count: invoices.length },
     { id: 'expenses', label: 'Expenses', icon: Wallet, count: (state?.expenses || []).length },
     { id: 'templates', label: 'Emails', icon: Email, count: (state?.emailTemplates || []).length },
+    { id: 'prompts', label: 'Prompts', icon: PromptIcon, count: prompts.length },
     { id: 'analytics', label: 'Analytics', icon: DataIcon, count: null },
     { id: 'vault', label: 'Vault', icon: Lock, count: null }
   ];
@@ -135,6 +138,7 @@ export function SidePanelApp() {
     { id: 'todo', label: 'To-Do', icon: CheckBoxIcon, variant: 'secondary', onPress: () => setQuickType('todo') },
     { id: 'reminder', label: 'Reminder', icon: CalendarAdd, variant: 'secondary', onPress: () => setQuickType('reminder') },
     { id: 'note', label: 'Note', icon: FileText, variant: 'secondary', onPress: () => setQuickType('note') },
+    { id: 'prompt', label: 'Prompt', icon: PromptIcon, variant: 'secondary', onPress: () => setQuickType('prompt') },
     { id: 'link', label: 'Link', icon: LinkIcon, variant: 'secondary', onPress: () => setAddLinkOpen(true) },
     { id: 'quote', label: 'Quote', icon: Files, variant: 'secondary', onPress: () => openSection('quotes') },
     { id: 'invoice', label: 'Invoice', icon: FileIcon, variant: 'secondary', onPress: () => openSection('invoices') }

@@ -1,6 +1,15 @@
 export const STORAGE_KEY = 'ronys_new_tab_state';
 const THEME_CACHE_KEY = 'rnt_theme_cache';
 
+export const DEFAULT_PROMPT_CATEGORIES = [
+  'Coding & Dev',
+  'Marketing & Copy',
+  'Design & UI',
+  'Sales & Outreach',
+  'Video & Content',
+  'Operations'
+];
+
 export const DEFAULT_EMAIL_TEMPLATES = [
   {
     id: 'tpl_intro',
@@ -78,6 +87,8 @@ export const DEFAULT_STATE = {
   quotes: [], // { id, docType: 'quote', number, ... }
   expenses: [], // { id, title, category, amount, date, vendor, notes, createdAt }
   emailTemplates: DEFAULT_EMAIL_TEMPLATES, // { id, category, name, subject, body, updatedAt }
+  promptCategories: DEFAULT_PROMPT_CATEGORIES, // custom user categories
+  prompts: [], // { id, title, category, body, tags, model, favorite, usageCount, createdAt, updatedAt }
   recurringTasks: [], // { id, text, priority, frequency: 'daily'|'weekly'|'monthly', nextDueDate, active, lastGeneratedAt, createdAt }
   calendarSync: {
     gcalIcalUrl: '',
