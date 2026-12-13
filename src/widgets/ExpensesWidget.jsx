@@ -4,6 +4,11 @@ import {
   Badge,
   Button,
   Checkbox,
+  Content,
+  Dialog,
+  DialogContainer,
+  Footer,
+  Heading,
   Picker,
   PickerItem,
   Text,
@@ -49,6 +54,7 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [addOpen, setAddOpen] = useState(false);
   const { confirmDialog, requestDelete } = useConfirmDelete();
 
   const monthPrefix = todayIsoDate(0).slice(0, 7);
@@ -93,6 +99,7 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
     setTitle('');
     setAmount('');
     setVendor('');
+    setAddOpen(false);
     showToast('Expense recorded!', 'positive');
   };
 
@@ -153,6 +160,10 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
             <ListMultiSelect />
             <Text>Select</Text>
           </ToggleButton>
+          <Button variant="accent" size="S" onPress={() => setAddOpen(true)}>
+            <Add />
+            <Text>New Expense</Text>
+          </Button>
         </div>
       </div>
 
@@ -194,37 +205,23 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
         />
       )}
 
-      <form onSubmit={handleAdd} className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 160px), 1fr))]', gap: 8, alignItems: 'end' })}>
-        <TextField label="Description" placeholder="Figma Pro, Cloud Server..." value={title} onChange={setTitle} />
-        <TextField label={`Amount (${currency})`} placeholder="49" value={amount} onChange={setAmount} />
-        <Picker label="Category" selectedKey={category} onSelectionChange={(k) => setCategory(String(k))}>
-          {EXPENSE_CATEGORIES.map((c) => (
-            <PickerItem key={c.id} id={c.id}>
-              {c.label}
-            </PickerItem>
-          ))}
-        </Picker>
-        <TextField label="Vendor (Optional)" placeholder="Vercel, AWS..." value={vendor} onChange={setVendor} />
-        <TextField label="Date" type="date" value={date} onChange={setDate} />
-        <Button type="submit" variant="accent">
-          <Add />
-          <Text>Add Expense</Text>
-        </Button>
-      </form>
-
       {filtered.length === 0 ? (
-        <div className={style({ padding: 24, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center', flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 })}>
+        <div className={`wt-subcard ${style({ padding: 24, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center', flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 })}`}>
           <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>No expenses logged yet</Text>
           <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
             Track tools, hosting, contractor payouts, and travel to calculate net profit in Analytics.
           </Text>
+          <Button variant="accent" size="M" onPress={() => setAddOpen(true)}>
+            <Add />
+            <Text>Add Expense</Text>
+          </Button>
         </div>
       ) : (
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
           {filtered.map((exp) => (
             <div
               key={exp.id}
-              className={style({
+              className={`wt-subcard ${style({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -234,7 +231,7 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
                 borderRadius: 'lg',
                 backgroundColor: 'layer-1',
                 flexWrap: 'wrap'
-              })}
+              })}`}
             >
               <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 })}>
                 {selectMode && (
@@ -284,6 +281,46 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
           ))}
         </div>
       )}
+      <DialogContainer onDismiss={() => setAddOpen(false)}>
+        {addOpen && (
+          <Dialog size="M" isDismissible>
+            <Heading>New Expense</Heading>
+            <Content>
+              <form
+                id="add-expense-form"
+                onSubmit={handleAdd}
+                className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}
+              >
+                <div className={style({ display: 'grid', gridTemplateColumns: { default: 'minmax(0, 1fr)', sm: '[repeat(2, minmax(0, 1fr))]' }, gap: 12 })}>
+                  <TextField label="Description" placeholder="Figma Pro, Cloud Server..." value={title} onChange={setTitle} isRequired autoFocus />
+                  <TextField label={`Amount (${currency})`} placeholder="49" value={amount} onChange={setAmount} isRequired />
+                  <Picker label="Category" selectedKey={category} onSelectionChange={(k) => setCategory(String(k))}>
+                    {EXPENSE_CATEGORIES.map((c) => (
+                      <PickerItem key={c.id} id={c.id}>
+                        {c.label}
+                      </PickerItem>
+                    ))}
+                  </Picker>
+                  <TextField label="Vendor (Optional)" placeholder="Vercel, AWS..." value={vendor} onChange={setVendor} />
+                </div>
+                <TextField label="Date" type="date" value={date} onChange={setDate} />
+              </form>
+            </Content>
+            <Footer>
+              <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
+                <Button variant="secondary" onPress={() => setAddOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" form="add-expense-form" variant="accent">
+                  <Add />
+                  <Text>Add Expense</Text>
+                </Button>
+              </div>
+            </Footer>
+          </Dialog>
+        )}
+      </DialogContainer>
+
       {confirmDialog}
     </article>
   );
