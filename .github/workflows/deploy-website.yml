@@ -37,10 +37,11 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
         run: pnpm build
 
-      - name: Verify built output & privacy policy route
+      - name: Verify built output & legal routes
         run: |
           test -f dist/index.html
           test -f dist/privacy_policy/index.html
+          test -f dist/terms_of_service/index.html
 
       - name: Push ONLY dist/ to server directory via SSH rsync
         env:

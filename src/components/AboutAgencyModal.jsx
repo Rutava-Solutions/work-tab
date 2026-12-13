@@ -18,7 +18,9 @@ import Email from '@react-spectrum/s2/icons/Email';
 import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
 import HeartFilled from '@react-spectrum/s2/icons/HeartFilled';
 import Lock from '@react-spectrum/s2/icons/Lock';
+import FileText from '@react-spectrum/s2/icons/FileText';
 import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
+import { TERMS_OF_SERVICE_URL } from './TermsOfServicePage.jsx';
 
 const AGENCY_INFO = {
   appName: 'Work Tab',
@@ -235,6 +237,37 @@ export function AboutAgencyModal({ isOpen, onClose, showToast }) {
                     onPress={() => {
                       navigator.clipboard?.writeText(PRIVACY_POLICY_URL);
                       showToast('Copied Privacy Policy URL!', 'positive');
+                    }}
+                  >
+                    <Copy />
+                  </ActionButton>
+                </div>
+
+                <div
+                  className={style({
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    paddingX: 12,
+                    paddingY: 8,
+                    borderRadius: 'lg',
+                    backgroundColor: 'layer-1'
+                  })}
+                >
+                  <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                    <FileText />
+                    <Link href={TERMS_OF_SERVICE_URL} target="_blank" rel="noopener noreferrer">
+                      Terms of Service (11 December 2026)
+                    </Link>
+                  </div>
+                  <ActionButton
+                    isQuiet
+                    size="S"
+                    aria-label="Copy Terms of Service URL"
+                    onPress={() => {
+                      navigator.clipboard?.writeText(TERMS_OF_SERVICE_URL);
+                      showToast('Copied Terms of Service URL!', 'positive');
                     }}
                   >
                     <Copy />

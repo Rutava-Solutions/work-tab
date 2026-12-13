@@ -55,6 +55,7 @@ import {
 import { makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
+import { TERMS_OF_SERVICE_URL } from './TermsOfServicePage.jsx';
 import { THEME_MODES, UI_THEMES } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
 
@@ -1009,6 +1010,15 @@ export function SettingsModal({
                               style={{ color: '#5b82ff', textDecoration: 'underline' }}
                             >
                               Privacy Policy
+                            </a>
+                            {' · '}
+                            <a
+                              href={TERMS_OF_SERVICE_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: '#5b82ff', textDecoration: 'underline' }}
+                            >
+                              Terms of Service
                             </a>
                           </Text>
 

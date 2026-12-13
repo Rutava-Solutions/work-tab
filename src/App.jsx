@@ -49,6 +49,7 @@ import { PrivacyPolicyPage } from './components/PrivacyPolicyPage.jsx';
 import { ProfileCardModal } from './components/ProfileCardModal.jsx';
 import { QuickAddModal } from './components/QuickAddModal.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
+import { TermsOfServicePage } from './components/TermsOfServicePage.jsx';
 import { TopbarSearch } from './components/TopbarSearch.jsx';
 import { todayIsoDate } from './utils/billing.js';
 import { isDriveSyncRuntimeAvailable, syncWithGoogleDrive } from './utils/googleDriveSync.js';
@@ -163,8 +164,10 @@ export function App() {
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const activeSection = state?.settings?.activeSection || 'home';
 
-  const isPrivacyRoute =
-    typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/privacy_policy';
+  const normalizedPath =
+    typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
+  const isPrivacyRoute = normalizedPath === '/privacy_policy';
+  const isTermsRoute = normalizedPath === '/terms_of_service';
 
   useEffect(() => {
     applyDocumentTheme(activeUiTheme, isDarkTheme);
@@ -255,6 +258,13 @@ export function App() {
     <Provider background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
       {isPrivacyRoute ? (
         <PrivacyPolicyPage
+          onBack={() => {
+            window.history.pushState({}, '', '/');
+            window.location.href = './';
+          }}
+        />
+      ) : isTermsRoute ? (
+        <TermsOfServicePage
           onBack={() => {
             window.history.pushState({}, '', '/');
             window.location.href = './';
