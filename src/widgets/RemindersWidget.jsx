@@ -251,7 +251,7 @@ const remCardFull = style({
   minHeight: '[580px]',
   display: 'flex',
   flexDirection: 'column',
-  gap: 14
+  gap: 12
 });
 
 const remCardCompact = style({

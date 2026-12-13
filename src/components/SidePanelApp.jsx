@@ -12,6 +12,7 @@ import {
 } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
+  Bell,
   Calendar as CalendarIcon,
   CalendarAdd,
   CheckBox as CheckBoxIcon,
