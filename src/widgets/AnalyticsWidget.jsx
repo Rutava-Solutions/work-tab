@@ -127,10 +127,10 @@ export function AnalyticsWidget({ state, onNavigate }) {
         gap: 20
       })}
     >
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <DataIcon />
-          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Business Analytics Dashboard</Text>
+          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Analytics</Text>
           <Badge variant="neutral" fillStyle="subtle" size="S">
             Currency: {currency}
           </Badge>

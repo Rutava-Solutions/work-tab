@@ -3,7 +3,12 @@ import {
   ActionButton,
   Badge,
   Button,
+  Content,
+  Dialog,
+  DialogContainer,
   Divider,
+  Footer,
+  Heading,
   Picker,
   PickerItem,
   SegmentedControl,
@@ -72,9 +77,10 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
   const [clientId, setClientId] = useState('none');
   const [notes, setNotes] = useState('');
 
-  // Change PIN inline panel
+  // Change PIN & Add Credential dialog state
   const [changingPin, setChangingPin] = useState(false);
   const [newPin, setNewPin] = useState('');
+  const [addCredOpen, setAddCredOpen] = useState(false);
 
   const isUnlocked = Array.isArray(entries) && Boolean(activePin);
 
@@ -122,6 +128,7 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
     setEntries(null);
     setRevealedIds({});
     setChangingPin(false);
+    setAddCredOpen(false);
     setNewPin('');
     showToast('Vault locked. Stored data remains encrypted.');
   };
@@ -161,6 +168,7 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
     setSecret('');
     setNotes('');
     setClientId('none');
+    setAddCredOpen(false);
     showToast('Credential encrypted & stored!', 'positive');
   };
 
@@ -211,12 +219,12 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
         gap: 16
       })}
     >
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <Key />
-          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Credential Vault</Text>
+          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Vault</Text>
           <Badge variant={isUnlocked ? 'positive' : 'notice'} fillStyle="subtle" size="S">
-            {isUnlocked ? 'Unlocked in Memory' : vault.isSetup ? 'Locked · AES-GCM-256' : 'Not Configured'}
+            {isUnlocked ? 'Unlocked' : vault.isSetup ? 'Locked · AES-GCM-256' : 'Not Configured'}
           </Badge>
         </div>
 
@@ -227,7 +235,11 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
             </ActionButton>
             <Button variant="secondary" size="S" onPress={handleLock}>
               <Lock />
-              <Text>Lock Vault</Text>
+              <Text>Lock</Text>
+            </Button>
+            <Button variant="accent" size="S" onPress={() => setAddCredOpen(true)}>
+              <Add />
+              <Text>Add Credential</Text>
             </Button>
           </div>
         )}
@@ -323,50 +335,6 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
             </form>
           )}
 
-          {/* Add Credential Form */}
-          <form
-            onSubmit={handleAddEntry}
-            className={style({
-              padding: 16,
-              borderRadius: 'lg',
-              backgroundColor: 'layer-1',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12
-            })}
-          >
-            <div className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 170px), 1fr))]', gap: 8, alignItems: 'end' })}>
-              <Picker label="Category" selectedKey={cat} onSelectionChange={(k) => setCat(String(k))}>
-                {VAULT_CATEGORIES.map((c) => (
-                  <PickerItem key={c.id} id={c.id}>
-                    {c.label}
-                  </PickerItem>
-                ))}
-              </Picker>
-              <TextField label="Label / Title" placeholder="AWS Production, cPanel, Stripe..." value={label} onChange={setLabel} />
-              <TextField label="URL / Host / Endpoint" placeholder="https://console.aws.amazon.com" value={urlOrHost} onChange={setUrlOrHost} />
-              <TextField label="Username / Key ID" placeholder="admin@company.com" value={username} onChange={setUsername} />
-              <TextField label="Password / Secret / API Key" type="password" placeholder="Secret value..." value={secret} onChange={setSecret} />
-              {clients.length > 0 && (
-                <Picker label="Client (Optional)" selectedKey={clientId} onSelectionChange={(k) => setClientId(String(k))}>
-                  <PickerItem id="none">Personal / Studio</PickerItem>
-                  {clients.map((c) => (
-                    <PickerItem key={c.id} id={c.id}>
-                      {c.name}
-                    </PickerItem>
-                  ))}
-                </Picker>
-              )}
-            </div>
-            <div className={style({ display: 'flex', gap: 8, alignItems: 'end', flexWrap: 'wrap' })}>
-              <TextArea label="Notes (Optional)" placeholder="SSH port, 2FA backup instructions..." value={notes} onChange={setNotes} styles={style({ flexGrow: 1 })} />
-              <Button type="submit" variant="accent">
-                <Add />
-                <Text>Save Encrypted</Text>
-              </Button>
-            </div>
-          </form>
-
           {/* Filter & Search Bar */}
           <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
             <SegmentedControl
@@ -392,10 +360,16 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
           </div>
 
           {visibleEntries.length === 0 ? (
-            <div className={style({ padding: 24, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+            <div className={`wt-subcard ${style({ padding: 24, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 })}`}>
               <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-                {entries.length === 0 ? 'Vault is unlocked and empty. Add your first credential above.' : 'No matching entries found.'}
+                {entries.length === 0 ? 'Vault is unlocked and empty. Add your first encrypted credential.' : 'No matching entries found.'}
               </Text>
+              {entries.length === 0 && (
+                <Button variant="accent" size="M" onPress={() => setAddCredOpen(true)}>
+                  <Add />
+                  <Text>Add Credential</Text>
+                </Button>
+              )}
             </div>
           ) : (
             <div className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fill, minmax(min(100%, 310px), 1fr))]', gap: 12 })}>
@@ -506,6 +480,57 @@ export function VaultWidget({ state, onUpdateState, showToast }) {
           )}
         </>
       )}
+      <DialogContainer onDismiss={() => setAddCredOpen(false)}>
+        {addCredOpen && (
+          <Dialog size="M" isDismissible>
+            <Heading>Add Encrypted Credential</Heading>
+            <Content>
+              <form
+                id="add-vault-entry-form"
+                onSubmit={handleAddEntry}
+                className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}
+              >
+                <div className={style({ display: 'grid', gridTemplateColumns: { default: 'minmax(0, 1fr)', sm: '[repeat(2, minmax(0, 1fr))]' }, gap: 12 })}>
+                  <Picker label="Category" selectedKey={cat} onSelectionChange={(k) => setCat(String(k))}>
+                    {VAULT_CATEGORIES.map((c) => (
+                      <PickerItem key={c.id} id={c.id}>
+                        {c.label}
+                      </PickerItem>
+                    ))}
+                  </Picker>
+                  <TextField label="Label / Title" placeholder="AWS Production, cPanel, Stripe..." value={label} onChange={setLabel} isRequired autoFocus />
+                  <TextField label="URL / Host / Endpoint" placeholder="https://console.aws.amazon.com" value={urlOrHost} onChange={setUrlOrHost} />
+                  <TextField label="Username / Key ID" placeholder="admin@company.com" value={username} onChange={setUsername} />
+                  <TextField label="Password / Secret / API Key" type="password" placeholder="Secret value..." value={secret} onChange={setSecret} isRequired />
+                  {clients.length > 0 && (
+                    <Picker label="Client (Optional)" selectedKey={clientId} onSelectionChange={(k) => setClientId(String(k))}>
+                      <PickerItem id="none">Personal / Studio</PickerItem>
+                      {clients.map((c) => (
+                        <PickerItem key={c.id} id={c.id}>
+                          {c.name}
+                        </PickerItem>
+                      ))}
+                    </Picker>
+                  )}
+                </div>
+                <TextArea label="Notes (Optional)" placeholder="SSH port, 2FA backup instructions..." value={notes} onChange={setNotes} />
+              </form>
+            </Content>
+            <Footer>
+              <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
+                <Button variant="secondary" onPress={() => setAddCredOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" form="add-vault-entry-form" variant="accent">
+                  <Add />
+                  <Text>Save Encrypted</Text>
+                </Button>
+              </div>
+            </Footer>
+          </Dialog>
+        )}
+      </DialogContainer>
+
       {confirmDialog}
     </article>
   );

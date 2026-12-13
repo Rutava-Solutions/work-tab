@@ -15,7 +15,7 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
   Add,
   Apps,
-  Bell,
+  Calendar as CalendarIcon,
   CheckBox as CheckBoxIcon,
   Data as DataIcon,
   Download,
@@ -62,7 +62,7 @@ export function MobileBottomNav({
 
   const secondarySections = [
     { id: 'clients', label: 'Clients', sub: 'Directory & comms logs', icon: People, count: counts.clients || 0 },
-    { id: 'reminders', label: 'Reminders', sub: 'Alarms, meetings & GCal', icon: Bell, count: counts.reminders || 0 },
+    { id: 'reminders', label: 'Calendar', sub: 'Month & week schedule, alarms & GCal', icon: CalendarIcon, count: counts.reminders || 0 },
     { id: 'notes', label: 'Notes & Scratchpad', sub: 'Pinned ideas & snippets', icon: FileText, count: counts.notes || 0 },
     { id: 'quotes', label: 'Quotations', sub: 'Client estimates & proposals', icon: Files, count: counts.quotes || 0 },
     { id: 'expenses', label: 'Expenses', sub: 'Costs, tools & payouts', icon: Wallet, count: counts.expenses || 0 },

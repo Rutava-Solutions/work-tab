@@ -22,6 +22,7 @@ import {
 import { parseMoneyValue } from '../utils/currency.js';
 import { DEFAULT_PROMPT_CATEGORIES, makeId } from '../utils/storage.js';
 import { ensureNotificationPermission, scheduleReminderAlarm } from '../widgets/RemindersWidget.jsx';
+import { NoteTintCircles } from './NoteTintCircles.jsx';
 
 const TITLES = {
   lead: 'Quick Add Lead',
@@ -307,14 +308,10 @@ export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState
                     placeholder="Write your note..."
                     value={noteBody}
                     onChange={setNoteBody}
+                    UNSAFE_className="wt-note-textarea"
                   />
-                  <div className={style({ display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: 12 })}>
-                    <Picker label="Card Tint" selectedKey={noteTint} onSelectionChange={(k) => setNoteTint(String(k))}>
-                      <PickerItem id="primary">Accent Blue</PickerItem>
-                      <PickerItem id="secondary">Seafoam</PickerItem>
-                      <PickerItem id="tertiary">Indigo</PickerItem>
-                      <PickerItem id="default">Neutral</PickerItem>
-                    </Picker>
+                  <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+                    <NoteTintCircles value={noteTint} onChange={setNoteTint} />
                     <Switch isSelected={notePinned} onChange={setNotePinned}>
                       Pin note
                     </Switch>

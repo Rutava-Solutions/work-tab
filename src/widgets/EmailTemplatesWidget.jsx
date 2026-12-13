@@ -366,7 +366,7 @@ export function EmailTemplatesWidget({ state, onUpdateState, showToast }) {
       })}
     >
       {/* Header */}
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <Email />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Email Templates</Text>

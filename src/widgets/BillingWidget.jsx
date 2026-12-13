@@ -223,16 +223,16 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
           gap: 16
         })}
       >
-        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
-          <div className={style({ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' })}>
+        <div className="wt-section-sticky-header">
+          <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
             <ActionButton size="S" onPress={() => setEditingDoc(null)}>
               <ChevronLeft />
               <Text>All {isQuote ? 'Quotations' : 'Invoices'}</Text>
             </ActionButton>
-            <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>
+            <Text styles={style({ font: 'title', fontWeight: 'bold' })}>
               {isQuote ? 'Quotation Builder' : 'Invoice Builder'} · {editingDoc.number}
             </Text>
-            <Badge variant="positive" fillStyle="subtle">
+            <Badge variant="positive" fillStyle="subtle" size="S">
               {formatMoney(totals.total, currency)}
             </Badge>
           </div>
@@ -751,11 +751,11 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
         gap: 16
       })}
     >
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <FileIcon />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>
-            {isQuote ? 'Quotation Builder' : 'Invoice Builder'}
+            {isQuote ? 'Quotations' : 'Invoices'}
           </Text>
           <Badge variant="neutral" fillStyle="subtle" size="S">
             {docs.length}
@@ -866,7 +866,7 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
           </Text>
           <Button variant="accent" size="M" onPress={() => openNewBuilder('modern')}>
             <Add />
-            <Text>Create Template</Text>
+            <Text>{isQuote ? 'Create Quotation' : 'Create Invoice'}</Text>
           </Button>
         </div>
       ) : (

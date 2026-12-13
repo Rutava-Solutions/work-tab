@@ -115,7 +115,7 @@ export function TodosWidget({ state, onUpdateState, showToast, fullPage = false 
 
   return (
     <article aria-label="To-do list" className={fullPage ? todoCardFull : todoCardCompact}>
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
+      <div className={fullPage ? 'wt-section-sticky-header' : style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
           <CheckBoxIcon />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>To-Do List</Text>

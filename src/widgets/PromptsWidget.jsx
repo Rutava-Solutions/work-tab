@@ -693,7 +693,7 @@ export function PromptsWidget({ state, onUpdateState, showToast }) {
       })}
     >
       {/* Top Header Row */}
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <PromptIcon />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Prompt Library</Text>

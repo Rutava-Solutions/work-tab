@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActionButton,
   Button,
@@ -12,7 +12,7 @@ import {
 } from './ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
-  Bell,
+  Calendar as CalendarIcon,
   CheckBox as CheckBoxIcon,
   CloudStateDisconnected,
   CloudStateError,
@@ -83,6 +83,7 @@ export function App() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [prefillClient, setPrefillClient] = useState(null);
   const [driveSyncing, setDriveSyncing] = useState(false);
+  const topbarRef = useRef(null);
 
   const showToast = useCallback((message, variant = 'neutral') => {
     if (variant === 'positive') ToastQueue.positive(message, { timeout: 2600 });
@@ -171,6 +172,23 @@ export function App() {
   useEffect(() => {
     applyDocumentTheme(activeUiTheme, isDarkTheme);
   }, [activeUiTheme, isDarkTheme]);
+
+  useEffect(() => {
+    const el = topbarRef.current;
+    if (!el || typeof document === 'undefined') return;
+    const syncHeight = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty('--wt-topbar-height', `${h}px`);
+    };
+    syncHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncHeight);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', syncHeight);
+    return () => window.removeEventListener('resize', syncHeight);
+  }, [state?.onboardingCompleted, activeUiTheme, mobileSearchOpen]);
 
   // Foreground due-reminder watcher so open Work Tab alerts reliably even if background sweep lags
   useEffect(() => {
@@ -263,8 +281,8 @@ export function App() {
     { id: 'todos', label: 'To-Do', icon: CheckBoxIcon, count: (state?.todos || []).filter((t) => !t.done).length },
     {
       id: 'reminders',
-      label: 'Reminders',
-      icon: Bell,
+      label: 'Calendar',
+      icon: CalendarIcon,
       count: (state?.reminders || []).filter((r) => !r.done).length
     },
     { id: 'notes', label: 'Notes', icon: FileText, count: (state?.notes || []).length },
@@ -309,6 +327,7 @@ export function App() {
         <div className={style({ display: 'flex', flexDirection: 'column', minHeight: 'screen' })}>
           {/* Unified sticky top navigation stack: Top Navbar + Section Sub-Navbar */}
           <div
+            ref={topbarRef}
             className={style({
               position: 'sticky',
               top: 0,

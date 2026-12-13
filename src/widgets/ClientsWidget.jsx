@@ -59,6 +59,7 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [addClientOpen, setAddClientOpen] = useState(false);
   const [activeClientId, setActiveClientId] = useState(null);
   const { confirmDialog, requestDelete } = useConfirmDelete();
 
@@ -111,6 +112,7 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
     setEmail('');
     setPhone('');
     setAddress('');
+    setAddClientOpen(false);
     showToast('Client added!', 'positive');
   };
 
@@ -152,12 +154,12 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
         gap: 16
       })}
     >
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <People />
-          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Client Management</Text>
+          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Clients</Text>
           <Badge variant="neutral" fillStyle="subtle" size="S">
-            {clients.length} clients
+            {clients.length}
           </Badge>
         </div>
 
@@ -167,7 +169,7 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
             placeholder="Search clients..."
             value={search}
             onChange={setSearch}
-            styles={style({ width: { default: 'full', sm: 220 } })}
+            styles={style({ width: { default: 160, sm: 200 } })}
           />
           <ToggleButton
             size="S"
@@ -180,6 +182,10 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
             <ListMultiSelect />
             <Text>Select</Text>
           </ToggleButton>
+          <Button variant="accent" size="S" onPress={() => setAddClientOpen(true)}>
+            <Add />
+            <Text>New Client</Text>
+          </Button>
         </div>
       </div>
 
@@ -222,24 +228,16 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
         />
       )}
 
-      <form onSubmit={handleAddClient} className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 170px), 1fr))]', gap: 8, alignItems: 'end' })}>
-        <TextField label="Client Name" placeholder="Jane Doe" value={name} onChange={setName} />
-        <TextField label="Company" placeholder="Acme Co" value={company} onChange={setCompany} />
-        <TextField label="Email" placeholder="jane@acme.co" value={email} onChange={setEmail} />
-        <TextField label="Phone" placeholder="+1 555 0100" value={phone} onChange={setPhone} />
-        <TextField label="Address" placeholder="City, Country" value={address} onChange={setAddress} />
-        <Button type="submit" variant="accent">
-          <Add />
-          <Text>Add Client</Text>
-        </Button>
-      </form>
-
       {filtered.length === 0 ? (
-        <div className={style({ padding: 24, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center', flexGrow: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8 })}>
+        <div className={`wt-subcard ${style({ padding: 24, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center', flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 })}`}>
           <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>No clients yet</Text>
           <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-            Add clients above or promote leads into clients to track communication logs and auto-fill invoices.
+            Add clients or promote leads into clients to track communication logs and auto-fill invoices.
           </Text>
+          <Button variant="accent" size="M" onPress={() => setAddClientOpen(true)}>
+            <Add />
+            <Text>Add Client</Text>
+          </Button>
         </div>
       ) : (
         <div
@@ -345,6 +343,41 @@ export function ClientsWidget({ state, onUpdateState, onCreateDocForClient, show
           })}
         </div>
       )}
+
+      {/* Add Client Dialog */}
+      <DialogContainer onDismiss={() => setAddClientOpen(false)}>
+        {addClientOpen && (
+          <Dialog size="M" isDismissible>
+            <Heading>New Client</Heading>
+            <Content>
+              <form
+                id="add-client-form"
+                onSubmit={handleAddClient}
+                className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}
+              >
+                <div className={style({ display: 'grid', gridTemplateColumns: { default: 'minmax(0, 1fr)', sm: '[repeat(2, minmax(0, 1fr))]' }, gap: 12 })}>
+                  <TextField label="Client Name" placeholder="Jane Doe" value={name} onChange={setName} isRequired autoFocus />
+                  <TextField label="Company" placeholder="Acme Co" value={company} onChange={setCompany} />
+                  <TextField label="Email" type="email" placeholder="jane@acme.co" value={email} onChange={setEmail} />
+                  <TextField label="Phone" type="tel" placeholder="+1 555 0100" value={phone} onChange={setPhone} />
+                </div>
+                <TextField label="Address" placeholder="City, Country" value={address} onChange={setAddress} />
+              </form>
+            </Content>
+            <Footer>
+              <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
+                <Button variant="secondary" onPress={() => setAddClientOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" form="add-client-form" variant="accent">
+                  <Add />
+                  <Text>Add Client</Text>
+                </Button>
+              </div>
+            </Footer>
+          </Dialog>
+        )}
+      </DialogContainer>
 
       {/* Client Detail & Communication Log Dialog */}
       <DialogContainer onDismiss={() => setActiveClientId(null)}>

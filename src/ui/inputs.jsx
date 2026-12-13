@@ -128,10 +128,11 @@ export function TextField({
   }
 
   if (uiTheme === 'material') {
+    const hasExplicitSizing = Boolean(styles || UNSAFE_style?.width);
     return (
       <MuiTextField
         size="small"
-        fullWidth
+        fullWidth={!hasExplicitSizing}
         variant="outlined"
         label={label || undefined}
         placeholder={placeholder}
@@ -164,7 +165,7 @@ export function TextField({
       validationState={isInvalid || errorMessage ? 'error' : undefined}
       validationMessage={errorMessage}
       className={[styles, UNSAFE_className].filter(Boolean).join(' ') || undefined}
-      style={UNSAFE_style}
+      style={{ width: styles || UNSAFE_style?.width ? undefined : '100%', minWidth: 0, ...UNSAFE_style }}
     >
       <FluentInput
         type={type}

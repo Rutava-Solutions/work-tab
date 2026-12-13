@@ -205,7 +205,7 @@ export function LeadsWidget({
 
   return (
     <article aria-label="Lead management" className={fullPage ? fullCardClass : compactCardClass}>
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className={fullPage ? 'wt-section-sticky-header' : style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <UserGroup />
           <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Lead Management</Text>

@@ -9,8 +9,6 @@ import {
   DialogContainer,
   Footer,
   Heading,
-  Picker,
-  PickerItem,
   Switch,
   Text,
   TextArea,
@@ -29,15 +27,9 @@ import {
 } from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
+import { NoteTintCircles } from '../components/NoteTintCircles.jsx';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { makeId } from '../utils/storage.js';
-
-const NOTE_TINTS = [
-  { id: 'default', label: 'Neutral' },
-  { id: 'primary', label: 'Accent Blue' },
-  { id: 'secondary', label: 'Seafoam' },
-  { id: 'tertiary', label: 'Indigo' }
-];
 
 const noteTintClass = {
   default: style({ backgroundColor: 'layer-1' }),
@@ -84,20 +76,10 @@ function NoteEditorDialog({ existingNote, onClose, onSave, showToast }) {
             placeholder="Write anything..."
             value={body}
             onChange={setBody}
+            UNSAFE_className="wt-note-textarea"
           />
-          <div className={style({ display: 'flex', alignItems: 'end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
-            <Picker
-              label="Card Tint"
-              selectedKey={tint}
-              onSelectionChange={(k) => setTint(String(k))}
-              styles={style({ width: 160 })}
-            >
-              {NOTE_TINTS.map((t) => (
-                <PickerItem key={t.id} id={t.id}>
-                  {t.label}
-                </PickerItem>
-              ))}
-            </Picker>
+          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+            <NoteTintCircles value={tint} onChange={setTint} />
             <Switch isSelected={pinned} onChange={setPinned}>
               Pin note
             </Switch>
@@ -160,10 +142,10 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
 
   return (
     <article aria-label="Notes" className={fullPage ? noteCardFull : noteCardCompact}>
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
+      <div className={fullPage ? 'wt-section-sticky-header' : style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
           <FileText />
-          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Notes &amp; Scratchpad</Text>
+          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>{fullPage ? 'Notes' : 'Notes & Scratchpad'}</Text>
           <Badge variant="neutral" fillStyle="subtle">
             {notes.length}
           </Badge>
@@ -246,7 +228,13 @@ export function NotesWidget({ state, onUpdateState, showToast, fullPage = false 
           </Text>
         </div>
       ) : (
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })}>
+        <div
+          className={
+            fullPage
+              ? 'wt-notes-grid'
+              : style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })
+          }
+        >
           {notes.map((n) => (
             <div
               key={n.id}

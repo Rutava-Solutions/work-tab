@@ -113,10 +113,10 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
         gap: 16
       })}
     >
-      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+      <div className="wt-section-sticky-header">
         <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
           <Wallet />
-          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Expense Tracker</Text>
+          <Text styles={style({ font: 'title', fontWeight: 'bold' })}>Expenses</Text>
           <Badge variant="neutral" fillStyle="subtle" size="S">
             {expenses.length} entries
           </Badge>

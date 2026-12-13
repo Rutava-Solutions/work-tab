@@ -3,7 +3,7 @@ import { ActionButton, Badge, Button, Divider, StatusLight, Text } from '../ui/k
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
   ChevronRight,
-  Bell,
+  Calendar as CalendarIcon,
   CalendarAdd,
   CheckBox as CheckBoxIcon,
   Comment as CommentIcon,
@@ -408,18 +408,18 @@ export function HomeDashboard({
         </div>
       </article>
 
-      {/* Recent Top 10 Reminders */}
-      <article aria-label="Recent reminders" className={feedCardClass}>
+      {/* Recent Top 10 Calendar & Reminders */}
+      <article aria-label="Upcoming calendar" className={feedCardClass}>
         <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
           <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
-            <Bell />
-            <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Recent Reminders</Text>
+            <CalendarIcon />
+            <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Calendar &amp; Reminders</Text>
             <Badge variant="neutral" fillStyle="subtle" size="S">
               {recentReminders.length}/{reminders.length}
             </Badge>
           </div>
           <ActionButton isQuiet size="S" onPress={() => onNavigate('reminders')}>
-            <Text>Manage</Text>
+            <Text>Open</Text>
             <ChevronRight />
           </ActionButton>
         </div>

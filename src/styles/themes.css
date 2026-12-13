@@ -443,3 +443,98 @@ html[data-ui-theme="fluent"][data-color-mode="light"] .wt-theme-card.is-selected
   height: 4px;
   align-self: flex-end;
 }
+
+/* ==========================================================================
+   4. Sticky Minimal Section Headers Across Themes & Color Modes
+   ========================================================================== */
+
+html[data-color-mode="dark"] .wt-section-sticky-header {
+  background-color: rgba(34, 34, 34, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-color-mode="light"] .wt-section-sticky-header {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-section-sticky-header {
+  background-color: rgba(39, 40, 34, 0.94);
+  border-bottom-color: #49483e;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] .wt-section-sticky-header {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-bottom-color: #d5d2c1;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-section-sticky-header {
+  background-color: rgba(41, 43, 48, 0.94);
+  border-bottom-color: rgba(255, 255, 255, 0.11);
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-section-sticky-header {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-bottom-color: rgba(15, 23, 42, 0.1);
+}
+
+/* Google Calendar variables across Stock, Material Monokai, and Fluent */
+html[data-color-mode="dark"] {
+  --wt-cal-border: rgba(255, 255, 255, 0.11);
+  --wt-cal-header-bg: rgba(255, 255, 255, 0.03);
+  --wt-cal-surface: #222222;
+  --wt-cal-hover: rgba(255, 255, 255, 0.05);
+  --wt-cal-today-bg: #3b63fb;
+  --wt-cal-today-fg: #ffffff;
+  --wt-cal-pill-bar: #5b82ff;
+  --wt-cal-pill-bg: rgba(59, 99, 251, 0.22);
+}
+
+html[data-color-mode="light"] {
+  --wt-cal-border: rgba(15, 23, 42, 0.12);
+  --wt-cal-header-bg: rgba(15, 23, 42, 0.03);
+  --wt-cal-surface: #ffffff;
+  --wt-cal-hover: rgba(15, 23, 42, 0.04);
+  --wt-cal-today-bg: #274dea;
+  --wt-cal-today-fg: #ffffff;
+  --wt-cal-pill-bar: #274dea;
+  --wt-cal-pill-bg: rgba(39, 77, 234, 0.12);
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] {
+  --wt-cal-border: #45443a;
+  --wt-cal-header-bg: #2e2f28;
+  --wt-cal-surface: #272822;
+  --wt-cal-hover: rgba(248, 248, 242, 0.05);
+  --wt-cal-today-bg: #a6e22e;
+  --wt-cal-today-fg: #191a15;
+  --wt-cal-pill-bar: #a6e22e;
+  --wt-cal-pill-bg: rgba(166, 226, 46, 0.18);
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] {
+  --wt-cal-border: #d5d2c1;
+  --wt-cal-header-bg: #f3f1e7;
+  --wt-cal-surface: #ffffff;
+  --wt-cal-hover: rgba(39, 40, 34, 0.04);
+  --wt-cal-today-bg: #447a00;
+  --wt-cal-today-fg: #ffffff;
+  --wt-cal-pill-bar: #447a00;
+  --wt-cal-pill-bg: rgba(68, 122, 0, 0.14);
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] {
+  --wt-cal-surface: #292b30;
+  --wt-cal-today-bg: #4cc2ff;
+  --wt-cal-today-fg: #11161c;
+  --wt-cal-pill-bar: #4cc2ff;
+  --wt-cal-pill-bg: rgba(76, 194, 255, 0.18);
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] {
+  --wt-cal-surface: #ffffff;
+  --wt-cal-today-bg: #0078d4;
+  --wt-cal-today-fg: #ffffff;
+  --wt-cal-pill-bar: #0078d4;
+  --wt-cal-pill-bg: rgba(0, 120, 212, 0.13);
+}

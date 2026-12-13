@@ -12,7 +12,7 @@ import {
 } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
-  Bell,
+  Calendar as CalendarIcon,
   CalendarAdd,
   CheckBox as CheckBoxIcon,
   Checkmark,
@@ -137,7 +137,7 @@ export function SidePanelApp() {
   const sectionShortcuts = [
     { id: 'home', label: 'Home', icon: HomeIcon, count: null },
     { id: 'todos', label: 'To-Do', icon: CheckBoxIcon, count: activeTodos.length },
-    { id: 'reminders', label: 'Reminders', icon: Bell, count: dueReminders.length },
+    { id: 'reminders', label: 'Calendar', icon: CalendarIcon, count: dueReminders.length },
     { id: 'notes', label: 'Notes', icon: FileText, count: notes.length },
     { id: 'clients', label: 'Clients', icon: People, count: (state?.clients || []).length },
     { id: 'leads', label: 'Leads', icon: UserGroup, count: leads.length },
