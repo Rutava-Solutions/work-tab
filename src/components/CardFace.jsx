@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
-import { Avatar as S2Avatar, Badge } from '@react-spectrum/s2';
-import DevicePhone from '@react-spectrum/s2/icons/DevicePhone';
-import Email from '@react-spectrum/s2/icons/Email';
-import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
+import { Avatar as S2Avatar, Badge } from '../ui/kit.jsx';
+import {
+  DevicePhone,
+  Email,
+  GlobeGrid
+} from '../ui/icons.jsx';
 import { renderQrSvg } from '../utils/qrcode.js';
 import { buildVCardString } from '../utils/vcard.js';
 import { Avatar } from './Avatar.jsx';

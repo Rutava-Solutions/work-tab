@@ -11,16 +11,18 @@ import {
   Text,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Bell from '@react-spectrum/s2/icons/Bell';
-import CalendarIcon from '@react-spectrum/s2/icons/Calendar';
-import Checkmark from '@react-spectrum/s2/icons/Checkmark';
-import Clock from '@react-spectrum/s2/icons/Clock';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Download from '@react-spectrum/s2/icons/Download';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import Refresh from '@react-spectrum/s2/icons/Refresh';
+import {
+  Bell,
+  Calendar as CalendarIcon,
+  Checkmark,
+  Clock,
+  Delete,
+  Download,
+  ListMultiSelect,
+  Refresh
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { buildGoogleCalendarUrl, exportScheduleToIcs } from '../utils/calendarSync.js';
@@ -71,11 +73,97 @@ function defaultDueValue() {
   return toCalendarDateTime(fromAbsolute(Date.now() + 3600000, getLocalTimeZone()));
 }
 
+export async function ensureNotificationPermission() {
+  if (typeof chrome !== 'undefined' && chrome.permissions) {
+    try {
+      const granted = await chrome.permissions.contains({ permissions: ['notifications'] });
+      if (granted) return true;
+      return await chrome.permissions.request({ permissions: ['notifications'] });
+    } catch {
+      return false;
+    }
+  }
+  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    try {
+      const res = await Notification.requestPermission();
+      return res === 'granted';
+    } catch {
+      return false;
+    }
+  }
+  return typeof Notification !== 'undefined' && Notification.permission === 'granted';
+}
+
+export async function fireForegroundReminderAlert(reminder, { isTest = false } = {}) {
+  const title = isTest ? 'Work Tab — Test Notification' : `Reminder: ${reminder.title}`;
+  const message = isTest
+    ? 'Desktop reminder alerts are working on this browser!'
+    : reminder.meetingLink
+    ? `${reminder.note ? `${reminder.note} · ` : ''}${reminder.meetingLink}`
+    : reminder.note || 'Scheduled in Work Tab';
+
+  if (typeof chrome !== 'undefined' && chrome.notifications && chrome.permissions) {
+    const hasPerm = await chrome.permissions.contains({ permissions: ['notifications'] });
+    if (!hasPerm) return { ok: false, reason: 'Chrome notification permission is not granted yet.' };
+
+    if (chrome.notifications.getPermissionLevel) {
+      const level = await new Promise((resolve) => {
+        try {
+          chrome.notifications.getPermissionLevel((lvl) => resolve(lvl));
+        } catch {
+          resolve('granted');
+        }
+      });
+      if (level === 'denied') {
+        return {
+          ok: false,
+          reason: 'OS/Chrome notifications are muted. Turn off Windows Do Not Disturb / Focus Assist and allow Chrome notifications in Windows Settings.'
+        };
+      }
+    }
+
+    const iconUrl = chrome.runtime?.getURL?.('assets/icons/icon128.png') || './assets/icons/icon128.png';
+    return await new Promise((resolve) => {
+      chrome.notifications.create(
+        isTest ? `rnt_test_${Date.now()}` : `rnt_notif_${reminder.id}`,
+        {
+          type: 'basic',
+          iconUrl,
+          title,
+          message,
+          priority: 2,
+          requireInteraction: !isTest
+        },
+        (createdId) => {
+          const errMsg = chrome.runtime?.lastError?.message;
+          if (errMsg || !createdId) {
+            resolve({ ok: false, reason: errMsg || 'Notification could not be displayed by Chrome.' });
+          } else {
+            resolve({ ok: true });
+          }
+        }
+      );
+    });
+  }
+
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    try {
+      new Notification(title, { body: message, icon: './assets/icons/icon128.png' });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: err?.message || 'Browser Notification failed.' };
+    }
+  }
+  return { ok: false, reason: 'Desktop notifications unavailable outside Chrome extension or blocked.' };
+}
+
 export async function scheduleReminderAlarm(reminder) {
   if (typeof chrome === 'undefined' || !chrome.alarms) return;
   try {
-    const when = Number(reminder.dueAt);
-    if (!reminder.done && when > Date.now()) {
+    const rawWhen = Number(reminder.dueAt);
+    const now = Date.now();
+    if (!reminder.done && rawWhen >= now - 60000) {
+      const when = Math.max(now + 1500, rawWhen);
       await chrome.alarms.create(`${REMINDER_ALARM_PREFIX}${reminder.id}`, { when });
     } else {
       await chrome.alarms.clear(`${REMINDER_ALARM_PREFIX}${reminder.id}`);
@@ -167,6 +255,7 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
       notified: false,
       createdAt: Date.now()
     };
+    await ensureNotificationPermission();
     await scheduleReminderAlarm(reminder);
     await onUpdateState((draft) => {
       draft.reminders.push(reminder);
@@ -187,7 +276,26 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
             {activeCount} active
           </Badge>
         </div>
-        <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
+        <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+          <ActionButton
+            size="S"
+            onPress={async () => {
+              const permOk = await ensureNotificationPermission();
+              if (!permOk) {
+                showToast('Please allow Chrome Notifications in the browser popup or Settings -> Permissions.', 'negative');
+                return;
+              }
+              const res = await fireForegroundReminderAlert({}, { isTest: true });
+              if (res.ok) {
+                showToast('Test notification sent! Check Windows/Chrome notification tray.', 'positive');
+              } else {
+                showToast(res.reason, 'negative');
+              }
+            }}
+          >
+            <Bell />
+            <Text>Test Alert</Text>
+          </ActionButton>
           <ActionButton
             size="S"
             onPress={() => {

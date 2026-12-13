@@ -15,13 +15,15 @@ import {
   Text,
   TextArea,
   TextField
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import CommentIcon from '@react-spectrum/s2/icons/Comment';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import People from '@react-spectrum/s2/icons/People';
-import Send from '@react-spectrum/s2/icons/Send';
+import {
+  Comment as CommentIcon,
+  Copy,
+  Delete,
+  People,
+  Send
+} from '../ui/icons.jsx';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
 import { makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';

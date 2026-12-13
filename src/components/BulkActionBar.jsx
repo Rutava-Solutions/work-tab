@@ -1,9 +1,11 @@
 import React from 'react';
-import { ActionButton, Badge, Button, Text } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Download from '@react-spectrum/s2/icons/Download';
-import SelectAllItems from '@react-spectrum/s2/icons/SelectAllItems';
+import {
+  Delete,
+  Download,
+  SelectAllItems
+} from '../ui/icons.jsx';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 
 /**

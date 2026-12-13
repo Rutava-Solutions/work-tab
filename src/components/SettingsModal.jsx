@@ -19,33 +19,35 @@ import {
   Text,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import Camera from '@react-spectrum/s2/icons/Camera';
-import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
-import Cloud from '@react-spectrum/s2/icons/Cloud';
-import CloudStateDisconnected from '@react-spectrum/s2/icons/CloudStateDisconnected';
-import CloudStateError from '@react-spectrum/s2/icons/CloudStateError';
-import CloudStateOnline from '@react-spectrum/s2/icons/CloudStateOnline';
-import Contrast from '@react-spectrum/s2/icons/Contrast';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import DataSettings from '@react-spectrum/s2/icons/DataSettings';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Download from '@react-spectrum/s2/icons/Download';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import Percentage from '@react-spectrum/s2/icons/Percentage';
-import Refresh from '@react-spectrum/s2/icons/Refresh';
-import Tag from '@react-spectrum/s2/icons/Tag';
-import Upload from '@react-spectrum/s2/icons/Upload';
-import UploadToCloud from '@react-spectrum/s2/icons/UploadToCloud';
-import User from '@react-spectrum/s2/icons/User';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
-import UserLock from '@react-spectrum/s2/icons/UserLock';
+import {
+  Add,
+  Briefcase,
+  Camera,
+  CheckmarkCircle,
+  Cloud,
+  CloudStateDisconnected,
+  CloudStateError,
+  CloudStateOnline,
+  Contrast,
+  Copy,
+  DataSettings,
+  Delete,
+  Download,
+  Link as LinkIcon,
+  Percentage,
+  Refresh,
+  Tag,
+  Upload,
+  UploadToCloud,
+  User,
+  UserAvatar,
+  UserLock
+} from '../ui/icons.jsx';
 import { CURRENCIES, formatMoney } from '../utils/currency.js';
 import { connectGoogleDrive, disconnectGoogleDrive, isDriveSyncRuntimeAvailable, syncWithGoogleDrive } from '../utils/googleDriveSync.js';
-import { PRESET_AVATARS, compressSquareImage } from '../utils/image.js';
+import { PRESET_AVATARS } from '../utils/image.js';
 import {
   PERMISSION_DEFINITIONS,
   getPermissionsStatus,
@@ -56,8 +58,9 @@ import { makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
 import { TERMS_OF_SERVICE_URL } from './TermsOfServicePage.jsx';
-import { THEME_MODES, UI_THEMES } from '../utils/theme.js';
+import { THEME_MODES, UI_THEMES, normalizeUiTheme } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
+import { AvatarCropperModal } from './AvatarCropperModal.jsx';
 
 const CARD_STYLE_LABELS = [
   { id: 'funky-m3', label: 'Spectrum Blue' },
@@ -135,6 +138,7 @@ export function SettingsModal({
   isOpen,
   state,
   initialTab = 'profile',
+  onTabChange,
   onClose,
   onUpdateState,
   onReplaceState,
@@ -154,6 +158,7 @@ export function SettingsModal({
   const [svcPrice, setSvcPrice] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [driveBusy, setDriveBusy] = useState(false);
+  const [cropFile, setCropFile] = useState(null);
   const [permState, setPermState] = useState({
     isExtensionContext: true,
     permissions: { storage: true, alarms: true, search: true, notifications: false, identity: false }
@@ -162,6 +167,7 @@ export function SettingsModal({
   useEffect(() => {
     setActiveTab(initialTab || 'profile');
     setConfirmReset(false);
+    if (!isOpen) setCropFile(null);
   }, [initialTab, isOpen]);
 
   useEffect(() => {
@@ -179,18 +185,14 @@ export function SettingsModal({
 
   const { confirmDialog, requestDelete } = useConfirmDelete();
 
-  const handleAvatarFiles = async (files) => {
+  const handleAvatarFiles = (files) => {
     const file = files?.[0];
     if (!file) return;
-    try {
-      const dataUrl = await compressSquareImage(file, 256);
-      await onUpdateState((draft) => {
-        draft.profile.avatar = { type: 'upload', value: dataUrl };
-      });
-      showToast('Avatar updated!', 'positive');
-    } catch (err) {
-      showToast(err.message || 'Could not update avatar', 'negative');
+    if (!file.type?.startsWith('image/')) {
+      showToast('Please choose a valid image file.', 'negative');
+      return;
     }
+    setCropFile(file);
   };
 
   const handleSaveProfile = async () => {
@@ -253,7 +255,7 @@ export function SettingsModal({
               {/* Left Sidebar Navigation */}
               <nav
                 aria-label="Settings sections"
-                className={`settings-nav-rail ${style({
+                className={`settings-nav-rail wt-settings-rail ${style({
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,
@@ -281,6 +283,7 @@ export function SettingsModal({
                             UNSAFE_style={{ justifyContent: 'flex-start' }}
                             onPress={() => {
                               setActiveTab(sec.id);
+                              onTabChange?.(sec.id);
                               setConfirmReset(false);
                             }}
                           >
@@ -309,7 +312,7 @@ export function SettingsModal({
                 {activeTab === 'profile' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         display: 'flex',
                         flexWrap: 'wrap',
                         alignItems: 'center',
@@ -320,7 +323,7 @@ export function SettingsModal({
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <Avatar profile={state.profile} size={64} />
                       <div className={style({ flex: 1, minWidth: 220, display: 'flex', flexDirection: 'column', gap: 12 })}>
@@ -367,7 +370,7 @@ export function SettingsModal({
                       </div>
                     </div>
 
-                    <div className={style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 })}>
+                    <div className={style({ display: 'grid', gridTemplateColumns: { default: 'minmax(0, 1fr)', sm: '[repeat(2, minmax(0, 1fr))]' }, gap: 12 })}>
                       <TextField label="Full Name" value={name} onChange={setName} />
                       <TextField label="Email Address" type="email" value={email} onChange={setEmail} />
                       <TextField label="Personal Phone" type="tel" value={phone} onChange={setPhone} placeholder="+1 555 000 1234" />
@@ -385,7 +388,7 @@ export function SettingsModal({
                 {activeTab === 'business' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -397,7 +400,7 @@ export function SettingsModal({
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 })}>
                         {biz.logoDataUrl ? (
@@ -471,7 +474,7 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
@@ -482,7 +485,7 @@ export function SettingsModal({
                         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                         gap: 16,
                         alignItems: 'end'
-                      })}
+                      })}`}
                     >
                       <Picker
                         label="Default Business Card Theme"
@@ -540,7 +543,7 @@ export function SettingsModal({
                         setSvcPrice('');
                         showToast('Added to Products & Services!', 'positive');
                       }}
-                      className={style({
+                      className={`wt-settings-card ${style({
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
                         gap: 12,
@@ -551,7 +554,7 @@ export function SettingsModal({
                         borderStyle: 'solid',
                         borderColor: 'gray-200',
                         alignItems: 'end'
-                      })}
+                      })}`}
                     >
                       <TextField
                         label="Product / Service Name"
@@ -578,7 +581,7 @@ export function SettingsModal({
 
                     <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '[260px]', overflowY: 'auto' })}>
                       {(state.services || []).length === 0 ? (
-                        <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+                        <div className={`wt-settings-card ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
                           <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
                             No products or services yet. Add offerings above to tag incoming leads.
                           </Text>
@@ -587,7 +590,7 @@ export function SettingsModal({
                         (state.services || []).map((svc) => (
                           <div
                             key={svc.id}
-                            className={style({
+                            className={`wt-settings-card ${style({
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'space-between',
@@ -599,7 +602,7 @@ export function SettingsModal({
                               borderWidth: 1,
                               borderStyle: 'solid',
                               borderColor: 'gray-200'
-                            })}
+                            })}`}
                           >
                             <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
                               <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{svc.name}</Text>
@@ -640,7 +643,7 @@ export function SettingsModal({
                 {activeTab === 'currency' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
@@ -651,7 +654,7 @@ export function SettingsModal({
                         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                         gap: 16,
                         alignItems: 'center'
-                      })}
+                      })}`}
                     >
                       <Picker
                         label="Display Currency"
@@ -680,14 +683,14 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <RadioGroup
                         label="Default Leads View"
@@ -709,7 +712,7 @@ export function SettingsModal({
                 {activeTab === 'appearance' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
@@ -719,7 +722,7 @@ export function SettingsModal({
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 12
-                      })}
+                      })}`}
                     >
                       <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
                         <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
@@ -738,30 +741,18 @@ export function SettingsModal({
                         })}
                       >
                         {UI_THEMES.map((themeItem) => {
-                          const selected = (state.settings.uiTheme || 'stock') === themeItem.id;
+                          const selected = normalizeUiTheme(state.settings.uiTheme) === themeItem.id;
                           return (
                             <button
                               key={themeItem.id}
                               type="button"
                               aria-pressed={selected}
+                              className={`wt-theme-card ${selected ? 'is-selected' : ''}`}
                               onClick={() => {
                                 onUpdateState((draft) => {
                                   draft.settings.uiTheme = themeItem.id;
                                 });
                                 showToast(`Theme style: ${themeItem.label}`, 'positive');
-                              }}
-                              style={{
-                                appearance: 'none',
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                padding: 12,
-                                borderRadius: 12,
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: 8,
-                                color: 'inherit',
-                                background: selected ? 'rgba(59, 99, 251, 0.12)' : 'transparent',
-                                border: selected ? '2px solid #3b63fb' : '1px solid rgba(128, 128, 128, 0.28)'
                               }}
                             >
                               <div className={`wt-theme-swatch is-${themeItem.id}`}>
@@ -784,14 +775,14 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <RadioGroup
                         label="Color Scheme"
@@ -812,7 +803,7 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         padding: 16,
                         borderRadius: 'lg',
                         backgroundColor: 'layer-1',
@@ -823,7 +814,7 @@ export function SettingsModal({
                         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                         gap: 16,
                         alignItems: 'end'
-                      })}
+                      })}`}
                     >
                       <Picker
                         label="Clock Format"
@@ -873,7 +864,7 @@ export function SettingsModal({
                       return (
                         <div
                           key={def.key}
-                          className={style({
+                          className={`wt-settings-card ${style({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -884,7 +875,7 @@ export function SettingsModal({
                             borderWidth: 1,
                             borderStyle: 'solid',
                             borderColor: 'gray-200'
-                          })}
+                          })}`}
                         >
                           <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
                             <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
@@ -949,7 +940,7 @@ export function SettingsModal({
 
                       return (
                         <div
-                          className={style({
+                          className={`wt-settings-card ${style({
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 12,
@@ -959,7 +950,7 @@ export function SettingsModal({
                             borderWidth: 1,
                             borderStyle: 'solid',
                             borderColor: 'gray-200'
-                          })}
+                          })}`}
                         >
                           <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
                             <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
@@ -1176,7 +1167,7 @@ export function SettingsModal({
                       );
                     })()}
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -1187,7 +1178,7 @@ export function SettingsModal({
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
                         <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Export Local Backup (JSON)</Text>
@@ -1202,7 +1193,7 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -1213,7 +1204,7 @@ export function SettingsModal({
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
                         <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Import Backup (JSON)</Text>
@@ -1230,7 +1221,7 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-card ${style({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -1241,7 +1232,7 @@ export function SettingsModal({
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'gray-200'
-                      })}
+                      })}`}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
                         <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Re-run Onboarding Wizard</Text>
@@ -1264,7 +1255,7 @@ export function SettingsModal({
                     </div>
 
                     <div
-                      className={style({
+                      className={`wt-settings-danger ${style({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -1275,7 +1266,7 @@ export function SettingsModal({
                         borderWidth: 1,
                         borderStyle: 'solid',
                         borderColor: 'negative'
-                      })}
+                      })}`}
                     >
                       <div className={style({ display: 'flex', flexDirection: 'column', gap: 2 })}>
                         <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Reset Everything</Text>
@@ -1320,6 +1311,18 @@ export function SettingsModal({
         )}
       </DialogContainer>
       {confirmDialog}
+      <AvatarCropperModal
+        file={cropFile}
+        showToast={showToast}
+        onCancel={() => setCropFile(null)}
+        onConfirm={async (croppedDataUrl) => {
+          await onUpdateState((draft) => {
+            draft.profile.avatar = { type: 'upload', value: croppedDataUrl };
+          });
+          setCropFile(null);
+          showToast('Avatar cropped & updated!', 'positive');
+        }}
+      />
     </>
   );
 }

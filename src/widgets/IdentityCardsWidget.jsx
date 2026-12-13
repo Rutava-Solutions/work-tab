@@ -1,13 +1,15 @@
 import React from 'react';
-import { ActionButton, Button, Text } from '@react-spectrum/s2';
+import { ActionButton, Button, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import Download from '@react-spectrum/s2/icons/Download';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import ImageIcon from '@react-spectrum/s2/icons/Image';
-import Print from '@react-spectrum/s2/icons/Print';
-import User from '@react-spectrum/s2/icons/User';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import {
+  Briefcase,
+  Download,
+  Edit,
+  Image as ImageIcon,
+  Print,
+  User,
+  UserAvatar
+} from '../ui/icons.jsx';
 import { CardFace } from '../components/CardFace.jsx';
 import {
   buildVCardString,

@@ -11,12 +11,14 @@ import {
   SegmentedControlItem,
   Text,
   TextField
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Copy from '@react-spectrum/s2/icons/Copy';
-import ImageAdd from '@react-spectrum/s2/icons/ImageAdd';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import {
+  Copy,
+  ImageAdd,
+  Link as LinkIcon,
+  UserAvatar
+} from '../ui/icons.jsx';
 import { compressLogoImage } from '../utils/image.js';
 import { buildShareBlurb } from '../utils/vcard.js';
 

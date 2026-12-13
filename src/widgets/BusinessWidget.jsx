@@ -1,14 +1,16 @@
 import React from 'react';
-import { ActionButton, Avatar as S2Avatar, Button, ButtonGroup, Link, Text } from '@react-spectrum/s2';
+import { ActionButton, Avatar as S2Avatar, Button, ButtonGroup, Link, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Download from '@react-spectrum/s2/icons/Download';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import StarFilled from '@react-spectrum/s2/icons/StarFilled';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import {
+  Add,
+  Briefcase,
+  Copy,
+  Download,
+  Edit,
+  Link as LinkIcon,
+  StarFilled,
+  UserAvatar
+} from '../ui/icons.jsx';
 import { buildShareBlurb, buildVCardString, downloadTextFile } from '../utils/vcard.js';
 
 export function BusinessWidget({

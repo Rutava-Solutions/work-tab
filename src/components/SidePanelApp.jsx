@@ -9,31 +9,33 @@ import {
   Text,
   ToastContainer,
   ToastQueue
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Bell from '@react-spectrum/s2/icons/Bell';
-import CalendarAdd from '@react-spectrum/s2/icons/CalendarAdd';
-import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
-import Checkmark from '@react-spectrum/s2/icons/Checkmark';
-import ColorHarmony from '@react-spectrum/s2/icons/ColorHarmony';
-import Contrast from '@react-spectrum/s2/icons/Contrast';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import DataIcon from '@react-spectrum/s2/icons/Data';
-import Download from '@react-spectrum/s2/icons/Download';
-import Email from '@react-spectrum/s2/icons/Email';
-import FileIcon from '@react-spectrum/s2/icons/File';
-import FileText from '@react-spectrum/s2/icons/FileText';
-import Files from '@react-spectrum/s2/icons/Files';
-import HomeIcon from '@react-spectrum/s2/icons/Home';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import Lock from '@react-spectrum/s2/icons/Lock';
-import OpenIn from '@react-spectrum/s2/icons/OpenIn';
-import People from '@react-spectrum/s2/icons/People';
-import PromptIcon from '@react-spectrum/s2/icons/Prompt';
-import Share from '@react-spectrum/s2/icons/Share';
-import UserAdd from '@react-spectrum/s2/icons/UserAdd';
-import UserGroup from '@react-spectrum/s2/icons/UserGroup';
-import Wallet from '@react-spectrum/s2/icons/Wallet';
+import {
+  Bell,
+  CalendarAdd,
+  CheckBox as CheckBoxIcon,
+  Checkmark,
+  ColorHarmony,
+  Contrast,
+  Copy,
+  Data as DataIcon,
+  Download,
+  Email,
+  File as FileIcon,
+  FileText,
+  Files,
+  Home as HomeIcon,
+  Link as LinkIcon,
+  Lock,
+  OpenIn,
+  People,
+  Prompt as PromptIcon,
+  Share,
+  UserAdd,
+  UserGroup,
+  Wallet
+} from '../ui/icons.jsx';
 import { AddLinkModal } from './AddLinkModal.jsx';
 import { QuickAddModal } from './QuickAddModal.jsx';
 import { loadState, subscribeStateChanges, updateState } from '../utils/storage.js';
@@ -43,6 +45,7 @@ import {
   getS2ColorScheme,
   nextThemeMode,
   nextUiTheme,
+  normalizeUiTheme,
   resolveIsDark
 } from '../utils/theme.js';
 import { buildShareBlurb, buildVCardString, downloadTextFile } from '../utils/vcard.js';
@@ -114,7 +117,7 @@ export function SidePanelApp() {
   const activeThemeMode = state?.settings?.themeMode || 'system';
   const colorScheme = getS2ColorScheme(activeThemeMode);
   const isDarkTheme = resolveIsDark(activeThemeMode);
-  const activeUiTheme = state?.settings?.uiTheme || 'stock';
+  const activeUiTheme = normalizeUiTheme(state?.settings?.uiTheme);
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   useEffect(() => {
@@ -159,7 +162,7 @@ export function SidePanelApp() {
   ];
 
   return (
-    <Provider background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
+    <Provider uiTheme={activeUiTheme} background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
       {!state ? null : (
         <div
           className={style({

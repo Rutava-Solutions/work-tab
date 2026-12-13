@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActionButton, SearchField, Text } from '@react-spectrum/s2';
+import { ActionButton, SearchField, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import LinkIcon from '@react-spectrum/s2/icons/Link';
+import {
+  Link as LinkIcon
+} from '../ui/icons.jsx';
 
 export function TopbarSearch({ state, showToast }) {
   const [query, setQuery] = useState('');
@@ -184,7 +186,7 @@ export function TopbarSearch({ state, showToast }) {
 
       {showDropdown && (
         <div
-          className={style({
+          className={`wt-surface-elevated ${style({
             position: 'absolute',
             top: '[calc(100% + 8px)]',
             insetX: 0,
@@ -201,7 +203,7 @@ export function TopbarSearch({ state, showToast }) {
             display: 'flex',
             flexDirection: 'column',
             gap: 4
-          })}
+          })}`}
         >
           {localHits.map((hit) => (
             <ActionButton

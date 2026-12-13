@@ -1,16 +1,18 @@
 import React from 'react';
-import { Avatar as S2Avatar } from '@react-spectrum/s2';
+import { Avatar as S2Avatar } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import Calendar from '@react-spectrum/s2/icons/Calendar';
-import Clock from '@react-spectrum/s2/icons/Clock';
-import Folder from '@react-spectrum/s2/icons/Folder';
-import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
-import MusicNote from '@react-spectrum/s2/icons/MusicNote';
-import Prototyping from '@react-spectrum/s2/icons/Prototyping';
-import Star from '@react-spectrum/s2/icons/Star';
-import StickyNote from '@react-spectrum/s2/icons/StickyNote';
-import User from '@react-spectrum/s2/icons/User';
+import {
+  Briefcase,
+  Calendar,
+  Clock,
+  Folder,
+  GlobeGrid,
+  MusicNote,
+  Prototyping,
+  Star,
+  StickyNote,
+  User
+} from '../ui/icons.jsx';
 import { getInitials } from '../utils/image.js';
 
 export const PRESET_AVATAR_ICONS = {
@@ -26,6 +28,7 @@ export const PRESET_AVATAR_ICONS = {
   sticky: StickyNote
 };
 
+const iconTiny = style({ size: 12 });
 const iconSmall = style({ size: 16 });
 const iconMedium = style({ size: 20 });
 const iconLarge = style({ size: 28 });
@@ -40,11 +43,12 @@ export function Avatar({ profile, size = 40 }) {
 
   const PresetIcon = avatar.type === 'preset' ? PRESET_AVATAR_ICONS[avatar.value] : null;
   const px = `${size}px`;
-  const iconStyle = size >= 72 ? iconXLarge : size >= 52 ? iconLarge : size >= 34 ? iconMedium : iconSmall;
+  const iconStyle = size >= 72 ? iconXLarge : size >= 52 ? iconLarge : size >= 34 ? iconMedium : size <= 24 ? iconTiny : iconSmall;
+  const iconPx = size <= 24 ? 13 : undefined;
 
   return (
     <div
-      className={style({
+      className={`wt-avatar-badge ${style({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -58,11 +62,16 @@ export function Avatar({ profile, size = 40 }) {
         fontWeight: 'bold',
         flexShrink: 0,
         userSelect: 'none'
-      })}
-      style={{ width: px, height: px, fontSize: Math.max(12, Math.round(size * 0.36)) }}
+      })}`}
+      style={{
+        width: px,
+        height: px,
+        fontSize: size <= 24 ? 10 : Math.max(12, Math.round(size * 0.36)),
+        lineHeight: 1
+      }}
       aria-label={profile?.name || 'Avatar'}
     >
-      {PresetIcon ? <PresetIcon styles={iconStyle} /> : <span>{getInitials(profile?.name)}</span>}
+      {PresetIcon ? <PresetIcon size={iconPx} styles={iconStyle} /> : <span>{getInitials(profile?.name)}</span>}
     </div>
   );
 }

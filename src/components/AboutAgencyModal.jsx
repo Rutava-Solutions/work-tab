@@ -10,15 +10,17 @@ import {
   Heading,
   Link,
   Text
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Copy from '@react-spectrum/s2/icons/Copy';
-import DevicePhone from '@react-spectrum/s2/icons/DevicePhone';
-import Email from '@react-spectrum/s2/icons/Email';
-import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
-import HeartFilled from '@react-spectrum/s2/icons/HeartFilled';
-import Lock from '@react-spectrum/s2/icons/Lock';
-import FileText from '@react-spectrum/s2/icons/FileText';
+import {
+  Copy,
+  DevicePhone,
+  Email,
+  GlobeGrid,
+  HeartFilled,
+  Lock,
+  FileText
+} from '../ui/icons.jsx';
 import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
 import { TERMS_OF_SERVICE_URL } from './TermsOfServicePage.jsx';
 

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActionButton,
-  Avatar as S2Avatar,
   Button,
   Provider,
   Tab,
@@ -10,36 +9,36 @@ import {
   Text,
   ToastContainer,
   ToastQueue
-} from '@react-spectrum/s2';
+} from './ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Bell from '@react-spectrum/s2/icons/Bell';
-import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
-import CloudStateDisconnected from '@react-spectrum/s2/icons/CloudStateDisconnected';
-import CloudStateError from '@react-spectrum/s2/icons/CloudStateError';
-import CloudStateInProgress from '@react-spectrum/s2/icons/CloudStateInProgress';
-import CloudStateOnline from '@react-spectrum/s2/icons/CloudStateOnline';
-import CloudStatePending from '@react-spectrum/s2/icons/CloudStatePending';
-import Contrast from '@react-spectrum/s2/icons/Contrast';
-import DataIcon from '@react-spectrum/s2/icons/Data';
-import Download from '@react-spectrum/s2/icons/Download';
-import Email from '@react-spectrum/s2/icons/Email';
-import FileIcon from '@react-spectrum/s2/icons/File';
-import FileText from '@react-spectrum/s2/icons/FileText';
-import Files from '@react-spectrum/s2/icons/Files';
-import HomeIcon from '@react-spectrum/s2/icons/Home';
-import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
-import Lock from '@react-spectrum/s2/icons/Lock';
-import People from '@react-spectrum/s2/icons/People';
-import PromptIcon from '@react-spectrum/s2/icons/Prompt';
-import SearchIcon from '@react-spectrum/s2/icons/Search';
-import Settings from '@react-spectrum/s2/icons/Settings';
-import User from '@react-spectrum/s2/icons/User';
-import UserGroup from '@react-spectrum/s2/icons/UserGroup';
-import Wallet from '@react-spectrum/s2/icons/Wallet';
+import {
+  Bell,
+  CheckBox as CheckBoxIcon,
+  CloudStateDisconnected,
+  CloudStateError,
+  CloudStateInProgress,
+  CloudStateOnline,
+  CloudStatePending,
+  Contrast,
+  Data as DataIcon,
+  Download,
+  Email,
+  File as FileIcon,
+  FileText,
+  Files,
+  Home as HomeIcon,
+  InfoCircle,
+  Lock,
+  People,
+  Prompt as PromptIcon,
+  Search as SearchIcon,
+  Settings,
+  UserGroup,
+  Wallet
+} from './ui/icons.jsx';
 import { AboutAgencyModal } from './components/AboutAgencyModal.jsx';
 import { AddLinkModal } from './components/AddLinkModal.jsx';
-import { PRESET_AVATAR_ICONS } from './components/Avatar.jsx';
+import { Avatar } from './components/Avatar.jsx';
 import { BusinessVaultModal } from './components/BusinessVaultModal.jsx';
 import { CardStudioModal } from './components/CardStudioModal.jsx';
 import { LeadDetailModal } from './components/LeadDetailModal.jsx';
@@ -62,7 +61,7 @@ import {
   subscribeStateChanges,
   updateState
 } from './utils/storage.js';
-import { getS2ColorScheme, nextThemeMode, applyDocumentTheme, resolveIsDark } from './utils/theme.js';
+import { getS2ColorScheme, nextThemeMode, applyDocumentTheme, resolveIsDark, normalizeUiTheme } from './utils/theme.js';
 import { buildVCardString, downloadTextFile } from './utils/vcard.js';
 import { AnalyticsWidget } from './widgets/AnalyticsWidget.jsx';
 import { BillingWidget } from './widgets/BillingWidget.jsx';
@@ -73,7 +72,7 @@ import { HomeDashboard } from './widgets/HomeDashboard.jsx';
 import { LeadsWidget } from './widgets/LeadsWidget.jsx';
 import { NotesWidget } from './widgets/NotesWidget.jsx';
 import { PromptsWidget } from './widgets/PromptsWidget.jsx';
-import { RemindersWidget } from './widgets/RemindersWidget.jsx';
+import { RemindersWidget, fireForegroundReminderAlert } from './widgets/RemindersWidget.jsx';
 import { TodosWidget } from './widgets/TodosWidget.jsx';
 import { VaultWidget } from './widgets/VaultWidget.jsx';
 
@@ -160,7 +159,7 @@ export function App() {
   const activeThemeMode = previewThemeMode || state?.settings?.themeMode || 'system';
   const colorScheme = getS2ColorScheme(activeThemeMode);
   const isDarkTheme = resolveIsDark(activeThemeMode);
-  const activeUiTheme = state?.settings?.uiTheme || 'stock';
+  const activeUiTheme = normalizeUiTheme(state?.settings?.uiTheme);
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const activeSection = state?.settings?.activeSection || 'home';
 
@@ -172,6 +171,32 @@ export function App() {
   useEffect(() => {
     applyDocumentTheme(activeUiTheme, isDarkTheme);
   }, [activeUiTheme, isDarkTheme]);
+
+  // Foreground due-reminder watcher so open Work Tab alerts reliably even if background sweep lags
+  useEffect(() => {
+    if (!state?.onboardingCompleted) return;
+    const checkDue = () => {
+      const now = Date.now();
+      const dueList = (state.reminders || []).filter((r) => !r.done && !r.notified && r.dueAt <= now);
+      if (dueList.length === 0) return;
+      const dueIds = new Set(dueList.map((r) => r.id));
+      for (const r of dueList) {
+        showToast(`Reminder due: ${r.title}`, 'info');
+        fireForegroundReminderAlert(r).catch(() => {});
+      }
+      handleUpdateState(
+        (draft) => {
+          for (const item of draft.reminders || []) {
+            if (dueIds.has(item.id)) item.notified = true;
+          }
+        },
+        { markDirty: false, trackDeletions: false }
+      );
+    };
+    checkDue();
+    const timer = setInterval(checkDue, 10000);
+    return () => clearInterval(timer);
+  }, [state?.onboardingCompleted, state?.reminders, handleUpdateState, showToast]);
 
   const setActiveSection = useCallback(
     async (sectionId) => {
@@ -255,7 +280,7 @@ export function App() {
   ];
 
   return (
-    <Provider background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
+    <Provider uiTheme={activeUiTheme} background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
       {isPrivacyRoute ? (
         <PrivacyPolicyPage
           onBack={() => {
@@ -314,7 +339,7 @@ export function App() {
                 })}
               >
                 {/* Left: Work Tab Brand + User mini card */}
-                <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0 })}>
                   <button
                     type="button"
                     aria-label="Work Tab Home"
@@ -323,13 +348,14 @@ export function App() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 8,
-                      padding: '4px 8px',
-                      marginLeft: -8,
+                      padding: '4px 6px 4px 0',
                       borderRadius: 8,
                       border: 'none',
                       background: 'transparent',
                       color: 'inherit',
-                      cursor: 'pointer'
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                      whiteSpace: 'nowrap'
                     }}
                   >
                     <img
@@ -340,25 +366,63 @@ export function App() {
                     <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Work Tab</Text>
                   </button>
 
+                  <div
+                    aria-hidden="true"
+                    className="mobile-hide-divider"
+                    style={{
+                      width: 1,
+                      height: 20,
+                      backgroundColor: 'currentColor',
+                      opacity: 0.16,
+                      flexShrink: 0
+                    }}
+                  />
+
                   <ActionButton
                     size="M"
                     aria-label="Open profile card"
                     onPress={() => setModal({ type: 'profile' })}
+                    UNSAFE_style={{
+                      paddingInline: '6px 12px',
+                      height: 34,
+                      borderRadius: 9999,
+                      minWidth: 0,
+                      flexShrink: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center'
+                    }}
                   >
-                    {state.profile?.avatar?.type === 'upload' && state.profile?.avatar?.value ? (
-                      <S2Avatar src={state.profile.avatar.value} alt={state.profile?.name || 'Profile'} />
-                    ) : (() => {
-                      const TopIcon =
-                        (state.profile?.avatar?.type === 'preset' && PRESET_AVATAR_ICONS[state.profile.avatar.value]) ||
-                        User;
-                      return <TopIcon />;
-                    })()}
-                    <Text UNSAFE_className="mobile-profile-label">{state.profile?.name || 'Profile'}</Text>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        flexWrap: 'nowrap',
+                        gap: 8,
+                        whiteSpace: 'nowrap',
+                        lineHeight: 1
+                      }}
+                    >
+                      <Avatar profile={state.profile} size={22} />
+                      <span
+                        className="mobile-profile-label"
+                        style={{
+                          maxWidth: 140,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                          fontWeight: 600,
+                          fontSize: 13
+                        }}
+                      >
+                        {state.profile?.name || 'Profile'}
+                      </span>
+                    </span>
                   </ActionButton>
                 </div>
 
                 {/* Center: Smart Search (permanently shown on desktop/tablet, toggleable drawer on mobile) */}
-                <div className={`mobile-search-drawer ${mobileSearchOpen ? '' : 'is-collapsed'} topbar-search-wrap`}>
+                <div className={`mobile-search-drawer ${mobileSearchOpen ? '' : 'is-collapsed'} topbar-search-wrap topbar-search-shell`}>
                   <TopbarSearch state={state} showToast={showToast} />
                 </div>
 
@@ -375,11 +439,6 @@ export function App() {
                     >
                       <Download />
                       <Text>Quick vCard</Text>
-                    </Button>
-
-                    <Button variant="secondary" size="S" onPress={() => setModal({ type: 'add-link' })}>
-                      <Add />
-                      <Text>Add Link</Text>
                     </Button>
                   </div>
 
@@ -654,6 +713,7 @@ export function App() {
         isOpen={modal?.type === 'settings'}
         state={state || DEFAULT_STATE}
         initialTab={modal?.tab || 'profile'}
+        onTabChange={(tab) => setModal((m) => (m?.type === 'settings' ? { ...m, tab } : m))}
         onClose={() => setModal(null)}
         onUpdateState={handleUpdateState}
         onReplaceState={handleReplaceState}

@@ -16,16 +16,18 @@ import {
   TextArea,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import CommentIcon from '@react-spectrum/s2/icons/Comment';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import FileIcon from '@react-spectrum/s2/icons/File';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import People from '@react-spectrum/s2/icons/People';
-import Send from '@react-spectrum/s2/icons/Send';
+import {
+  Add,
+  Comment as CommentIcon,
+  Copy,
+  Delete,
+  File as FileIcon,
+  ListMultiSelect,
+  People,
+  Send
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { calculateDocTotals } from '../utils/billing.js';

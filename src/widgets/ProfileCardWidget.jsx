@@ -1,11 +1,13 @@
 import React from 'react';
-import { ActionButton, Badge, Button, ButtonGroup, Divider, Text } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, ButtonGroup, Divider, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import Email from '@react-spectrum/s2/icons/Email';
-import User from '@react-spectrum/s2/icons/User';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import {
+  Briefcase,
+  Edit,
+  Email,
+  User,
+  UserAvatar
+} from '../ui/icons.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 
 export function ProfileCardWidget({ state, onEditProfile, onOpenFullProfile, onOpenCardStudio }) {

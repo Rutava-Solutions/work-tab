@@ -11,17 +11,19 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   Text
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Download from '@react-spectrum/s2/icons/Download';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
-import Print from '@react-spectrum/s2/icons/Print';
-import Refresh from '@react-spectrum/s2/icons/Refresh';
-import Share from '@react-spectrum/s2/icons/Share';
-import User from '@react-spectrum/s2/icons/User';
+import {
+  Briefcase,
+  Copy,
+  Download,
+  Edit,
+  GlobeGrid,
+  Print,
+  Refresh,
+  Share,
+  User
+} from '../ui/icons.jsx';
 import { renderQrSvg } from '../utils/qrcode.js';
 import {
   buildShareBlurb,

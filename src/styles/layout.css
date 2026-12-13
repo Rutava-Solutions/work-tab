@@ -193,6 +193,12 @@ html {
   display: none !important;
 }
 
+.topbar-search-shell {
+  flex: 1 1 260px;
+  min-width: 200px;
+  max-width: 560px;
+}
+
 .desktop-only-fab {
   display: block;
 }
@@ -405,4 +411,9 @@ html {
   .mobile-bottom-tab:active {
     transform: none;
   }
+}
+
+html[data-ui-theme="stock"] .wt-prompt-textarea textarea {
+  min-height: 150px;
+  resize: vertical;
 }

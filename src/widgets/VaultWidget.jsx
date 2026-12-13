@@ -11,14 +11,16 @@ import {
   Text,
   TextArea,
   TextField
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Key from '@react-spectrum/s2/icons/Key';
-import Lock from '@react-spectrum/s2/icons/Lock';
-import Visibility from '@react-spectrum/s2/icons/Visibility';
+import {
+  Add,
+  Copy,
+  Delete,
+  Key,
+  Lock,
+  Visibility
+} from '../ui/icons.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { makeId } from '../utils/storage.js';
 import {

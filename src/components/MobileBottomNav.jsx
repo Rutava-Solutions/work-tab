@@ -10,26 +10,28 @@ import {
   Footer,
   Heading,
   Text
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Apps from '@react-spectrum/s2/icons/Apps';
-import Bell from '@react-spectrum/s2/icons/Bell';
-import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
-import DataIcon from '@react-spectrum/s2/icons/Data';
-import Download from '@react-spectrum/s2/icons/Download';
-import Email from '@react-spectrum/s2/icons/Email';
-import FileIcon from '@react-spectrum/s2/icons/File';
-import FileText from '@react-spectrum/s2/icons/FileText';
-import Files from '@react-spectrum/s2/icons/Files';
-import HomeIcon from '@react-spectrum/s2/icons/Home';
-import InfoCircle from '@react-spectrum/s2/icons/InfoCircle';
-import Lock from '@react-spectrum/s2/icons/Lock';
-import People from '@react-spectrum/s2/icons/People';
-import PromptIcon from '@react-spectrum/s2/icons/Prompt';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
-import UserGroup from '@react-spectrum/s2/icons/UserGroup';
-import Wallet from '@react-spectrum/s2/icons/Wallet';
+import {
+  Add,
+  Apps,
+  Bell,
+  CheckBox as CheckBoxIcon,
+  Data as DataIcon,
+  Download,
+  Email,
+  File as FileIcon,
+  FileText,
+  Files,
+  Home as HomeIcon,
+  InfoCircle,
+  Lock,
+  People,
+  Prompt as PromptIcon,
+  UserAvatar,
+  UserGroup,
+  Wallet
+} from '../ui/icons.jsx';
 
 /**
  * Native-style mobile bottom tab bar (< 768px) with 5 thumb-friendly targets

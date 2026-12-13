@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Badge, Text, ToggleButton } from '@react-spectrum/s2';
+import { Badge, Text, ToggleButton } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Clock from '@react-spectrum/s2/icons/Clock';
+import {
+  Clock
+} from '../ui/icons.jsx';
 
 function getGreeting(hour) {
   if (hour < 12) return 'Good morning';

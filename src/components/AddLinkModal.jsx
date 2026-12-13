@@ -14,13 +14,15 @@ import {
   Text,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Star from '@react-spectrum/s2/icons/Star';
-import StarFilled from '@react-spectrum/s2/icons/StarFilled';
+import {
+  Add,
+  Copy,
+  Delete,
+  Star,
+  StarFilled
+} from '../ui/icons.jsx';
 import { makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 

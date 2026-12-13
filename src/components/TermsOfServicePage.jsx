@@ -1,8 +1,10 @@
 import React from 'react';
-import { ActionButton, Badge, Button, Divider, Link, Text } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, Divider, Link, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
-import FileText from '@react-spectrum/s2/icons/FileText';
+import {
+  ChevronLeft,
+  FileText
+} from '../ui/icons.jsx';
 import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
 
 export const TERMS_OF_SERVICE_URL = 'https://worktab.rutava.solutions/terms_of_service';

@@ -12,17 +12,19 @@ import {
   Text,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import CommentIcon from '@react-spectrum/s2/icons/Comment';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import Settings from '@react-spectrum/s2/icons/Settings';
-import UserGroup from '@react-spectrum/s2/icons/UserGroup';
-import ViewGrid from '@react-spectrum/s2/icons/ViewGrid';
-import ViewList from '@react-spectrum/s2/icons/ViewList';
+import {
+  Add,
+  Comment as CommentIcon,
+  Copy,
+  Delete,
+  ListMultiSelect,
+  Settings,
+  UserGroup,
+  ViewGrid,
+  ViewList
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { LEAD_STAGES, STAGE_META } from '../components/LeadDetailModal.jsx';

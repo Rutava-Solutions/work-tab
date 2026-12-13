@@ -16,15 +16,17 @@ import {
   TextArea,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import FileText from '@react-spectrum/s2/icons/FileText';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import PinOn from '@react-spectrum/s2/icons/PinOn';
+import {
+  Add,
+  Copy,
+  Delete,
+  Edit,
+  FileText,
+  ListMultiSelect,
+  PinOn
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';

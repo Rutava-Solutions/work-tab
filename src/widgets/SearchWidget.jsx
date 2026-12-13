@@ -6,11 +6,13 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   Text
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import Search from '@react-spectrum/s2/icons/Search';
+import {
+  Add,
+  Link as LinkIcon,
+  Search
+} from '../ui/icons.jsx';
 
 export function SearchWidget({ state, onOpenBizVault, showToast }) {
   const [query, setQuery] = useState('');

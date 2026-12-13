@@ -7,9 +7,11 @@ import {
   Footer,
   Heading,
   Text
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Delete from '@react-spectrum/s2/icons/Delete';
+import {
+  Delete
+} from '../ui/icons.jsx';
 
 /**
  * Reusable confirmation dialog hook for all destructive delete actions.

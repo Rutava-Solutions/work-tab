@@ -1,14 +1,16 @@
 import React from 'react';
-import { ActionButton, Badge, Button, Divider, Text } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, Divider, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Download from '@react-spectrum/s2/icons/Download';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import RocketQuickActions from '@react-spectrum/s2/icons/RocketQuickActions';
-import Share from '@react-spectrum/s2/icons/Share';
-import User from '@react-spectrum/s2/icons/User';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import {
+  Add,
+  Copy,
+  Download,
+  Edit,
+  RocketQuickActions,
+  Share,
+  User,
+  UserAvatar
+} from '../ui/icons.jsx';
 import { buildShareBlurb, buildVCardString, downloadTextFile } from '../utils/vcard.js';
 
 export function QuickActionsWidget({

@@ -11,6 +11,42 @@ export const PRESET_AVATARS = [
   'sticky'
 ];
 
+function renderSquareCropDataUrl(img, sx, sy, side, size = 256, quality = 0.88) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+  const webp = canvas.toDataURL('image/webp', quality);
+  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality);
+}
+
+/**
+ * Crop a loaded HTMLImageElement to a 1:1 square Data URL from viewport pan/zoom metrics.
+ */
+export function cropImageToSquareDataUrl(
+  img,
+  { zoom = 1, offsetX = 0, offsetY = 0, viewportSize = 260 } = {},
+  size = 256,
+  quality = 0.88
+) {
+  if (!img || !img.naturalWidth || !img.naturalHeight) {
+    throw new Error('Image is not ready to crop.');
+  }
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const coverScale = Math.max(viewportSize / iw, viewportSize / ih);
+  const totalScale = coverScale * Math.max(1, zoom);
+  const srcSide = viewportSize / totalScale;
+  const srcCenterX = iw / 2 - offsetX / totalScale;
+  const srcCenterY = ih / 2 - offsetY / totalScale;
+  const sx = Math.max(0, Math.min(iw - srcSide, srcCenterX - srcSide / 2));
+  const sy = Math.max(0, Math.min(ih - srcSide, srcCenterY - srcSide / 2));
+  return renderSquareCropDataUrl(img, sx, sy, srcSide, size, quality);
+}
+
 /**
  * Center-crop and compress an uploaded image file to a compact square Data URL.
  */
@@ -27,18 +63,10 @@ export function compressSquareImage(file, size = 256, quality = 0.85) {
       const img = new Image();
       img.onerror = () => reject(new Error('Invalid image data.'));
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
         const minSide = Math.min(img.width, img.height);
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
-
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        const webp = canvas.toDataURL('image/webp', quality);
-        resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality));
+        resolve(renderSquareCropDataUrl(img, sx, sy, minSide, size, quality));
       };
       img.src = reader.result;
     };

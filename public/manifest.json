@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Work Tab",
   "version": "1.0.0",
-  "description": "Offline-first React Spectrum S2 New Tab workspace featuring Lead CRM, Invoice & Quotation builders, Business Card studio, tasks, reminders, and notes.",
+  "description": "Offline-first New Tab & Side Panel workspace with CRM, invoices, quotes, expenses, prompts, tasks, QR cards & encrypted vault.",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },

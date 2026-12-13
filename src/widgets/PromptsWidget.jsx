@@ -18,19 +18,21 @@ import {
   TextArea,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import Duplicate from '@react-spectrum/s2/icons/Duplicate';
-import Edit from '@react-spectrum/s2/icons/Edit';
-import Folder from '@react-spectrum/s2/icons/Folder';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import MagicWand from '@react-spectrum/s2/icons/MagicWand';
-import PromptIcon from '@react-spectrum/s2/icons/Prompt';
-import Star from '@react-spectrum/s2/icons/Star';
-import StarFilled from '@react-spectrum/s2/icons/StarFilled';
+import {
+  Add,
+  Copy,
+  Delete,
+  Duplicate,
+  Edit,
+  Folder,
+  ListMultiSelect,
+  MagicWand,
+  Prompt as PromptIcon,
+  Star,
+  StarFilled
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
@@ -140,12 +142,13 @@ function PromptEditorDialog({ existingPrompt, categories, onClose, onSave, showT
     <Dialog size="L" isDismissible>
       <Heading>{existingPrompt ? 'Edit Prompt' : 'New Prompt'}</Heading>
       <Content>
-        <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+        <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
           <TextField
             label="Prompt Title"
             placeholder="e.g., React Component Refactor, Cold Agency Pitch..."
             value={title}
             onChange={setTitle}
+            styles={style({ width: 'full' })}
             autoFocus
           />
 
@@ -153,7 +156,7 @@ function PromptEditorDialog({ existingPrompt, categories, onClose, onSave, showT
             className={style({
               display: 'grid',
               gridTemplateColumns: { default: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
-              gap: 12,
+              gap: 16,
               alignItems: 'end'
             })}
           >
@@ -180,7 +183,6 @@ function PromptEditorDialog({ existingPrompt, categories, onClose, onSave, showT
                   }}
                 >
                   <Add />
-                  <Text>New</Text>
                 </ActionButton>
               </div>
             ) : (
@@ -192,8 +194,12 @@ function PromptEditorDialog({ existingPrompt, categories, onClose, onSave, showT
                   onChange={setNewCategoryName}
                   styles={style({ flexGrow: 1, minWidth: 0 })}
                 />
-                <ActionButton size="M" onPress={() => setCreatingCategory(false)}>
-                  <Text>Existing</Text>
+                <ActionButton
+                  size="M"
+                  aria-label="Choose existing category"
+                  onPress={() => setCreatingCategory(false)}
+                >
+                  <Folder />
                 </ActionButton>
               </div>
             )}
@@ -203,31 +209,35 @@ function PromptEditorDialog({ existingPrompt, categories, onClose, onSave, showT
               placeholder="Claude 3.7, GPT-4o, Gemini, Midjourney..."
               value={model}
               onChange={setModel}
+              styles={style({ width: 'full' })}
             />
           </div>
 
-          <TextArea
-            label="Prompt Content"
-            placeholder="Write your prompt here... Tip: wrap dynamic placeholders like {{topic}} or {{audience}} to fill them quickly when copying."
-            value={body}
-            onChange={setBody}
-            UNSAFE_style={{ minHeight: 200 }}
-          />
+          <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
+            <TextArea
+              label="Prompt Content"
+              placeholder="Write your prompt here... Tip: wrap dynamic placeholders like {{topic}} or {{audience}} to fill them quickly when copying."
+              value={body}
+              onChange={setBody}
+              styles={style({ width: 'full' })}
+              UNSAFE_className="wt-prompt-textarea"
+            />
 
-          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
-            <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
-              {body.length} chars · ~{approxTokens} tokens
-              {varsFound.length > 0 ? ` · ${varsFound.length} variable${varsFound.length === 1 ? '' : 's'} detected` : ''}
-            </Text>
-            {varsFound.length > 0 && (
-              <div className={style({ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' })}>
-                {varsFound.slice(0, 5).map((v) => (
-                  <Badge key={v} variant="accent" fillStyle="subtle" size="S">
-                    {`{{${v}}}`}
-                  </Badge>
-                ))}
-              </div>
-            )}
+            <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
+              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                {body.length} chars · ~{approxTokens} tokens
+                {varsFound.length > 0 ? ` · ${varsFound.length} variable${varsFound.length === 1 ? '' : 's'} detected` : ''}
+              </Text>
+              {varsFound.length > 0 && (
+                <div className={style({ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' })}>
+                  {varsFound.slice(0, 5).map((v) => (
+                    <Badge key={v} variant="accent" fillStyle="subtle" size="S">
+                      {`{{${v}}}`}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           <div
@@ -235,7 +245,7 @@ function PromptEditorDialog({ existingPrompt, categories, onClose, onSave, showT
               display: 'flex',
               alignItems: 'end',
               justifyContent: 'space-between',
-              gap: 12,
+              gap: 16,
               flexWrap: 'wrap'
             })}
           >
@@ -892,7 +902,7 @@ export function PromptsWidget({ state, onUpdateState, showToast }) {
         <div
           className={style({
             display: 'grid',
-            gridTemplateColumns: { default: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+            gridTemplateColumns: { default: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
             gap: 12
           })}
         >

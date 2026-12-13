@@ -1,10 +1,12 @@
 import React, { useMemo } from 'react';
-import { ActionButton, Badge, Button, Divider, Text } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, Divider, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import DataIcon from '@react-spectrum/s2/icons/Data';
-import FileIcon from '@react-spectrum/s2/icons/File';
-import People from '@react-spectrum/s2/icons/People';
-import Wallet from '@react-spectrum/s2/icons/Wallet';
+import {
+  Data as DataIcon,
+  File as FileIcon,
+  People,
+  Wallet
+} from '../ui/icons.jsx';
 import { calculateDocTotals } from '../utils/billing.js';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
 import { EXPENSE_CATEGORIES } from './ExpensesWidget.jsx';

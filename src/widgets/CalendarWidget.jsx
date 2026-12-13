@@ -14,12 +14,14 @@ import {
   Heading,
   Text,
   TextField
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import CalendarIcon from '@react-spectrum/s2/icons/Calendar';
-import Download from '@react-spectrum/s2/icons/Download';
-import Refresh from '@react-spectrum/s2/icons/Refresh';
-import Upload from '@react-spectrum/s2/icons/Upload';
+import {
+  Calendar as CalendarIcon,
+  Download,
+  Refresh,
+  Upload
+} from '../ui/icons.jsx';
 import { exportScheduleToIcs, parseIcsEvents } from '../utils/calendarSync.js';
 
 export function CalendarWidget({ state, onUpdateState, showToast }) {

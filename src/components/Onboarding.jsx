@@ -16,15 +16,17 @@ import {
   Text,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Bell from '@react-spectrum/s2/icons/Bell';
-import Camera from '@react-spectrum/s2/icons/Camera';
-import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
-import ChevronLeft from '@react-spectrum/s2/icons/ChevronLeft';
-import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
-import ImageAdd from '@react-spectrum/s2/icons/ImageAdd';
-import { PRESET_AVATARS, compressLogoImage, compressSquareImage } from '../utils/image.js';
+import {
+  Bell,
+  Camera,
+  CheckmarkCircle,
+  ChevronLeft,
+  ChevronRight,
+  ImageAdd
+} from '../ui/icons.jsx';
+import { PRESET_AVATARS, compressLogoImage } from '../utils/image.js';
 import {
   PERMISSION_DEFINITIONS,
   getPermissionsStatus,
@@ -33,10 +35,12 @@ import {
 import { makeId } from '../utils/storage.js';
 import { THEME_MODES } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
+import { AvatarCropperModal } from './AvatarCropperModal.jsx';
 
 export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast }) {
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState(() => structuredClone(initialState));
+  const [cropFile, setCropFile] = useState(null);
   const [permState, setPermState] = useState({
     isExtensionContext: true,
     permissions: { storage: true, alarms: true, search: true, notifications: false }
@@ -61,15 +65,14 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
     setDraft((prev) => ({ ...prev, business: { ...prev.business, ...patch } }));
   };
 
-  const handleAvatarFiles = async (files) => {
+  const handleAvatarFiles = (files) => {
     const file = files?.[0];
     if (!file) return;
-    try {
-      const dataUrl = await compressSquareImage(file, 256);
-      updateProfile({ avatar: { type: 'upload', value: dataUrl } });
-    } catch (err) {
-      showToast(err.message || 'Could not load image', 'negative');
+    if (!file.type?.startsWith('image/')) {
+      showToast('Please choose a valid image file.', 'negative');
+      return;
     }
+    setCropFile(file);
   };
 
   const handleLogoFiles = async (files) => {
@@ -573,6 +576,17 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
           </ButtonGroup>
         </div>
       </div>
+
+      <AvatarCropperModal
+        file={cropFile}
+        showToast={showToast}
+        onCancel={() => setCropFile(null)}
+        onConfirm={(croppedDataUrl) => {
+          updateProfile({ avatar: { type: 'upload', value: croppedDataUrl } });
+          setCropFile(null);
+          showToast('Avatar cropped & updated!', 'positive');
+        }}
+      />
     </section>
   );
 }

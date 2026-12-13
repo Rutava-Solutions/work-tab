@@ -9,12 +9,14 @@ import {
   Text,
   TextField,
   ToggleButton
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Delete from '@react-spectrum/s2/icons/Delete';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import Wallet from '@react-spectrum/s2/icons/Wallet';
+import {
+  Add,
+  Delete,
+  ListMultiSelect,
+  Wallet
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { todayIsoDate } from '../utils/billing.js';

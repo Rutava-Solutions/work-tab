@@ -1,21 +1,23 @@
 import React, { useMemo } from 'react';
-import { ActionButton, Badge, Button, Divider, StatusLight, Text } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, Divider, StatusLight, Text } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import ChevronRight from '@react-spectrum/s2/icons/ChevronRight';
-import Bell from '@react-spectrum/s2/icons/Bell';
-import CalendarAdd from '@react-spectrum/s2/icons/CalendarAdd';
-import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
-import CommentIcon from '@react-spectrum/s2/icons/Comment';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import Download from '@react-spectrum/s2/icons/Download';
-import FileText from '@react-spectrum/s2/icons/FileText';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import PromptIcon from '@react-spectrum/s2/icons/Prompt';
-import Share from '@react-spectrum/s2/icons/Share';
-import TextAdd from '@react-spectrum/s2/icons/TextAdd';
-import UserAdd from '@react-spectrum/s2/icons/UserAdd';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
-import UserGroup from '@react-spectrum/s2/icons/UserGroup';
+import {
+  ChevronRight,
+  Bell,
+  CalendarAdd,
+  CheckBox as CheckBoxIcon,
+  Comment as CommentIcon,
+  Copy,
+  Download,
+  FileText,
+  Link as LinkIcon,
+  Prompt as PromptIcon,
+  Share,
+  TextAdd,
+  UserAdd,
+  UserAvatar,
+  UserGroup
+} from '../ui/icons.jsx';
 import { STAGE_META, LEAD_STAGES } from '../components/LeadDetailModal.jsx';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
 import { buildShareBlurb, buildVCardString, downloadTextFile } from '../utils/vcard.js';
@@ -205,7 +207,7 @@ export function HomeDashboard({
               </ActionButton>
             </div>
             <div className={style({ display: 'grid', gridTemplateColumns: { default: '[repeat(2, minmax(0, 1fr))]', sm: '[repeat(auto-fit, minmax(150px, 1fr))]' }, gap: 12 })}>
-              <div className={style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}>
+              <div className={`wt-subcard ${style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}`}>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>PIPELINE VALUE</Text>
                 <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>
                   {formatMoney(totalPipelineValue, currency)}
@@ -215,19 +217,19 @@ export function HomeDashboard({
                 </Text>
               </div>
 
-              <div className={style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}>
+              <div className={`wt-subcard ${style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}`}>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>TASKS</Text>
                 <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>{activeTodos.length} active</Text>
                 <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>{doneTodos.length} completed</Text>
               </div>
 
-              <div className={style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}>
+              <div className={`wt-subcard ${style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}`}>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>REMINDERS</Text>
                 <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>{activeReminders.length} due</Text>
                 <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>{reminders.length} total</Text>
               </div>
 
-              <div className={style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}>
+              <div className={`wt-subcard ${style({ padding: 12, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 4 })}`}>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>NOTES &amp; LINKS</Text>
                 <Text styles={style({ font: 'heading-sm', fontWeight: 'bold' })}>
                   {notes.length} notes
@@ -314,7 +316,7 @@ export function HomeDashboard({
 
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })}>
           {recentLeads.length === 0 ? (
-            <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+            <div className={`wt-subcard ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
               <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
                 No leads yet. Use Quick Add Lead above or open Leads tab.
               </Text>
@@ -329,6 +331,7 @@ export function HomeDashboard({
                   isQuiet
                   onPress={() => onOpenLeadDetail(lead.id)}
                   styles={style({ width: 'full', justifyContent: 'space-between' })}
+                  UNSAFE_style={{ width: '100%', justifyContent: 'space-between' }}
                 >
                   <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
                     <StatusLight variant={stage.variant} />
@@ -372,7 +375,7 @@ export function HomeDashboard({
 
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })}>
           {recentTodos.length === 0 ? (
-            <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+            <div className={`wt-subcard ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
               <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
                 All caught up. Use Quick Add To-Do above or open To-Do tab.
               </Text>
@@ -381,7 +384,7 @@ export function HomeDashboard({
             recentTodos.map((todo) => (
               <div
                 key={todo.id}
-                className={style({
+                className={`wt-subcard ${style({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -390,7 +393,7 @@ export function HomeDashboard({
                   paddingY: 8,
                   borderRadius: 'lg',
                   backgroundColor: 'layer-1'
-                })}
+                })}`}
               >
                 <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
                   <StatusLight variant={PRIORITY_VARIANT[todo.priority] || 'notice'} />
@@ -423,7 +426,7 @@ export function HomeDashboard({
 
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })}>
           {recentReminders.length === 0 ? (
-            <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+            <div className={`wt-subcard ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
               <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
                 No reminders scheduled yet.
               </Text>
@@ -432,7 +435,7 @@ export function HomeDashboard({
             recentReminders.map((rem) => (
               <div
                 key={rem.id}
-                className={style({
+                className={`wt-subcard ${style({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
@@ -441,7 +444,7 @@ export function HomeDashboard({
                   paddingY: 8,
                   borderRadius: 'lg',
                   backgroundColor: 'layer-1'
-                })}
+                })}`}
               >
                 <Text styles={style({ font: 'body-sm', fontWeight: 'medium', truncate: true })}>{rem.title}</Text>
                 <Text styles={style({ font: 'detail', color: 'neutral-subdued', flexShrink: 0 })}>
@@ -471,7 +474,7 @@ export function HomeDashboard({
 
         <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, flexGrow: 1, minHeight: 0, overflowY: 'auto' })}>
           {recentNotes.length === 0 ? (
-            <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}>
+            <div className={`wt-subcard ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
               <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
                 No notes yet. Tap Note quick action above to jot something down.
               </Text>
@@ -480,7 +483,7 @@ export function HomeDashboard({
             recentNotes.map((note) => (
               <div
                 key={note.id}
-                className={style({
+                className={`wt-subcard ${style({
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 2,
@@ -488,7 +491,7 @@ export function HomeDashboard({
                   paddingY: 8,
                   borderRadius: 'lg',
                   backgroundColor: 'layer-1'
-                })}
+                })}`}
               >
                 <Text styles={style({ font: 'title-sm', fontWeight: 'bold', truncate: true })}>{note.title}</Text>
                 {note.body && (

@@ -9,15 +9,17 @@ import {
   Footer,
   Heading,
   Text
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Briefcase from '@react-spectrum/s2/icons/Briefcase';
-import DevicePhone from '@react-spectrum/s2/icons/DevicePhone';
-import Email from '@react-spectrum/s2/icons/Email';
-import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import Settings from '@react-spectrum/s2/icons/Settings';
-import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
+import {
+  Briefcase,
+  DevicePhone,
+  Email,
+  GlobeGrid,
+  Link as LinkIcon,
+  Settings,
+  UserAvatar
+} from '../ui/icons.jsx';
 import { Avatar } from './Avatar.jsx';
 
 export function ProfileCardModal({ isOpen, state, onClose, onOpenSettings, onOpenCardStudio, onOpenBizVault }) {

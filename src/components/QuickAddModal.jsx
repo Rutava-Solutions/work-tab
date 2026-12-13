@@ -14,12 +14,14 @@ import {
   Text,
   TextArea,
   TextField
-} from '@react-spectrum/s2';
+} from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
+import {
+  Add
+} from '../ui/icons.jsx';
 import { parseMoneyValue } from '../utils/currency.js';
 import { DEFAULT_PROMPT_CATEGORIES, makeId } from '../utils/storage.js';
-import { scheduleReminderAlarm } from '../widgets/RemindersWidget.jsx';
+import { ensureNotificationPermission, scheduleReminderAlarm } from '../widgets/RemindersWidget.jsx';
 
 const TITLES = {
   lead: 'Quick Add Lead',
@@ -142,6 +144,7 @@ export function QuickAddModal({ isOpen, quickType, state, onClose, onUpdateState
         notified: false,
         createdAt: Date.now()
       };
+      await ensureNotificationPermission();
       await scheduleReminderAlarm(reminder);
       await onUpdateState((draft) => {
         draft.reminders.push(reminder);

@@ -50,7 +50,7 @@ export const DEFAULT_STATE = {
   onboardingCompleted: false,
   settings: {
     themeMode: 'system', // 'light' | 'dark' | 'system'
-    uiTheme: 'stock', // 'stock' | 'material' | 'glassmorphism' | 'fluent'
+    uiTheme: 'stock', // 'stock' | 'material' | 'fluent'
     clockFormat: '12h', // '12h' | '24h'
     showSeconds: false,
     searchEngine: 'chrome-default', // 'chrome-default' | 'google' | 'duckduckgo'

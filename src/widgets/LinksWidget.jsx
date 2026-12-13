@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { ActionButton, Badge, Button, Checkbox, Link, Text, ToggleButton } from '@react-spectrum/s2';
+import { ActionButton, Badge, Button, Checkbox, Link, Text, ToggleButton } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Add from '@react-spectrum/s2/icons/Add';
-import Copy from '@react-spectrum/s2/icons/Copy';
-import LinkIcon from '@react-spectrum/s2/icons/Link';
-import ListMultiSelect from '@react-spectrum/s2/icons/ListMultiSelect';
-import Share from '@react-spectrum/s2/icons/Share';
-import StarFilled from '@react-spectrum/s2/icons/StarFilled';
+import {
+  Add,
+  Copy,
+  Link as LinkIcon,
+  ListMultiSelect,
+  Share,
+  StarFilled
+} from '../ui/icons.jsx';
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
 import { buildShareBlurb } from '../utils/vcard.js';
@@ -134,7 +136,7 @@ export function LinksWidget({ state, onUpdateState, onOpenAddLink, showToast }) 
 
       {links.length === 0 ? (
         <div
-          className={style({
+          className={`wt-subcard ${style({
             paddingX: 16,
             paddingY: 12,
             borderRadius: 'lg',
@@ -144,7 +146,7 @@ export function LinksWidget({ state, onUpdateState, onOpenAddLink, showToast }) 
             justifyContent: 'space-between',
             gap: 12,
             flexWrap: 'wrap'
-          })}
+          })}`}
         >
           <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
             Store your website, LinkedIn, Calendly, payment, and social links here for 1-click open or copy.
@@ -167,7 +169,7 @@ export function LinksWidget({ state, onUpdateState, onOpenAddLink, showToast }) 
           {links.map((l) => (
             <div
               key={l.id}
-              className={style({
+              className={`wt-subcard ${style({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
@@ -177,7 +179,7 @@ export function LinksWidget({ state, onUpdateState, onOpenAddLink, showToast }) 
                 borderRadius: 'lg',
                 backgroundColor: 'layer-1',
                 minWidth: 0
-              })}
+              })}`}
             >
               <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 })}>
                 {selectMode && (
