@@ -109,7 +109,7 @@ const SECTION_META = {
   },
   appearance: {
     title: 'Appearance & Clock',
-    subtitle: 'Customize Spectrum color scheme, clock format, and default search provider.'
+    subtitle: 'Customize menu mode, design system, color scheme, clock format, and default search provider.'
   },
   permissions: {
     title: 'Chrome Permissions',
@@ -711,6 +711,111 @@ export function SettingsModal({
 
                 {activeTab === 'appearance' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                    <div
+                      className={`wt-settings-card ${style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
+                        borderColor: 'gray-200',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 12
+                      })}`}
+                    >
+                      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+                          Navigation Menu Mode
+                        </Text>
+                        <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                          Desktop &amp; tablet layout
+                        </Text>
+                      </div>
+
+                      <div
+                        className={style({
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                          gap: 12
+                        })}
+                      >
+                        {[
+                          {
+                            id: 'horizontal',
+                            label: 'Horizontal Menu',
+                            badge: 'Top Bar',
+                            description: 'Compact horizontal tabs pinned under the top header bar.'
+                          },
+                          {
+                            id: 'sidebar',
+                            label: 'Sidebar Mode',
+                            badge: 'Sticky',
+                            description: 'Full-height sticky navigation sidebar on the left.'
+                          }
+                        ].map((modeItem) => {
+                          const currentMode = state.settings?.menuMode === 'sidebar' ? 'sidebar' : 'horizontal';
+                          const selected = currentMode === modeItem.id;
+                          return (
+                            <button
+                              key={modeItem.id}
+                              type="button"
+                              aria-pressed={selected}
+                              className={`wt-theme-card ${selected ? 'is-selected' : ''}`}
+                              onClick={() => {
+                                onUpdateState((draft) => {
+                                  draft.settings.menuMode = modeItem.id;
+                                });
+                                showToast(`Menu mode: ${modeItem.label}`, 'positive');
+                              }}
+                            >
+                              <div className="wt-menu-swatch" aria-hidden="true">
+                                <div className="wt-menu-swatch-top">
+                                  <span className="wt-menu-swatch-dot" />
+                                  <span className="wt-menu-swatch-dot" />
+                                </div>
+                                {modeItem.id === 'horizontal' ? (
+                                  <>
+                                    <div className="wt-menu-swatch-tabs">
+                                      <span className="wt-menu-swatch-dot is-accent" />
+                                      <span className="wt-menu-swatch-dot" />
+                                      <span className="wt-menu-swatch-dot" />
+                                      <span className="wt-menu-swatch-dot" />
+                                    </div>
+                                    <div className="wt-menu-swatch-content">
+                                      <div className="wt-menu-swatch-box" />
+                                      <div className="wt-menu-swatch-box" />
+                                    </div>
+                                  </>
+                                ) : (
+                                  <div className="wt-menu-swatch-body">
+                                    <div className="wt-menu-swatch-rail">
+                                      <div className="wt-menu-swatch-rail-bar is-active" />
+                                      <div className="wt-menu-swatch-rail-bar" />
+                                      <div className="wt-menu-swatch-rail-bar" />
+                                    </div>
+                                    <div className="wt-menu-swatch-content">
+                                      <div className="wt-menu-swatch-box" />
+                                      <div className="wt-menu-swatch-box" />
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                                <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{modeItem.label}</Text>
+                                <Badge variant={selected ? 'accent' : 'neutral'} fillStyle="subtle" size="S">
+                                  {modeItem.badge}
+                                </Badge>
+                              </div>
+                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                                {modeItem.description}
+                              </Text>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     <div
                       className={`wt-settings-card ${style({
                         padding: 16,

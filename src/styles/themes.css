@@ -309,6 +309,27 @@ html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-surface-elevated {
   border-radius: 8px !important;
 }
 
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-surface-elevated {
+  background-color: #ffffff !important;
+  --s2-container-bg: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border-radius: 8px !important;
+}
+
+html[data-ui-theme="stock"][data-color-mode="dark"] .wt-surface-elevated {
+  background-color: #242424 !important;
+  --s2-container-bg: #242424;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 10px !important;
+}
+
+html[data-ui-theme="stock"][data-color-mode="light"] .wt-surface-elevated {
+  background-color: #ffffff !important;
+  --s2-container-bg: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  border-radius: 10px !important;
+}
+
 html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-avatar-badge {
   background-color: rgba(76, 194, 255, 0.16) !important;
   color: #70d0ff !important;
@@ -537,4 +558,125 @@ html[data-ui-theme="fluent"][data-color-mode="light"] {
   --wt-cal-today-fg: #ffffff;
   --wt-cal-pill-bar: #0078d4;
   --wt-cal-pill-bg: rgba(0, 120, 212, 0.13);
+}
+
+/* ==========================================================================
+   5. Sticky Sidebar Theme Surfaces & Active Navigation States
+   ========================================================================== */
+
+html[data-color-mode="dark"] .wt-sticky-sidebar {
+  background-color: #191919;
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-color-mode="light"] .wt-sticky-sidebar {
+  background-color: #f8f9fc;
+  border-right-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-ui-theme="stock"] .wt-sidebar-nav-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+
+html[data-ui-theme="stock"][data-color-mode="dark"] .wt-sidebar-nav-btn[aria-current="page"] .nav-tab-count {
+  background: rgba(59, 99, 251, 0.28);
+  color: #8ab4ff;
+}
+
+html[data-ui-theme="stock"][data-color-mode="light"] .wt-sidebar-nav-btn[aria-current="page"] .nav-tab-count {
+  background: rgba(39, 77, 234, 0.16);
+  color: #274dea;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-sticky-sidebar {
+  background-color: #1e1f1b;
+  border-right-color: #3f3e36;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] .wt-sticky-sidebar {
+  background-color: #f4f2e9;
+  border-right-color: #d8d5c5;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-sidebar-nav-btn[aria-current="page"] .nav-tab-count {
+  background: rgba(166, 226, 46, 0.24);
+  color: #a6e22e;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] .wt-sidebar-nav-btn[aria-current="page"] .nav-tab-count {
+  background: rgba(68, 122, 0, 0.18);
+  color: #356100;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-sticky-sidebar {
+  background-color: rgba(32, 34, 38, 0.96);
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-sticky-sidebar {
+  background-color: rgba(247, 249, 252, 0.96);
+  border-right-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-ui-theme="fluent"] .wt-sidebar-nav-btn[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 999px;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-sidebar-nav-btn[aria-current="page"] {
+  background-color: rgba(76, 194, 255, 0.14) !important;
+  color: #4cc2ff !important;
+  border-color: rgba(76, 194, 255, 0.35) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-sidebar-nav-btn[aria-current="page"]::before {
+  background: #4cc2ff;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-sidebar-nav-btn[aria-current="page"] .nav-tab-count {
+  background: rgba(76, 194, 255, 0.22);
+  color: #4cc2ff;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-sidebar-nav-btn[aria-current="page"] {
+  background-color: rgba(0, 120, 212, 0.1) !important;
+  color: #005a9e !important;
+  border-color: rgba(0, 120, 212, 0.3) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-sidebar-nav-btn[aria-current="page"]::before {
+  background: #0078d4;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-sidebar-nav-btn[aria-current="page"] .nav-tab-count {
+  background: rgba(0, 120, 212, 0.16);
+  color: #005a9e;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-menu-swatch-dot.is-accent,
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-menu-swatch-rail-bar.is-active {
+  background: #a6e22e;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] .wt-menu-swatch-dot.is-accent,
+html[data-ui-theme="material"][data-color-mode="light"] .wt-menu-swatch-rail-bar.is-active {
+  background: #447a00;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-menu-swatch-dot.is-accent,
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-menu-swatch-rail-bar.is-active {
+  background: #4cc2ff;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-menu-swatch-dot.is-accent,
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-menu-swatch-rail-bar.is-active {
+  background: #0078d4;
 }

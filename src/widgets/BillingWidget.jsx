@@ -75,6 +75,179 @@ function createBlankDoc(existingDocs, docType) {
   };
 }
 
+function LineItemServiceCombobox({
+  item,
+  index,
+  services,
+  currency,
+  onChangeDescription,
+  onSelectService,
+  onCreateService
+}) {
+  const [open, setOpen] = useState(false);
+  const [newType, setNewType] = useState('service');
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocDown = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocDown);
+    return () => document.removeEventListener('mousedown', onDocDown);
+  }, [open]);
+
+  const trimmed = String(item.description || '').trim();
+  const q = trimmed.toLowerCase();
+  const filteredServices = q
+    ? services.filter((s) => String(s.name || '').toLowerCase().includes(q))
+    : services;
+  const hasExactMatch = Boolean(q) && services.some((s) => String(s.name || '').trim().toLowerCase() === q);
+
+  return (
+    <div ref={wrapRef} style={{ position: 'relative', minWidth: 0 }}>
+      <div onClick={() => setOpen(true)}>
+        <TextField
+          aria-label={`Item ${index + 1} service or description`}
+          placeholder="Click to pick or type service / product..."
+          value={item.description}
+          onFocus={() => setOpen(true)}
+          onBlur={(e) => {
+            if (wrapRef.current && !wrapRef.current.contains(e.relatedTarget)) {
+              setOpen(false);
+            }
+          }}
+          onChange={(v) => {
+            onChangeDescription(v);
+            setOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setOpen(false);
+          }}
+        />
+      </div>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={`Service options for item ${index + 1}`}
+          onMouseDown={(e) => e.preventDefault()}
+          className={`wt-surface-elevated ${style({
+            position: 'absolute',
+            top: '[calc(100% + 4px)]',
+            left: 0,
+            right: 0,
+            zIndex: 60,
+            backgroundColor: 'elevated',
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderColor: 'gray-300',
+            borderRadius: 'lg',
+            boxShadow: 'elevated',
+            maxHeight: '[240px]',
+            overflowY: 'auto',
+            padding: 8,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4
+          })}`}
+        >
+          {filteredServices.map((svc) => (
+            <button
+              key={svc.id}
+              type="button"
+              role="option"
+              aria-selected={String(svc.name || '').trim().toLowerCase() === q}
+              onClick={() => {
+                onSelectService(svc);
+                setOpen(false);
+              }}
+              style={{
+                appearance: 'none',
+                border: 'none',
+                background: 'transparent',
+                color: 'inherit',
+                padding: '7px 10px',
+                borderRadius: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                cursor: 'pointer',
+                textAlign: 'left',
+                width: '100%'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(128, 128, 128, 0.14)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                <span style={{ fontWeight: 600, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {svc.name}
+                </span>
+                <Badge variant="neutral" fillStyle="subtle" size="S">
+                  {svc.type === 'product' ? 'Product' : 'Service'}
+                </Badge>
+              </span>
+              {svc.price && (
+                <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.85, flexShrink: 0 }}>
+                  {formatMoney(svc.price, currency)}
+                </span>
+              )}
+            </button>
+          ))}
+
+          {filteredServices.length === 0 && !trimmed && (
+            <div style={{ padding: '8px 10px', fontSize: 12, opacity: 0.72 }}>
+              No saved products/services yet. Type a name below to create one or enter manually.
+            </div>
+          )}
+
+          {trimmed && !hasExactMatch && (
+            <div
+              style={{
+                marginTop: filteredServices.length > 0 ? 4 : 0,
+                paddingTop: filteredServices.length > 0 ? 6 : 0,
+                borderTop: filteredServices.length > 0 ? '1px solid rgba(128, 128, 128, 0.2)' : 'none',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 6,
+                flexWrap: 'wrap'
+              }}
+            >
+              <Button
+                variant="accent"
+                size="S"
+                UNSAFE_style={{ flex: 1, justifyContent: 'flex-start' }}
+                onPress={() => {
+                  onCreateService(trimmed, newType);
+                  setOpen(false);
+                }}
+              >
+                <Add />
+                <Text>{`Create "${trimmed}" (${newType === 'product' ? 'Product' : 'Service'})`}</Text>
+              </Button>
+              <ActionButton
+                size="S"
+                aria-label="Toggle new item type between service and product"
+                onPress={() => setNewType((t) => (t === 'service' ? 'product' : 'service'))}
+              >
+                {newType === 'service' ? 'Switch to Product' : 'Switch to Service'}
+              </ActionButton>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function BillingWidget({ state, docType = 'invoice', prefillClient = null, onClearPrefillClient, onUpdateState, onNavigateSection, showToast }) {
   const isQuote = docType === 'quote';
   const collectionKey = isQuote ? 'quotes' : 'invoices';
@@ -432,44 +605,18 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
             <div className={style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', display: 'flex', flexDirection: 'column', gap: 12 })}>
               <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
                 <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Line Items</Text>
-                <div className={style({ display: 'flex', gap: 8, flexWrap: 'wrap' })}>
-                  {services.length > 0 && (
-                    <Picker
-                      aria-label="Quick add from Products & Services"
-                      placeholder="+ From Services"
-                      onSelectionChange={(k) => {
-                        const svc = services.find((s) => s.id === String(k));
-                        if (!svc) return;
-                        setEditingDoc((prev) => ({
-                          ...prev,
-                          items: [
-                            ...prev.items.filter((x) => x.description.trim() || x.rate),
-                            { id: makeId('itm'), description: svc.name, qty: 1, rate: svc.price || '0' }
-                          ]
-                        }));
-                      }}
-                      styles={style({ width: 180 })}
-                    >
-                      {services.map((s) => (
-                        <PickerItem key={s.id} id={s.id}>
-                          {s.price ? `${s.name} (${formatMoney(s.price, currency)})` : s.name}
-                        </PickerItem>
-                      ))}
-                    </Picker>
-                  )}
-                  <ActionButton
-                    size="S"
-                    onPress={() =>
-                      setEditingDoc((prev) => ({
-                        ...prev,
-                        items: [...prev.items, { id: makeId('itm'), description: '', qty: 1, rate: '' }]
-                      }))
-                    }
-                  >
-                    <Add />
-                    <Text>Add Row</Text>
-                  </ActionButton>
-                </div>
+                <ActionButton
+                  size="S"
+                  onPress={() =>
+                    setEditingDoc((prev) => ({
+                      ...prev,
+                      items: [...prev.items, { id: makeId('itm'), description: '', qty: 1, rate: '' }]
+                    }))
+                  }
+                >
+                  <Add />
+                  <Text>Add Row</Text>
+                </ActionButton>
               </div>
 
               <div className={style({ display: 'flex', flexDirection: 'column', gap: 8 })}>
@@ -483,16 +630,49 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
                       alignItems: 'end'
                     })}
                   >
-                    <TextField
-                      aria-label={`Item ${idx + 1} description`}
-                      placeholder="Service or deliverable..."
-                      value={item.description}
-                      onChange={(v) =>
+                    <LineItemServiceCombobox
+                      item={item}
+                      index={idx}
+                      services={services}
+                      currency={currency}
+                      onChangeDescription={(v) =>
                         setEditingDoc((prev) => ({
                           ...prev,
                           items: prev.items.map((x) => (x.id === item.id ? { ...x, description: v } : x))
                         }))
                       }
+                      onSelectService={(svc) =>
+                        setEditingDoc((prev) => ({
+                          ...prev,
+                          items: prev.items.map((x) =>
+                            x.id === item.id
+                              ? { ...x, description: svc.name, rate: svc.price ? String(svc.price) : x.rate }
+                              : x
+                          )
+                        }))
+                      }
+                      onCreateService={async (newName, itemType) => {
+                        const rawRate = String(item.rate || '').trim();
+                        const created = {
+                          id: makeId('svc'),
+                          name: newName,
+                          type: itemType,
+                          price: rawRate
+                        };
+                        await onUpdateState((draft) => {
+                          draft.services = draft.services || [];
+                          if (!draft.services.some((s) => String(s.name || '').trim().toLowerCase() === newName.toLowerCase())) {
+                            draft.services.push(created);
+                          }
+                        });
+                        setEditingDoc((prev) => ({
+                          ...prev,
+                          items: prev.items.map((x) =>
+                            x.id === item.id ? { ...x, description: newName } : x
+                          )
+                        }));
+                        showToast(`Added "${newName}" to Products & Services!`, 'positive');
+                      }}
                     />
                     <TextField
                       aria-label={`Item ${idx + 1} quantity`}

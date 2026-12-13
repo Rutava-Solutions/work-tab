@@ -34,6 +34,7 @@ import {
   Search as SearchIcon,
   Settings,
   UserGroup,
+  ViewGrid,
   Wallet
 } from './ui/icons.jsx';
 import { AboutAgencyModal } from './components/AboutAgencyModal.jsx';
@@ -163,6 +164,7 @@ export function App() {
   const activeUiTheme = normalizeUiTheme(state?.settings?.uiTheme);
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const activeSection = state?.settings?.activeSection || 'home';
+  const menuMode = state?.settings?.menuMode === 'sidebar' ? 'sidebar' : 'horizontal';
 
   const normalizedPath =
     typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
@@ -188,7 +190,7 @@ export function App() {
     }
     window.addEventListener('resize', syncHeight);
     return () => window.removeEventListener('resize', syncHeight);
-  }, [state?.onboardingCompleted, activeUiTheme, mobileSearchOpen]);
+  }, [state?.onboardingCompleted, activeUiTheme, mobileSearchOpen, menuMode]);
 
   // Foreground due-reminder watcher so open Work Tab alerts reliably even if background sweep lags
   useEffect(() => {
@@ -557,49 +559,111 @@ export function App() {
               </div>
             </header>
 
-            {/* Second Sticky Bar: Desktop/Tablet Spectrum Section Tabs (hidden on <768px where Bottom Nav takes over) */}
-            <nav
-              aria-label="Workspace sections"
-              className={`desktop-only-tabs nav-tabs-scroller ${style({
-                width: 'full',
-                backgroundColor: 'layer-1',
-                borderBottomWidth: 1,
-                borderBottomStyle: 'solid',
-                borderBottomColor: 'gray-300',
-                paddingX: { default: 12, sm: 24 },
-                paddingTop: 4,
-                overflowX: 'auto'
-              })}`}
-            >
-              <Tabs
-                aria-label="Workspace navigation tabs"
-                density="compact"
-                selectedKey={activeSection}
-                onSelectionChange={(k) => setActiveSection(String(k))}
+            {/* Second Sticky Bar: Desktop/Tablet Horizontal Section Tabs (hidden in Sidebar Mode or on <768px) */}
+            {menuMode === 'horizontal' && (
+              <nav
+                aria-label="Workspace sections"
+                className={`desktop-only-tabs nav-tabs-scroller ${style({
+                  width: 'full',
+                  backgroundColor: 'layer-1',
+                  borderBottomWidth: 1,
+                  borderBottomStyle: 'solid',
+                  borderBottomColor: 'gray-300',
+                  paddingX: { default: 12, sm: 24 },
+                  paddingTop: 4,
+                  overflowX: 'auto'
+                })}`}
               >
-                <TabList>
-                  {navTabs.map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                      <Tab key={tab.id} id={tab.id}>
-                        <Icon />
-                        <Text>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                            <span>{tab.label}</span>
-                            {tab.count !== null && tab.count > 0 && (
-                              <span className="nav-tab-count">{tab.count}</span>
-                            )}
-                          </span>
-                        </Text>
-                      </Tab>
-                    );
-                  })}
-                </TabList>
-              </Tabs>
-            </nav>
+                <Tabs
+                  aria-label="Workspace navigation tabs"
+                  density="compact"
+                  selectedKey={activeSection}
+                  onSelectionChange={(k) => setActiveSection(String(k))}
+                >
+                  <TabList>
+                    {navTabs.map((tab) => {
+                      const Icon = tab.icon;
+                      return (
+                        <Tab key={tab.id} id={tab.id}>
+                          <Icon />
+                          <Text>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                              <span>{tab.label}</span>
+                              {tab.count !== null && tab.count > 0 && (
+                                <span className="nav-tab-count">{tab.count}</span>
+                              )}
+                            </span>
+                          </Text>
+                        </Tab>
+                      );
+                    })}
+                  </TabList>
+                </Tabs>
+              </nav>
+            )}
           </div>
 
-          <main
+          <div className={`wt-workspace-body ${menuMode === 'sidebar' ? 'is-sidebar' : ''}`}>
+            {menuMode === 'sidebar' && (
+              <aside aria-label="Workspace sidebar" className="desktop-only-sidebar wt-sticky-sidebar">
+                <nav aria-label="Workspace sections" className="wt-sticky-sidebar-nav">
+                  {navTabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const active = activeSection === tab.id;
+                    return (
+                      <ActionButton
+                        key={tab.id}
+                        isQuiet={!active}
+                        aria-current={active ? 'page' : undefined}
+                        styles={style({ width: 'full' })}
+                        UNSAFE_className="wt-sidebar-nav-btn"
+                        UNSAFE_style={{ justifyContent: 'flex-start' }}
+                        onPress={() => setActiveSection(tab.id)}
+                      >
+                        <Icon />
+                        <Text
+                          UNSAFE_style={{
+                            flex: 1,
+                            minWidth: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 8
+                          }}
+                        >
+                          <span className="wt-sidebar-nav-label">{tab.label}</span>
+                          {tab.count !== null && tab.count > 0 && (
+                            <span className="nav-tab-count">{tab.count}</span>
+                          )}
+                        </Text>
+                      </ActionButton>
+                    );
+                  })}
+                </nav>
+
+                <div className="wt-sticky-sidebar-footer">
+                  <ActionButton
+                    isQuiet
+                    size="S"
+                    aria-label="Switch to Horizontal Menu"
+                    styles={style({ width: 'full' })}
+                    UNSAFE_className="wt-sidebar-nav-btn"
+                    UNSAFE_style={{ justifyContent: 'flex-start', opacity: 0.78 }}
+                    onPress={async () => {
+                      await handleUpdateState((draft) => {
+                        draft.settings.menuMode = 'horizontal';
+                      });
+                      showToast('Switched to Horizontal Menu', 'positive');
+                    }}
+                  >
+                    <ViewGrid />
+                    <Text UNSAFE_style={{ fontSize: 12 }}>Horizontal Menu</Text>
+                  </ActionButton>
+                </div>
+              </aside>
+            )}
+
+            <main
             className={`mobile-main-pad ${style({
               width: 'full',
               maxWidth: '[1680px]',
@@ -716,6 +780,7 @@ export function App() {
               )}
             </section>
           </main>
+          </div>
         </div>
       )}
 

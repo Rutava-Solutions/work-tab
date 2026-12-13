@@ -222,6 +222,7 @@ html {
   }
 
   .desktop-only-tabs,
+  .desktop-only-sidebar,
   .desktop-only-inline,
   .desktop-only-fab {
     display: none !important;
@@ -683,4 +684,206 @@ html[data-ui-theme="stock"] .wt-note-textarea textarea {
     font-size: 10px;
     padding: 2px 4px;
   }
+}
+
+/* ==========================================================================
+   Sticky Sidebar Navigation Mode
+   ========================================================================== */
+
+.wt-workspace-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.wt-workspace-body.is-sidebar {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.wt-workspace-body.is-sidebar > main {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.wt-sticky-sidebar {
+  position: sticky;
+  top: var(--wt-topbar-height, 60px);
+  height: calc(100vh - var(--wt-topbar-height, 60px));
+  width: 228px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 10px 18px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  z-index: 20;
+  border-right: 1px solid rgba(128, 128, 128, 0.22);
+}
+
+@media (max-width: 1024px) {
+  .wt-sticky-sidebar {
+    width: 196px;
+    padding: 12px 8px 16px;
+  }
+}
+
+.wt-sticky-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wt-sidebar-nav-btn {
+  width: 100% !important;
+  min-height: 36px !important;
+  justify-content: flex-start !important;
+  position: relative;
+}
+
+.wt-sidebar-nav-btn-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.wt-sidebar-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.wt-sticky-sidebar-footer {
+  padding-top: 10px;
+  border-top: 1px solid rgba(128, 128, 128, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Menu mode preview wireframes inside Appearance settings */
+.wt-menu-swatch {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  background: rgba(128, 128, 128, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wt-menu-swatch-top {
+  height: 11px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.24);
+  background: rgba(128, 128, 128, 0.14);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.wt-menu-swatch-dot {
+  width: 6px;
+  height: 4px;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.wt-menu-swatch-dot.is-accent {
+  width: 14px;
+  background: #3b63fb;
+  opacity: 1;
+}
+
+.wt-menu-swatch-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.wt-menu-swatch-tabs {
+  height: 9px;
+  width: 100%;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.wt-menu-swatch-rail {
+  width: 30%;
+  border-right: 1px solid rgba(128, 128, 128, 0.24);
+  background: rgba(128, 128, 128, 0.12);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wt-menu-swatch-rail-bar {
+  height: 4px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.35;
+}
+
+.wt-menu-swatch-rail-bar.is-active {
+  background: #3b63fb;
+  opacity: 1;
+}
+
+.wt-menu-swatch-content {
+  flex: 1;
+  padding: 5px 6px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.wt-menu-swatch-box {
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.14);
+}
+
+/* Dashboard mini Calendar full-width stretch across Stock, Material & Fluent */
+.wt-dashboard-calendar-wrap {
+  width: 100%;
+}
+
+.wt-s2-calendar-full {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.wt-s2-calendar-full > div,
+.wt-s2-calendar-full header,
+.wt-s2-calendar-full table[role="grid"] {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.wt-s2-calendar-full table[role="grid"] {
+  table-layout: fixed !important;
+}
+
+.wt-s2-calendar-full table[role="grid"] th,
+.wt-s2-calendar-full table[role="grid"] td {
+  text-align: center !important;
+  padding-inline: 1px !important;
+}
+
+.wt-s2-calendar-full table[role="grid"] td > * {
+  margin-inline: auto !important;
 }

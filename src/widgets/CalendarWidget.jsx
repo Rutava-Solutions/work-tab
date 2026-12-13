@@ -138,15 +138,28 @@ export function CalendarWidget({ state, onUpdateState, showToast }) {
         </div>
       </div>
 
-      <div className={style({ display: 'flex', justifyContent: 'center', alignItems: 'center', overflowX: 'auto' })}>
-        <Calendar aria-label="Monthly calendar" value={selectedDate} onChange={setSelectedDate} />
+      <div
+        className={`wt-dashboard-calendar-wrap ${style({
+          width: 'full',
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'stretch',
+          minWidth: 0
+        })}`}
+      >
+        <Calendar aria-label="Monthly calendar" value={selectedDate} onChange={setSelectedDate} fullWidth />
       </div>
 
-      {importedEvents.length > 0 && (
-        <Text styles={style({ font: 'body-xs', color: 'neutral-subdued', textAlign: 'center' })}>
-          {importedEvents.length} Google Calendar events synced
+      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+        <Text styles={style({ font: 'body-xs', color: 'neutral-subdued', fontWeight: 'medium' })}>
+          {selectedDate.toDate(tz).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
         </Text>
-      )}
+        <Text styles={style({ font: 'detail', color: 'neutral-subdued' })}>
+          {importedEvents.length > 0 ? `${importedEvents.length} synced` : isTodaySelected ? 'Today' : 'Selected'}
+        </Text>
+      </div>
 
       <DialogContainer onDismiss={() => setSyncOpen(false)}>
         {syncOpen && (

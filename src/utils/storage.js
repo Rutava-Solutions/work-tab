@@ -51,6 +51,7 @@ export const DEFAULT_STATE = {
   settings: {
     themeMode: 'system', // 'light' | 'dark' | 'system'
     uiTheme: 'stock', // 'stock' | 'material' | 'fluent'
+    menuMode: 'horizontal', // 'horizontal' | 'sidebar'
     clockFormat: '12h', // '12h' | '24h'
     showSeconds: false,
     searchEngine: 'chrome-default', // 'chrome-default' | 'google' | 'duckduckgo'

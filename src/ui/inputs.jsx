@@ -718,11 +718,19 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly calendar' }) {
+export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly calendar', fullWidth = false }) {
   const { uiTheme } = useDesignTheme();
 
   if (uiTheme === 'stock') {
-    return <S2Calendar aria-label={ariaLabel} value={value} onChange={onChange} />;
+    return (
+      <S2Calendar
+        aria-label={ariaLabel}
+        value={value}
+        onChange={onChange}
+        UNSAFE_className={fullWidth ? 'wt-s2-calendar-full' : undefined}
+        UNSAFE_style={fullWidth ? { width: '100%', maxWidth: '100%' } : undefined}
+      />
+    );
   }
 
   const fallback = today(getLocalTimeZone());
@@ -745,7 +753,7 @@ export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly c
 
   return (
     <div aria-label={ariaLabel} style={{ width: '100%', userSelect: 'none' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: fullWidth ? 12 : 8 }}>
         <NavBtn size="small" appearance="subtle" aria-label="Previous" onClick={() => shiftMonth(-1)}>
           {uiTheme === 'material' ? (
             <MuiChevronLeft sx={{ fontSize: 18 }} />
@@ -753,7 +761,7 @@ export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly c
             <ChevronLeftRegular style={{ width: 16, height: 16 }} />
           )}
         </NavBtn>
-        <strong style={{ fontSize: 13.5 }}>
+        <strong style={{ fontSize: fullWidth ? 15 : 13.5 }}>
           {MONTH_NAMES[month - 1]} {year}
         </strong>
         <NavBtn size="small" appearance="subtle" aria-label="Next" onClick={() => shiftMonth(1)}>
@@ -764,9 +772,26 @@ export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly c
           )}
         </NavBtn>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 2, textAlign: 'center' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+          gap: fullWidth ? 4 : 2,
+          rowGap: fullWidth ? 8 : 2,
+          textAlign: 'center',
+          width: '100%'
+        }}
+      >
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((wd, idx) => (
-          <span key={idx} style={{ fontSize: 11, fontWeight: 700, opacity: 0.65, paddingBlock: 4 }}>
+          <span
+            key={idx}
+            style={{
+              fontSize: fullWidth ? 12 : 11,
+              fontWeight: 700,
+              opacity: 0.65,
+              paddingBlock: fullWidth ? 6 : 4
+            }}
+          >
             {wd}
           </span>
         ))}
@@ -781,10 +806,12 @@ export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly c
                 color={isSelected ? 'primary' : 'default'}
                 onClick={() => onChange?.(new CalendarDate(year, month, day))}
                 sx={{
-                  width: 30,
-                  height: 30,
+                  width: fullWidth ? '100%' : 30,
+                  maxWidth: fullWidth ? 42 : 30,
+                  height: fullWidth ? 36 : 30,
+                  borderRadius: fullWidth ? '10px' : '50%',
                   marginInline: 'auto',
-                  fontSize: 12,
+                  fontSize: fullWidth ? 13 : 12,
                   fontWeight: isSelected ? 700 : 500,
                   bgcolor: isSelected ? 'primary.main' : 'transparent',
                   color: isSelected ? 'primary.contrastText' : 'inherit',
@@ -801,7 +828,15 @@ export function Calendar({ value, onChange, 'aria-label': ariaLabel = 'Monthly c
               size="small"
               appearance={isSelected ? 'primary' : 'subtle'}
               onClick={() => onChange?.(new CalendarDate(year, month, day))}
-              style={{ minWidth: 28, height: 28, padding: 0, fontSize: 12, marginInline: 'auto' }}
+              style={{
+                width: fullWidth ? '100%' : undefined,
+                minWidth: fullWidth ? 0 : 28,
+                maxWidth: fullWidth ? 42 : undefined,
+                height: fullWidth ? 36 : 28,
+                padding: 0,
+                fontSize: fullWidth ? 13 : 12,
+                marginInline: 'auto'
+              }}
             >
               {day}
             </FluentButton>
