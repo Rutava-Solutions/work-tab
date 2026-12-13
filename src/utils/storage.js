@@ -10,6 +10,33 @@ export const DEFAULT_PROMPT_CATEGORIES = [
   'Operations'
 ];
 
+export const DEFAULT_EXPENSE_CATEGORIES = [
+  { id: 'software', label: 'Software & SaaS' },
+  { id: 'hosting', label: 'Hosting & Domains' },
+  { id: 'contractors', label: 'Contractors' },
+  { id: 'marketing', label: 'Marketing' },
+  { id: 'travel', label: 'Travel & Meals' },
+  { id: 'office', label: 'Office & Gear' },
+  { id: 'other', label: 'Other' }
+];
+
+export const DEFAULT_EMAIL_CATEGORIES = [
+  { id: 'quotation', label: 'Quotation' },
+  { id: 'follow-up', label: 'Follow-Up' },
+  { id: 'payment-reminder', label: 'Payment Reminder' },
+  { id: 'introduction', label: 'Introduction' },
+  { id: 'custom', label: 'Custom' }
+];
+
+export const DEFAULT_LINK_CATEGORIES = [
+  { id: 'website', label: 'Website' },
+  { id: 'social', label: 'Social' },
+  { id: 'portfolio', label: 'Portfolio' },
+  { id: 'booking', label: 'Booking' },
+  { id: 'payment', label: 'Payment' },
+  { id: 'other', label: 'Custom' }
+];
+
 export const DEFAULT_EMAIL_TEMPLATES = [
   {
     id: 'tpl_intro',
@@ -88,7 +115,10 @@ export const DEFAULT_STATE = {
   invoices: [], // { id, docType: 'invoice', number, ..., payments: [] }
   quotes: [], // { id, docType: 'quote', number, ... }
   expenses: [], // { id, title, category, amount, date, vendor, notes, createdAt }
+  expenseCategories: DEFAULT_EXPENSE_CATEGORIES, // [{ id, label }]
   emailTemplates: DEFAULT_EMAIL_TEMPLATES, // { id, category, name, subject, body, updatedAt }
+  emailCategories: DEFAULT_EMAIL_CATEGORIES, // [{ id, label }]
+  linkCategories: DEFAULT_LINK_CATEGORIES, // [{ id, label }]
   promptCategories: DEFAULT_PROMPT_CATEGORIES, // custom user categories
   prompts: [], // { id, title, category, body, tags, model, favorite, usageCount, createdAt, updatedAt }
   recurringTasks: [], // { id, text, priority, frequency: 'daily'|'weekly'|'monthly', nextDueDate, active, lastGeneratedAt, createdAt }

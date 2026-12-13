@@ -28,6 +28,7 @@ import {
   Lock,
   People,
   Prompt as PromptIcon,
+  Tag,
   UserAvatar,
   UserGroup,
   Wallet
@@ -49,7 +50,7 @@ export function MobileBottomNav({
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
 
-  const isMoreSection = ['reminders', 'notes', 'quotes', 'clients', 'expenses', 'templates', 'prompts', 'analytics', 'vault'].includes(activeSection);
+  const isMoreSection = ['reminders', 'notes', 'quotes', 'clients', 'expenses', 'templates', 'prompts', 'taxonomy', 'analytics', 'vault'].includes(activeSection);
   const moreBadgeCount = (counts.reminders || 0);
 
   const primaryItems = [
@@ -68,6 +69,7 @@ export function MobileBottomNav({
     { id: 'expenses', label: 'Expenses', sub: 'Costs, tools & payouts', icon: Wallet, count: counts.expenses || 0 },
     { id: 'templates', label: 'Email Templates', sub: 'Reusable outreach copy', icon: Email, count: counts.templates || 0 },
     { id: 'prompts', label: 'Prompt Library', sub: 'Saved AI prompts & categories', icon: PromptIcon, count: counts.prompts || 0 },
+    { id: 'taxonomy', label: 'Taxonomy', sub: 'Products, services & categories', icon: Tag, count: counts.services || 0 },
     { id: 'analytics', label: 'Analytics', sub: 'Revenue, profit & pending', icon: DataIcon, count: 0 },
     { id: 'vault', label: 'Credential Vault', sub: 'PIN-encrypted secrets', icon: Lock, count: 0 }
   ];

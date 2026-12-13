@@ -465,6 +465,96 @@ html[data-ui-theme="fluent"][data-color-mode="light"] .wt-theme-card.is-selected
   align-self: flex-end;
 }
 
+/* Miniature theme skeleton colors */
+.wt-theme-skeleton.is-stock {
+  background: #141414;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.wt-theme-skeleton.is-stock .wt-skel-bar,
+.wt-theme-skeleton.is-stock .wt-skel-card {
+  background: #222222;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.wt-theme-skeleton.is-stock .wt-skel-dot,
+.wt-theme-skeleton.is-stock .wt-skel-btn {
+  background: #3b63fb;
+}
+.wt-theme-skeleton.is-stock .wt-skel-search,
+.wt-theme-skeleton.is-stock .wt-skel-line {
+  background: #cbd5e1;
+}
+
+.wt-theme-skeleton.is-material {
+  background: linear-gradient(135deg, #1b1c18, #272822);
+  border-color: #49483e;
+  border-radius: 10px;
+}
+.wt-theme-skeleton.is-material .wt-skel-bar,
+.wt-theme-skeleton.is-material .wt-skel-card {
+  background: #2f3029;
+  border: 1px solid #4d4c40;
+  border-radius: 8px;
+}
+.wt-theme-skeleton.is-material .wt-skel-dot {
+  background: #f92672;
+}
+.wt-theme-skeleton.is-material .wt-skel-btn {
+  background: #a6e22e;
+}
+.wt-theme-skeleton.is-material .wt-skel-search,
+.wt-theme-skeleton.is-material .wt-skel-line {
+  background: #e6e4d8;
+}
+
+.wt-theme-skeleton.is-fluent {
+  background: linear-gradient(135deg, #1b1c20, #232c3b);
+  border-color: rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+}
+.wt-theme-skeleton.is-fluent .wt-skel-bar,
+.wt-theme-skeleton.is-fluent .wt-skel-card {
+  background: rgba(45, 48, 55, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+.wt-theme-skeleton.is-fluent .wt-skel-dot {
+  background: #4cc2ff;
+}
+.wt-theme-skeleton.is-fluent .wt-skel-btn {
+  background: #4cc2ff;
+  border-radius: 3px;
+  height: 6px;
+  width: 28px;
+}
+.wt-theme-skeleton.is-fluent .wt-skel-search,
+.wt-theme-skeleton.is-fluent .wt-skel-line {
+  background: #e2e8f0;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-perm-icon-box {
+  background: rgba(166, 226, 46, 0.12);
+  border-color: rgba(166, 226, 46, 0.35);
+  color: #a6e22e;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] .wt-perm-icon-box {
+  background: rgba(68, 122, 0, 0.1);
+  border-color: rgba(68, 122, 0, 0.32);
+  color: #356100;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-perm-icon-box {
+  background: rgba(76, 194, 255, 0.12);
+  border-color: rgba(76, 194, 255, 0.32);
+  color: #4cc2ff;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-perm-icon-box {
+  background: rgba(0, 120, 212, 0.1);
+  border-color: rgba(0, 120, 212, 0.28);
+  color: #0078d4;
+}
+
 /* ==========================================================================
    4. Sticky Minimal Section Headers Across Themes & Color Modes
    ========================================================================== */

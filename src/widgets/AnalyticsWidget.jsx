@@ -9,9 +9,7 @@ import {
 } from '../ui/icons.jsx';
 import { calculateDocTotals } from '../utils/billing.js';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
-import { EXPENSE_CATEGORIES } from './ExpensesWidget.jsx';
-
-const CAT_LABEL = Object.fromEntries(EXPENSE_CATEGORIES.map((c) => [c.id, c.label]));
+import { DEFAULT_EXPENSE_CATEGORIES } from '../utils/storage.js';
 
 function lastNMonthsKeys(n = 6) {
   const res = [];
@@ -84,13 +82,18 @@ export function AnalyticsWidget({ state, onNavigate }) {
       if (monthMap[mk]) monthMap[mk].expenses += parseMoneyValue(exp.amount);
     }
 
+    const expenseCats =
+      Array.isArray(state.expenseCategories) && state.expenseCategories.length > 0
+        ? state.expenseCategories
+        : DEFAULT_EXPENSE_CATEGORIES;
+    const catLabel = Object.fromEntries(expenseCats.map((c) => [c.id, c.label]));
     const catTotals = {};
     for (const exp of expenses) {
       const cat = exp.category || 'other';
       catTotals[cat] = (catTotals[cat] || 0) + parseMoneyValue(exp.amount);
     }
     const topCategories = Object.entries(catTotals)
-      .map(([id, val]) => ({ id, label: CAT_LABEL[id] || id, val }))
+      .map(([id, val]) => ({ id, label: catLabel[id] || id, val }))
       .sort((a, b) => b.val - a.val);
 
     const maxBar = Math.max(1, ...months.flatMap((m) => [m.revenue, m.expenses]));
@@ -108,7 +111,7 @@ export function AnalyticsWidget({ state, onNavigate }) {
       maxBar,
       topCategories
     };
-  }, [invoices, expenses, leads]);
+  }, [invoices, expenses, leads, state.expenseCategories]);
 
   return (
     <article

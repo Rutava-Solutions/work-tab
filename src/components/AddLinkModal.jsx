@@ -23,22 +23,17 @@ import {
   Star,
   StarFilled
 } from '../ui/icons.jsx';
-import { makeId } from '../utils/storage.js';
+import { DEFAULT_LINK_CATEGORIES, makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
-
-const LINK_CATEGORIES = [
-  { id: 'website', label: 'Website' },
-  { id: 'social', label: 'Social' },
-  { id: 'portfolio', label: 'Portfolio' },
-  { id: 'booking', label: 'Booking' },
-  { id: 'payment', label: 'Payment' },
-  { id: 'other', label: 'Custom' }
-];
 
 export function AddLinkModal({ isOpen, state, onClose, onUpdateState, showToast }) {
   const links = state.business?.links || [];
+  const linkCategories =
+    Array.isArray(state.linkCategories) && state.linkCategories.length > 0
+      ? state.linkCategories
+      : DEFAULT_LINK_CATEGORIES;
   const [label, setLabel] = useState('');
-  const [category, setCategory] = useState('website');
+  const [category, setCategory] = useState(linkCategories[0]?.id || 'website');
   const [url, setUrl] = useState('');
   const [pinned, setPinned] = useState(true);
   const { confirmDialog, requestDelete } = useConfirmDelete();
@@ -110,7 +105,7 @@ export function AddLinkModal({ isOpen, state, onClose, onUpdateState, showToast 
                     selectedKey={category}
                     onSelectionChange={(k) => setCategory(String(k))}
                   >
-                    {LINK_CATEGORIES.map((c) => (
+                    {linkCategories.map((c) => (
                       <PickerItem key={c.id} id={c.id}>
                         {c.label}
                       </PickerItem>

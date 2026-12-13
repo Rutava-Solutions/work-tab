@@ -33,6 +33,7 @@ import {
   Prompt as PromptIcon,
   Search as SearchIcon,
   Settings,
+  Tag,
   UserGroup,
   ViewGrid,
   Wallet
@@ -74,6 +75,7 @@ import { LeadsWidget } from './widgets/LeadsWidget.jsx';
 import { NotesWidget } from './widgets/NotesWidget.jsx';
 import { PromptsWidget } from './widgets/PromptsWidget.jsx';
 import { RemindersWidget, fireForegroundReminderAlert } from './widgets/RemindersWidget.jsx';
+import { TaxonomyWidget } from './widgets/TaxonomyWidget.jsx';
 import { TodosWidget } from './widgets/TodosWidget.jsx';
 import { VaultWidget } from './widgets/VaultWidget.jsx';
 
@@ -110,6 +112,7 @@ export function App() {
         'expenses',
         'templates',
         'prompts',
+        'taxonomy',
         'analytics',
         'vault'
       ];
@@ -295,6 +298,7 @@ export function App() {
     { id: 'expenses', label: 'Expenses', icon: Wallet, count: (state?.expenses || []).length },
     { id: 'templates', label: 'Emails', icon: Email, count: (state?.emailTemplates || []).length },
     { id: 'prompts', label: 'Prompts', icon: PromptIcon, count: (state?.prompts || []).length },
+    { id: 'taxonomy', label: 'Taxonomy', icon: Tag, count: (state?.services || []).length },
     { id: 'analytics', label: 'Analytics', icon: DataIcon, count: null },
     { id: 'vault', label: 'Vault', icon: Lock, count: null }
   ];
@@ -503,7 +507,7 @@ export function App() {
                       onPress={async () => {
                         if (driveSyncing) return;
                         if (state.driveSync?.lastError) {
-                          setModal({ type: 'settings', tab: 'backup' });
+                          setModal({ type: 'settings', tab: 'cloud-sync' });
                           return;
                         }
                         setDriveSyncing(true);
@@ -513,7 +517,7 @@ export function App() {
                           showToast('Synced with Google Drive!', 'positive');
                         } catch (err) {
                           showToast(err?.message || 'Drive sync needs reconnect in Settings.', 'negative');
-                          setModal({ type: 'settings', tab: 'backup' });
+                          setModal({ type: 'settings', tab: 'cloud-sync' });
                         } finally {
                           setDriveSyncing(false);
                         }
@@ -533,7 +537,7 @@ export function App() {
                     <ActionButton
                       isQuiet
                       aria-label="Connect Google Drive Sync"
-                      onPress={() => setModal({ type: 'settings', tab: 'backup' })}
+                      onPress={() => setModal({ type: 'settings', tab: 'cloud-sync' })}
                     >
                       <CloudStateDisconnected />
                     </ActionButton>
@@ -716,7 +720,7 @@ export function App() {
                 <LeadsWidget
                   state={state}
                   onUpdateState={handleUpdateState}
-                  onOpenServiceSettings={() => setModal({ type: 'settings', tab: 'services' })}
+                  onOpenServiceSettings={() => setActiveSection('taxonomy')}
                   onOpenLeadDetail={(leadId) => setModal({ type: 'lead-detail', leadId })}
                   showToast={showToast}
                   fullPage
@@ -757,6 +761,10 @@ export function App() {
 
               {activeSection === 'prompts' && (
                 <PromptsWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
+              )}
+
+              {activeSection === 'taxonomy' && (
+                <TaxonomyWidget state={state} onUpdateState={handleUpdateState} showToast={showToast} />
               )}
 
               {activeSection === 'analytics' && (
@@ -909,7 +917,8 @@ export function App() {
             invoices: (state?.invoices || []).length,
             expenses: (state?.expenses || []).length,
             templates: (state?.emailTemplates || []).length,
-            prompts: (state?.prompts || []).length
+            prompts: (state?.prompts || []).length,
+            services: (state?.services || []).length
           }}
           onOpenCardStudio={() => setModal({ type: 'studio', cardType: 'business' })}
           onDownloadVCard={() => {

@@ -27,27 +27,25 @@ import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { todayIsoDate } from '../utils/billing.js';
 import { formatMoney, parseMoneyValue } from '../utils/currency.js';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
-import { makeId } from '../utils/storage.js';
+import { DEFAULT_EXPENSE_CATEGORIES, makeId } from '../utils/storage.js';
 
-export const EXPENSE_CATEGORIES = [
-  { id: 'software', label: 'Software & SaaS' },
-  { id: 'hosting', label: 'Hosting & Domains' },
-  { id: 'contractors', label: 'Contractors' },
-  { id: 'marketing', label: 'Marketing' },
-  { id: 'travel', label: 'Travel & Meals' },
-  { id: 'office', label: 'Office & Gear' },
-  { id: 'other', label: 'Other' }
-];
-
-const CAT_LABEL = Object.fromEntries(EXPENSE_CATEGORIES.map((c) => [c.id, c.label]));
+export const EXPENSE_CATEGORIES = DEFAULT_EXPENSE_CATEGORIES;
 
 export function ExpensesWidget({ state, onUpdateState, showToast }) {
   const expenses = state.expenses || [];
+  const expenseCategories =
+    Array.isArray(state.expenseCategories) && state.expenseCategories.length > 0
+      ? state.expenseCategories
+      : DEFAULT_EXPENSE_CATEGORIES;
+  const catLabel = useMemo(
+    () => Object.fromEntries(expenseCategories.map((c) => [c.id, c.label])),
+    [expenseCategories]
+  );
   const currency = state.settings?.currency || 'USD';
 
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
-  const [category, setCategory] = useState('software');
+  const [category, setCategory] = useState(expenseCategories[0]?.id || 'software');
   const [date, setDate] = useState(() => todayIsoDate(0));
   const [vendor, setVendor] = useState('');
   const [filterCat, setFilterCat] = useState('all');
@@ -143,7 +141,7 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
             styles={style({ width: 170 })}
           >
             <PickerItem id="all">All Categories</PickerItem>
-            {EXPENSE_CATEGORIES.map((c) => (
+            {expenseCategories.map((c) => (
               <PickerItem key={c.id} id={c.id}>
                 {c.label}
               </PickerItem>
@@ -245,7 +243,7 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
                   <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
                     <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{exp.title}</Text>
                     <Badge variant="neutral" fillStyle="subtle" size="S">
-                      {CAT_LABEL[exp.category] || exp.category}
+                      {catLabel[exp.category] || exp.category}
                     </Badge>
                   </div>
                   <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
@@ -295,7 +293,7 @@ export function ExpensesWidget({ state, onUpdateState, showToast }) {
                   <TextField label="Description" placeholder="Figma Pro, Cloud Server..." value={title} onChange={setTitle} isRequired autoFocus />
                   <TextField label={`Amount (${currency})`} placeholder="49" value={amount} onChange={setAmount} isRequired />
                   <Picker label="Category" selectedKey={category} onSelectionChange={(k) => setCategory(String(k))}>
-                    {EXPENSE_CATEGORIES.map((c) => (
+                    {expenseCategories.map((c) => (
                       <PickerItem key={c.id} id={c.id}>
                         {c.label}
                       </PickerItem>

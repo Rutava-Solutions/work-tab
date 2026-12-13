@@ -22,10 +22,11 @@ import {
 } from '../ui/kit.jsx';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import {
-  Add,
+  Bell,
   Briefcase,
   Camera,
   CheckmarkCircle,
+  Clock,
   Cloud,
   CloudStateDisconnected,
   CloudStateError,
@@ -35,10 +36,11 @@ import {
   DataSettings,
   Delete,
   Download,
+  Folder,
   Link as LinkIcon,
   Percentage,
   Refresh,
-  Tag,
+  Search as SearchIcon,
   Upload,
   UploadToCloud,
   User,
@@ -54,13 +56,13 @@ import {
   removeOptionalPermission,
   requestOptionalPermission
 } from '../utils/permissions.js';
-import { makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
 import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
 import { TERMS_OF_SERVICE_URL } from './TermsOfServicePage.jsx';
 import { THEME_MODES, UI_THEMES, normalizeUiTheme } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
 import { AvatarCropperModal } from './AvatarCropperModal.jsx';
+import { CardFace } from './CardFace.jsx';
 
 const CARD_STYLE_LABELS = [
   { id: 'funky-m3', label: 'Spectrum Blue' },
@@ -69,23 +71,31 @@ const CARD_STYLE_LABELS = [
   { id: 'pop-lime', label: 'Spectrum Creative' }
 ];
 
-// Ordered logically: Identity & Business first, followed by Workspace & System controls.
+const PERMISSION_ICONS = {
+  storage: Folder,
+  alarms: Clock,
+  search: SearchIcon,
+  notifications: Bell,
+  identity: Cloud
+};
+
+// Ordered logically: Identity & Business first, followed by Appearance, Sync, Backup & Permissions.
 const SETTINGS_GROUPS = [
   {
     id: 'account',
     items: [
       { id: 'profile', label: 'Profile', icon: User },
       { id: 'business', label: 'Business & Cards', icon: Briefcase },
-      { id: 'services', label: 'Products & Services', icon: Tag },
-      { id: 'currency', label: 'Currency & CRM', icon: Percentage }
+      { id: 'currency', label: 'Currency & CRM', icon: Percentage },
+      { id: 'appearance', label: 'Appearance & Clock', icon: Contrast }
     ]
   },
   {
     id: 'system',
     items: [
-      { id: 'appearance', label: 'Appearance & Clock', icon: Contrast },
-      { id: 'permissions', label: 'Permissions', icon: UserLock },
-      { id: 'backup', label: 'Cloud Sync & Backup', icon: DataSettings }
+      { id: 'cloud-sync', label: 'Cloud Sync', icon: Cloud },
+      { id: 'backup', label: 'Backup & Restore', icon: DataSettings },
+      { id: 'permissions', label: 'Permissions', icon: UserLock }
     ]
   }
 ];
@@ -97,11 +107,7 @@ const SECTION_META = {
   },
   business: {
     title: 'Business & Cards',
-    subtitle: 'Review company identity, default card theme, and launch the Card Studio.'
-  },
-  services: {
-    title: 'Products & Services',
-    subtitle: 'Maintain your offerings catalog to tag incoming leads and deals.'
+    subtitle: 'Review company identity, preview your live card theme, and launch the Card Studio.'
   },
   currency: {
     title: 'Currency & CRM Defaults',
@@ -111,13 +117,17 @@ const SECTION_META = {
     title: 'Appearance & Clock',
     subtitle: 'Customize menu mode, design system, color scheme, clock format, and default search provider.'
   },
+  'cloud-sync': {
+    title: 'Google Drive Cloud Sync',
+    subtitle: 'Connect your Google Drive account to keep tasks, leads, invoices, and encrypted vault synced across devices.'
+  },
+  backup: {
+    title: 'Backup & Restore',
+    subtitle: 'Export or import offline JSON workspace snapshots, re-run onboarding, or reset local data.'
+  },
   permissions: {
     title: 'Chrome Permissions',
     subtitle: 'Inspect extension permissions and toggle optional alerts or Google Drive identity access.'
-  },
-  backup: {
-    title: 'Cloud Sync & Backup',
-    subtitle: 'Connect Google Drive for automatic cross-device sync, export JSON backups, or reset.'
   }
 };
 
@@ -153,9 +163,6 @@ export function SettingsModal({
   const [email, setEmail] = useState(state.profile?.email || '');
   const [phone, setPhone] = useState(state.profile?.phone || '');
   const [tagline, setTagline] = useState(state.profile?.tagline || '');
-  const [svcName, setSvcName] = useState('');
-  const [svcType, setSvcType] = useState('service');
-  const [svcPrice, setSvcPrice] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [driveBusy, setDriveBusy] = useState(false);
   const [cropFile, setCropFile] = useState(null);
@@ -243,16 +250,8 @@ export function SettingsModal({
         <Dialog size="XL" isDismissible>
           <Heading>Settings &amp; Preferences</Heading>
           <Content>
-            <div
-              className={style({
-                display: 'grid',
-                gridTemplateColumns: { default: '1fr', sm: '[232px minmax(0, 1fr)]' },
-                gap: 24,
-                alignItems: 'start',
-                minHeight: '[380px]'
-              })}
-            >
-              {/* Left Sidebar Navigation */}
+            <div className="wt-settings-layout">
+              {/* Left Sidebar Navigation (does not scroll when right pane scrolls) */}
               <nav
                 aria-label="Settings sections"
                 className={`settings-nav-rail wt-settings-rail ${style({
@@ -297,16 +296,8 @@ export function SettingsModal({
                 ))}
               </nav>
 
-              {/* Right Active Section Pane */}
-              <section
-                aria-label="Active setting section"
-                className={style({
-                  minWidth: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 16
-                })}
-              >
+              {/* Right Active Section Pane (scrolls independently) */}
+              <section aria-label="Active setting section" className="wt-settings-pane">
                 <SectionHeader sectionId={activeTab} />
 
                 {activeTab === 'profile' && (
@@ -484,158 +475,62 @@ export function SettingsModal({
                         display: 'grid',
                         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
                         gap: 16,
-                        alignItems: 'end'
+                        alignItems: 'center'
                       })}`}
                     >
-                      <Picker
-                        label="Default Business Card Theme"
-                        selectedKey={biz.cardStyle || 'funky-m3'}
-                        onSelectionChange={(k) => {
-                          const styleKey = String(k);
-                          onUpdateState((draft) => {
-                            draft.business.cardStyle = styleKey;
-                          });
-                          showToast('Card theme updated!', 'positive');
-                        }}
-                      >
-                        {CARD_STYLE_LABELS.map((c) => (
-                          <PickerItem key={c.id} id={c.id}>
-                            {c.label}
-                          </PickerItem>
-                        ))}
-                      </Picker>
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
+                        <Picker
+                          label="Default Business Card Theme"
+                          selectedKey={biz.cardStyle || 'funky-m3'}
+                          onSelectionChange={(k) => {
+                            const styleKey = String(k);
+                            onUpdateState((draft) => {
+                              draft.business.cardStyle = styleKey;
+                            });
+                            showToast('Card theme updated!', 'positive');
+                          }}
+                        >
+                          {CARD_STYLE_LABELS.map((c) => (
+                            <PickerItem key={c.id} id={c.id}>
+                              {c.label}
+                            </PickerItem>
+                          ))}
+                        </Picker>
 
-                      <RadioGroup
-                        label="Logo Container Shape"
-                        orientation="horizontal"
-                        value={biz.logoShape === 'rectangle' ? 'rectangle' : 'square'}
-                        onChange={(val) => {
-                          onUpdateState((draft) => {
-                            draft.business.logoShape = val;
-                          });
-                          showToast(`Logo shape set to ${val}.`, 'positive');
-                        }}
-                      >
-                        <Radio value="square">Square (1:1)</Radio>
-                        <Radio value="rectangle">Rectangle (Wide)</Radio>
-                      </RadioGroup>
-                    </div>
-                  </div>
-                )}
+                        <RadioGroup
+                          label="Logo Container Shape"
+                          orientation="horizontal"
+                          value={biz.logoShape === 'rectangle' ? 'rectangle' : 'square'}
+                          onChange={(val) => {
+                            onUpdateState((draft) => {
+                              draft.business.logoShape = val;
+                            });
+                            showToast(`Logo shape set to ${val}.`, 'positive');
+                          }}
+                        >
+                          <Radio value="square">Square (1:1)</Radio>
+                          <Radio value="rectangle">Rectangle (Wide)</Radio>
+                        </RadioGroup>
+                      </div>
 
-                {activeTab === 'services' && (
-                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 16 })}>
-                    <form
-                      onSubmit={async (e) => {
-                        e.preventDefault();
-                        const trimmed = svcName.trim();
-                        if (!trimmed) return showToast('Enter a product or service name.', 'negative');
-                        await onUpdateState((draft) => {
-                          draft.services = draft.services || [];
-                          draft.services.push({
-                            id: makeId('svc'),
-                            name: trimmed,
-                            type: svcType,
-                            price: svcPrice.trim()
-                          });
-                        });
-                        setSvcName('');
-                        setSvcPrice('');
-                        showToast('Added to Products & Services!', 'positive');
-                      }}
-                      className={`wt-settings-card ${style({
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                        gap: 12,
-                        padding: 16,
-                        borderRadius: 'lg',
-                        backgroundColor: 'layer-1',
-                        borderWidth: 1,
-                        borderStyle: 'solid',
-                        borderColor: 'gray-200',
-                        alignItems: 'end'
-                      })}`}
-                    >
-                      <TextField
-                        label="Product / Service Name"
-                        placeholder="UI/UX Audit, SaaS Plan..."
-                        value={svcName}
-                        onChange={setSvcName}
-                        isRequired
-                      />
-                      <Picker label="Category" selectedKey={svcType} onSelectionChange={(k) => setSvcType(String(k))}>
-                        <PickerItem id="service">Service</PickerItem>
-                        <PickerItem id="product">Product</PickerItem>
-                      </Picker>
-                      <TextField
-                        label={`Price (${currency}, optional)`}
-                        placeholder="e.g. 2500"
-                        value={svcPrice}
-                        onChange={setSvcPrice}
-                      />
-                      <Button type="submit" variant="accent">
-                        <Add />
-                        <Text>Add Item</Text>
-                      </Button>
-                    </form>
-
-                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: '[260px]', overflowY: 'auto' })}>
-                      {(state.services || []).length === 0 ? (
-                        <div className={`wt-settings-card ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
-                          <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-                            No products or services yet. Add offerings above to tag incoming leads.
+                      <div className={style({ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 })}>
+                        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
+                          <Text styles={style({ font: 'detail', color: 'neutral-subdued', fontWeight: 'bold' })}>
+                            LIVE CARD PREVIEW
                           </Text>
+                          <Badge variant="neutral" fillStyle="subtle" size="S">
+                            {CARD_STYLE_LABELS.find((c) => c.id === (biz.cardStyle || 'funky-m3'))?.label || 'Spectrum Blue'}
+                          </Badge>
                         </div>
-                      ) : (
-                        (state.services || []).map((svc) => (
-                          <div
-                            key={svc.id}
-                            className={`wt-settings-card ${style({
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              gap: 12,
-                              paddingX: 12,
-                              paddingY: 8,
-                              borderRadius: 'lg',
-                              backgroundColor: 'layer-1',
-                              borderWidth: 1,
-                              borderStyle: 'solid',
-                              borderColor: 'gray-200'
-                            })}`}
-                          >
-                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
-                              <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{svc.name}</Text>
-                              <Badge variant="neutral" fillStyle="subtle" size="S">
-                                {svc.type === 'product' ? 'Product' : 'Service'}
-                              </Badge>
-                              {svc.price && (
-                                <Badge variant="positive" fillStyle="subtle" size="S">
-                                  {formatMoney(svc.price, currency)}
-                                </Badge>
-                              )}
-                            </div>
-                            <ActionButton
-                              isQuiet
-                              size="S"
-                              aria-label={`Remove ${svc.name}`}
-                              onPress={() =>
-                                requestDelete({
-                                  title: `Delete "${svc.name}"?`,
-                                  message: 'Remove this item from your Products & Services catalog?',
-                                  confirmLabel: 'Delete Item',
-                                  onConfirm: () =>
-                                    onUpdateState((draft) => {
-                                      draft.services = (draft.services || []).filter((x) => x.id !== svc.id);
-                                    })
-                                })
-                              }
-                            >
-                              <Delete />
-                            </ActionButton>
-                          </div>
-                        ))
-                      )}
+                        <div style={{ width: '100%', maxWidth: 360, aspectRatio: '1.75 / 1' }}>
+                          <CardFace
+                            state={state}
+                            cardType="business"
+                            styleId={biz.cardStyle || 'funky-m3'}
+                            compact
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -838,13 +733,7 @@ export function SettingsModal({
                         </Text>
                       </div>
 
-                      <div
-                        className={style({
-                          display: 'grid',
-                          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-                          gap: 12
-                        })}
-                      >
+                      <div className="wt-theme-grid-3">
                         {UI_THEMES.map((themeItem) => {
                           const selected = normalizeUiTheme(state.settings.uiTheme) === themeItem.id;
                           return (
@@ -860,9 +749,23 @@ export function SettingsModal({
                                 showToast(`Theme style: ${themeItem.label}`, 'positive');
                               }}
                             >
-                              <div className={`wt-theme-swatch is-${themeItem.id}`}>
-                                <div className="wt-theme-swatch-card" />
-                                <div className="wt-theme-swatch-pill" />
+                              <div className={`wt-theme-skeleton is-${themeItem.id}`} aria-hidden="true">
+                                <div className="wt-skel-bar">
+                                  <span className="wt-skel-dot" />
+                                  <span className="wt-skel-search" />
+                                  <span className="wt-skel-dot" />
+                                </div>
+                                <div className="wt-skel-grid">
+                                  <div className="wt-skel-card">
+                                    <div className="wt-skel-line" />
+                                    <div className="wt-skel-line is-short" />
+                                    <div className="wt-skel-btn" />
+                                  </div>
+                                  <div className="wt-skel-card">
+                                    <div className="wt-skel-line" />
+                                    <div className="wt-skel-line is-short" />
+                                  </div>
+                                </div>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                                 <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{themeItem.label}</Text>
@@ -966,6 +869,7 @@ export function SettingsModal({
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
                     {PERMISSION_DEFINITIONS.map((def) => {
                       const granted = permState.permissions[def.key];
+                      const PermIcon = PERMISSION_ICONS[def.key] || UserLock;
                       return (
                         <div
                           key={def.key}
@@ -982,15 +886,20 @@ export function SettingsModal({
                             borderColor: 'gray-200'
                           })}`}
                         >
-                          <div className={style({ display: 'flex', flexDirection: 'column', gap: 4 })}>
-                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8 })}>
-                              <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{def.title}</Text>
-                              <Badge variant={granted ? 'positive' : 'notice'} fillStyle="subtle" size="S">
-                                {granted && <CheckmarkCircle />}
-                                <Text>{granted ? 'Granted' : 'Not Granted'}</Text>
-                              </Badge>
+                          <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 })}>
+                            <div className="wt-perm-icon-box" aria-hidden="true">
+                              <PermIcon />
                             </div>
-                            <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>{def.description}</Text>
+                            <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 })}>
+                              <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                                <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{def.title}</Text>
+                                <Badge variant={granted ? 'positive' : 'notice'} fillStyle="subtle" size="S">
+                                  {granted && <CheckmarkCircle />}
+                                  <Text>{granted ? 'Granted' : 'Not Granted'}</Text>
+                                </Badge>
+                              </div>
+                              <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>{def.description}</Text>
+                            </div>
                           </div>
                           {def.key === 'notifications' &&
                             (granted ? (
@@ -1027,152 +936,177 @@ export function SettingsModal({
                   </div>
                 )}
 
-                {activeTab === 'backup' && (
-                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
-                    {/* Google Drive Auto-Sync Card */}
-                    {(() => {
-                      const ds = state.driveSync || {};
-                      const isConnected = Boolean(ds.enabled);
-                      const extRuntime = isDriveSyncRuntimeAvailable();
-                      const lastSyncLabel = ds.lastSyncedAt
-                        ? new Intl.DateTimeFormat(undefined, {
-                            month: 'short',
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          }).format(new Date(ds.lastSyncedAt))
-                        : 'Never';
+                {activeTab === 'cloud-sync' && (() => {
+                  const ds = state.driveSync || {};
+                  const isConnected = Boolean(ds.enabled);
+                  const extRuntime = isDriveSyncRuntimeAvailable();
+                  const lastSyncLabel = ds.lastSyncedAt
+                    ? new Intl.DateTimeFormat(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      }).format(new Date(ds.lastSyncedAt))
+                    : 'Never';
 
-                      return (
-                        <div
-                          className={`wt-settings-card ${style({
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 12,
-                            padding: 16,
-                            borderRadius: 'lg',
-                            backgroundColor: 'layer-1',
-                            borderWidth: 1,
-                            borderStyle: 'solid',
-                            borderColor: 'gray-200'
-                          })}`}
-                        >
-                          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
-                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
-                              {isConnected ? (
-                                ds.lastError ? <CloudStateError /> : <CloudStateOnline />
-                              ) : (
-                                <CloudStateDisconnected />
-                              )}
-                              <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
-                                Google Drive Auto-Sync
-                              </Text>
-                              <Badge
-                                variant={
-                                  ds.lastError
-                                    ? 'negative'
-                                    : isConnected
-                                    ? ds.pendingChanges
-                                      ? 'notice'
-                                      : 'positive'
-                                    : 'neutral'
-                                }
-                                fillStyle="subtle"
-                                size="S"
-                              >
-                                {ds.lastError
-                                  ? 'Attention Needed'
+                  return (
+                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+                      <div
+                        className={`wt-settings-card ${style({
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 12,
+                          padding: 16,
+                          borderRadius: 'lg',
+                          backgroundColor: 'layer-1',
+                          borderWidth: 1,
+                          borderStyle: 'solid',
+                          borderColor: 'gray-200'
+                        })}`}
+                      >
+                        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+                          <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                            {isConnected ? (
+                              ds.lastError ? <CloudStateError /> : <CloudStateOnline />
+                            ) : (
+                              <CloudStateDisconnected />
+                            )}
+                            <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+                              Google Drive Auto-Sync
+                            </Text>
+                            <Badge
+                              variant={
+                                ds.lastError
+                                  ? 'negative'
                                   : isConnected
                                   ? ds.pendingChanges
-                                    ? 'Pending Sync'
-                                    : 'Connected'
-                                  : 'Not Connected'}
-                              </Badge>
-                            </div>
-
-                            {isConnected && (
-                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
-                                {ds.accountEmail ? `${ds.accountEmail} · ` : ''}Last sync: {lastSyncLabel}
-                              </Text>
-                            )}
+                                    ? 'notice'
+                                    : 'positive'
+                                  : 'neutral'
+                              }
+                              fillStyle="subtle"
+                              size="S"
+                            >
+                              {ds.lastError
+                                ? 'Attention Needed'
+                                : isConnected
+                                ? ds.pendingChanges
+                                  ? 'Pending Sync'
+                                  : 'Connected'
+                                : 'Not Connected'}
+                            </Badge>
                           </div>
 
-                          <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
-                            Keep local storage instant &amp; offline-first while automatically backing up and merging your leads, invoices, tasks, prompts, and PIN-encrypted vault across devices via your own Google Drive.{' '}
-                            <a
-                              href={PRIVACY_POLICY_URL}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{ color: '#5b82ff', textDecoration: 'underline' }}
-                            >
-                              Privacy Policy
-                            </a>
-                            {' · '}
-                            <a
-                              href={TERMS_OF_SERVICE_URL}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              style={{ color: '#5b82ff', textDecoration: 'underline' }}
-                            >
-                              Terms of Service
-                            </a>
-                          </Text>
+                          {isConnected && (
+                            <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                              {ds.accountEmail ? `${ds.accountEmail} · ` : ''}Last sync: {lastSyncLabel}
+                            </Text>
+                          )}
+                        </div>
 
-                          {!extRuntime && (
-                            <div
-                              className={style({
-                                padding: 12,
-                                borderRadius: 'default',
-                                backgroundColor: 'layer-2',
-                                borderWidth: 1,
-                                borderStyle: 'solid',
-                                borderColor: 'gray-200'
-                              })}
+                        <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                          Keep local storage instant &amp; offline-first while automatically backing up and merging your leads, invoices, tasks, prompts, and PIN-encrypted vault across devices via your own Google Drive.{' '}
+                          <a
+                            href={PRIVACY_POLICY_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#5b82ff', textDecoration: 'underline' }}
+                          >
+                            Privacy Policy
+                          </a>
+                          {' · '}
+                          <a
+                            href={TERMS_OF_SERVICE_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: '#5b82ff', textDecoration: 'underline' }}
+                          >
+                            Terms of Service
+                          </a>
+                        </Text>
+
+                        {!extRuntime && (
+                          <div
+                            className={style({
+                              padding: 12,
+                              borderRadius: 'default',
+                              backgroundColor: 'layer-2',
+                              borderWidth: 1,
+                              borderStyle: 'solid',
+                              borderColor: 'gray-200'
+                            })}
+                          >
+                            <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                              Google Drive OAuth uses Chrome’s native Identity API and becomes active once Work Tab is loaded inside Chrome (chrome://extensions).
+                            </Text>
+                          </div>
+                        )}
+
+                        {ds.lastError && (
+                          <div
+                            className={style({
+                              padding: 12,
+                              borderRadius: 'default',
+                              backgroundColor: 'negative-subtle',
+                              borderWidth: 1,
+                              borderStyle: 'solid',
+                              borderColor: 'negative'
+                            })}
+                          >
+                            <Text styles={style({ font: 'body-xs' })}>{ds.lastError}</Text>
+                          </div>
+                        )}
+
+                        <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+                          {isConnected ? (
+                            <Switch
+                              isSelected={ds.autoSync !== false}
+                              onChange={(checked) =>
+                                onUpdateState(
+                                  (draft) => {
+                                    draft.driveSync.autoSync = checked;
+                                  },
+                                  { markDirty: false, trackDeletions: false }
+                                )
+                              }
                             >
-                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
-                                Google Drive OAuth uses Chrome’s native Identity API and becomes active once Work Tab is loaded inside Chrome (chrome://extensions).
-                              </Text>
-                            </div>
+                              Auto-sync changes in background
+                            </Switch>
+                          ) : (
+                            <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                              Sync file: work-tab-sync.json (Vault stays PIN-encrypted)
+                            </Text>
                           )}
 
-                          {ds.lastError && (
-                            <div
-                              className={style({
-                                padding: 12,
-                                borderRadius: 'default',
-                                backgroundColor: 'negative-subtle',
-                                borderWidth: 1,
-                                borderStyle: 'solid',
-                                borderColor: 'negative'
-                              })}
-                            >
-                              <Text styles={style({ font: 'body-xs' })}>{ds.lastError}</Text>
-                            </div>
-                          )}
-
-                          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
-                            {isConnected ? (
-                              <Switch
-                                isSelected={ds.autoSync !== false}
-                                onChange={(checked) =>
-                                  onUpdateState(
-                                    (draft) => {
-                                      draft.driveSync.autoSync = checked;
-                                    },
-                                    { markDirty: false, trackDeletions: false }
-                                  )
-                                }
+                          <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                            {!isConnected ? (
+                              <Button
+                                variant="accent"
+                                size="S"
+                                isDisabled={driveBusy}
+                                onPress={async () => {
+                                  setDriveBusy(true);
+                                  try {
+                                    const res = await connectGoogleDrive({
+                                      folderScope: 'appdata'
+                                    });
+                                    if (res?.state) {
+                                      await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
+                                    }
+                                    setPermState(await getPermissionsStatus());
+                                    showToast('Connected & synced with Google Drive!', 'positive');
+                                  } catch (err) {
+                                    showToast(err?.message || 'Could not connect Google Drive.', 'negative');
+                                  } finally {
+                                    setDriveBusy(false);
+                                  }
+                                }}
                               >
-                                Auto-sync changes in background
-                              </Switch>
+                                <Cloud />
+                                <Text>{driveBusy ? 'Connecting...' : 'Connect Google Drive'}</Text>
+                              </Button>
                             ) : (
-                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
-                                Sync file: work-tab-sync.json (Vault stays PIN-encrypted)
-                              </Text>
-                            )}
-
-                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
-                              {!isConnected ? (
+                              <>
                                 <Button
                                   variant="accent"
                                   size="S"
@@ -1180,97 +1114,74 @@ export function SettingsModal({
                                   onPress={async () => {
                                     setDriveBusy(true);
                                     try {
-                                      const res = await connectGoogleDrive({
-                                        folderScope: 'appdata'
-                                      });
+                                      const res = await syncWithGoogleDrive({ interactive: true, forceUpload: false });
                                       if (res?.state) {
                                         await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
                                       }
-                                      setPermState(await getPermissionsStatus());
-                                      showToast('Connected & synced with Google Drive!', 'positive');
+                                      showToast('Synced with Google Drive!', 'positive');
                                     } catch (err) {
-                                      showToast(err?.message || 'Could not connect Google Drive.', 'negative');
+                                      showToast(err?.message || 'Sync failed.', 'negative');
                                     } finally {
                                       setDriveBusy(false);
                                     }
                                   }}
                                 >
-                                  <Cloud />
-                                  <Text>{driveBusy ? 'Connecting...' : 'Connect Google Drive'}</Text>
+                                  <UploadToCloud />
+                                  <Text>{driveBusy ? 'Syncing...' : 'Sync Now'}</Text>
                                 </Button>
-                              ) : (
-                                <>
-                                  <Button
-                                    variant="accent"
-                                    size="S"
-                                    isDisabled={driveBusy}
-                                    onPress={async () => {
-                                      setDriveBusy(true);
-                                      try {
-                                        const res = await syncWithGoogleDrive({ interactive: true, forceUpload: false });
-                                        if (res?.state) {
-                                          await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
-                                        }
-                                        showToast('Synced with Google Drive!', 'positive');
-                                      } catch (err) {
-                                        showToast(err?.message || 'Sync failed.', 'negative');
-                                      } finally {
-                                        setDriveBusy(false);
-                                      }
-                                    }}
-                                  >
-                                    <UploadToCloud />
-                                    <Text>{driveBusy ? 'Syncing...' : 'Sync Now'}</Text>
-                                  </Button>
 
-                                  <ActionButton
-                                    size="S"
-                                    isDisabled={driveBusy}
-                                    onPress={async () => {
-                                      setDriveBusy(true);
-                                      try {
-                                        const res = await syncWithGoogleDrive({ interactive: true, forcePull: true });
-                                        if (res?.state) {
-                                          await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
-                                        }
-                                        showToast('Merged latest data from Google Drive!', 'positive');
-                                      } catch (err) {
-                                        showToast(err?.message || 'Pull from Drive failed.', 'negative');
-                                      } finally {
-                                        setDriveBusy(false);
+                                <ActionButton
+                                  size="S"
+                                  isDisabled={driveBusy}
+                                  onPress={async () => {
+                                    setDriveBusy(true);
+                                    try {
+                                      const res = await syncWithGoogleDrive({ interactive: true, forcePull: true });
+                                      if (res?.state) {
+                                        await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
                                       }
-                                    }}
-                                  >
-                                    <Refresh />
-                                    <Text>Pull from Drive</Text>
-                                  </ActionButton>
-
-                                  <ActionButton
-                                    size="S"
-                                    isDisabled={driveBusy}
-                                    onPress={() =>
-                                      requestDelete({
-                                        title: 'Disconnect Google Drive?',
-                                        message:
-                                          'Disconnect automatic Google Drive sync? Your local workspace data stays untouched on this device.',
-                                        confirmLabel: 'Disconnect',
-                                        onConfirm: async () => {
-                                          const next = await disconnectGoogleDrive();
-                                          await onReplaceState(next, { markDirty: false, trackDeletions: false });
-                                          showToast('Disconnected Google Drive.');
-                                        }
-                                      })
+                                      showToast('Merged latest data from Google Drive!', 'positive');
+                                    } catch (err) {
+                                      showToast(err?.message || 'Pull from Drive failed.', 'negative');
+                                    } finally {
+                                      setDriveBusy(false);
                                     }
-                                  >
-                                    <Text>Disconnect</Text>
-                                  </ActionButton>
-                                </>
-                              )}
-                            </div>
+                                  }}
+                                >
+                                  <Refresh />
+                                  <Text>Pull from Drive</Text>
+                                </ActionButton>
+
+                                <ActionButton
+                                  size="S"
+                                  isDisabled={driveBusy}
+                                  onPress={() =>
+                                    requestDelete({
+                                      title: 'Disconnect Google Drive?',
+                                      message:
+                                        'Disconnect automatic Google Drive sync? Your local workspace data stays untouched on this device.',
+                                      confirmLabel: 'Disconnect',
+                                      onConfirm: async () => {
+                                        const next = await disconnectGoogleDrive();
+                                        await onReplaceState(next, { markDirty: false, trackDeletions: false });
+                                        showToast('Disconnected Google Drive.');
+                                      }
+                                    })
+                                  }
+                                >
+                                  <Text>Disconnect</Text>
+                                </ActionButton>
+                              </>
+                            )}
                           </div>
                         </div>
-                      );
-                    })()}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {activeTab === 'backup' && (
+                  <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
                     <div
                       className={`wt-settings-card ${style({
                         display: 'flex',

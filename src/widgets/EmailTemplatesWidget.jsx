@@ -25,17 +25,7 @@ import {
 import { BulkActionBar } from '../components/BulkActionBar.jsx';
 import { useConfirmDelete } from '../components/ConfirmDeleteDialog.jsx';
 import { exportItemsCsv, exportItemsJson, toggleIdInArray } from '../utils/export.js';
-import { makeId } from '../utils/storage.js';
-
-const TEMPLATE_CATEGORIES = [
-  { id: 'quotation', label: 'Quotation' },
-  { id: 'follow-up', label: 'Follow-Up' },
-  { id: 'payment-reminder', label: 'Payment Reminder' },
-  { id: 'introduction', label: 'Introduction' },
-  { id: 'custom', label: 'Custom' }
-];
-
-const CAT_LABEL = Object.fromEntries(TEMPLATE_CATEGORIES.map((c) => [c.id, c.label]));
+import { DEFAULT_EMAIL_CATEGORIES, makeId } from '../utils/storage.js';
 
 const TEMPLATE_VARIABLES = [
   { key: 'client_name', label: 'Client Name', description: 'Recipient full or first name' },
@@ -139,6 +129,14 @@ function VariableMenu({ vars, query, activeIndex, onSelect }) {
 
 export function EmailTemplatesWidget({ state, onUpdateState, showToast }) {
   const templates = state.emailTemplates || [];
+  const emailCategories =
+    Array.isArray(state.emailCategories) && state.emailCategories.length > 0
+      ? state.emailCategories
+      : DEFAULT_EMAIL_CATEGORIES;
+  const catLabel = useMemo(
+    () => Object.fromEntries(emailCategories.map((c) => [c.id, c.label])),
+    [emailCategories]
+  );
   const clients = state.clients || [];
   const { confirmDialog, requestDelete } = useConfirmDelete();
 
@@ -468,7 +466,7 @@ export function EmailTemplatesWidget({ state, onUpdateState, showToast }) {
               onSelectionChange={(k) => setCategoryFilter(String(k))}
             >
               <PickerItem id="all">All ({templates.length})</PickerItem>
-              {TEMPLATE_CATEGORIES.map((c) => (
+              {emailCategories.map((c) => (
                 <PickerItem key={c.id} id={c.id}>
                   {c.label}
                 </PickerItem>
@@ -538,7 +536,7 @@ export function EmailTemplatesWidget({ state, onUpdateState, showToast }) {
                     <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
                       <span style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                         <Badge variant={isSelected ? 'accent' : 'neutral'} fillStyle="subtle" size="S">
-                          {CAT_LABEL[tpl.category] || tpl.category}
+                          {catLabel[tpl.category] || tpl.category}
                         </Badge>
                       </span>
                       <Text styles={style({ font: 'body-xs', color: 'neutral-subdued', truncate: true })}>
@@ -611,7 +609,7 @@ export function EmailTemplatesWidget({ state, onUpdateState, showToast }) {
               <div className={style({ display: 'grid', gridTemplateColumns: '[repeat(auto-fit, minmax(min(100%, 160px), 1fr))]', gap: 8 })}>
                 <TextField label="Template Name" placeholder="Q4 Proposal Follow-Up" value={name} onChange={setName} />
                 <Picker label="Category" selectedKey={category} onSelectionChange={(k) => setCategory(String(k))}>
-                  {TEMPLATE_CATEGORIES.map((c) => (
+                  {emailCategories.map((c) => (
                     <PickerItem key={c.id} id={c.id}>
                       {c.label}
                     </PickerItem>
