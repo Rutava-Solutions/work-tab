@@ -59,10 +59,17 @@ jobs:
           PORT="${SERVER_PORT:-22}"
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "${SERVER_SSH_KEY}" > ~/.ssh/deploy_key
+          # Strip Windows CRLF (\r) so OpenSSH libcrypto parses keys pasted on Windows cleanly
+          printf '%s\n' "${SERVER_SSH_KEY}" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -p "${PORT}" -H "${SERVER_HOST}" >> ~/.ssh/known_hosts
 
+          # Validate private key locally on runner before connecting
+          ssh-keygen -y -P "" -f ~/.ssh/deploy_key >/dev/null || {
+            echo "ERROR: SERVER_SSH_KEY is invalid, missing BEGIN/END headers, is a public/.ppk key, or has a passphrase."
+            exit 1
+          }
+
           # Ensure target directory exists, then mirror ONLY dist/ contents into it
-          ssh -i ~/.ssh/deploy_key -p "${PORT}" "${SERVER_USER}@${SERVER_HOST}" "mkdir -p '${SERVER_TARGET_DIR}'"
-          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key -p ${PORT}" dist/ "${SERVER_USER}@${SERVER_HOST}:${SERVER_TARGET_DIR%/}/"
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -p "${PORT}" "${SERVER_USER}@${SERVER_HOST}" "mkdir -p '${SERVER_TARGET_DIR}'"
+          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -p ${PORT}" dist/ "${SERVER_USER}@${SERVER_HOST}:${SERVER_TARGET_DIR%/}/"
