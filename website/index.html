@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Work Tab — Offline-First Chrome New Tab Agency &amp; Freelancer Workspace</title>
   <link rel="canonical" href="https://worktab.rutava.solutions/" />
-  <meta name="description" content="Work Tab replaces Chrome's blank New Tab with an offline-first productivity workspace featuring Client CRM, Kanban Leads, Invoices &amp; Quotations, Expense Tracker, Prompt Library, PIN-encrypted Vault, and optional Google Drive AppData sync." />
+  <meta name="description" content="Work Tab replaces Chrome's blank New Tab with a multi-theme offline-first agency &amp; freelancer workspace: Stock, Material Monokai &amp; Fluent UI, Sticky Sidebar or Horizontal Menu, Client CRM, Kanban Leads, Invoices &amp; Quotations, Calendar Month/Week Views, Taxonomy, Prompt Library, PIN-encrypted Vault, and optional Google Drive AppData sync." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
   <link rel="shortcut icon" href="./favicon.ico" />
@@ -41,6 +41,10 @@
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       padding: 0;
@@ -51,7 +55,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 0 20px;
     }
@@ -96,10 +100,18 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
+      gap: 16px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
       font-size: 14px;
       font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
     }
 
     .nav-links a {
@@ -123,6 +135,11 @@
       border: 1px solid var(--border);
       color: var(--text);
       background: var(--surface);
+      transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .btn:hover {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
     }
 
     .btn-primary {
@@ -133,6 +150,7 @@
 
     .btn-primary:hover {
       background: var(--accent-hover);
+      border-color: transparent;
     }
 
     .hero {
@@ -155,15 +173,15 @@
 
     h1 {
       margin: 0 auto 14px;
-      max-width: 780px;
+      max-width: 820px;
       font-size: clamp(30px, 4.5vw, 48px);
-      line-height: 1.15;
+      line-height: 1.14;
       letter-spacing: -0.025em;
     }
 
     .hero p {
       margin: 0 auto 26px;
-      max-width: 680px;
+      max-width: 720px;
       font-size: 17px;
       color: var(--muted);
     }
@@ -181,7 +199,7 @@
       width: 100%;
       border-radius: 16px;
       border: 1px solid var(--border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
       display: block;
     }
 
@@ -207,8 +225,14 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
     }
 
     .card {
@@ -227,6 +251,53 @@
       margin: 0;
       font-size: 14px;
       color: var(--muted);
+    }
+
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shot-card img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .shot-card h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .shot-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
 
     .sync-box {
@@ -292,6 +363,8 @@
       </a>
       <nav class="nav-links" aria-label="Primary Navigation">
         <a href="#features">Features</a>
+        <a href="#showcase">Workspace Tour</a>
+        <a href="#themes">Design Systems</a>
         <a href="#google-drive">Google Drive Sync</a>
         <a href="#install">Chrome Install</a>
         <a href="https://worktab.rutava.solutions/privacy_policy">Privacy Policy</a>
@@ -303,48 +376,119 @@
   <main class="container">
     <section class="hero">
       <span class="badge">Apache 2.0 Open Source Chrome Extension · No Login Required</span>
-      <h1>Work Tab — Offline-First Chrome New Tab Workspace &amp; Agency CRM</h1>
+      <h1>Work Tab — Your Multi-Theme Agency &amp; Freelancer New Tab OS</h1>
       <p>
-        <strong>Work Tab</strong> by <strong>Rutava Solutions</strong> is a free, publicly accessible Chrome New Tab and Side Panel workspace for freelancers, solopreneurs, and digital agencies. Work Tab lets you manage clients, leads, quotations, invoices, expenses, tasks, AI prompts, and PIN-encrypted credentials locally in your browser—and optionally connect Google Drive (<code>drive.appdata</code>) solely to back up and sync your workspace JSON across devices.
+        <strong>Work Tab</strong> by <strong>Rutava Solutions</strong> replaces Chrome&rsquo;s blank New Tab and Side Panel with an offline-first command center for solopreneurs, designers, developers, and agencies. Switch effortlessly between <strong>Adobe Spectrum S2</strong>, <strong>Material Monokai</strong>, and <strong>Microsoft Fluent UI</strong> across Horizontal Tabs or a Sticky Sidebar, manage CRM pipelines, billing, calendar schedules, taxonomy catalogs, AI prompts, and PIN-encrypted secrets locally—with optional Google Drive (<code>drive.appdata</code>) sync.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#features">Explore Features</a>
+        <a class="btn" href="#showcase">See Live Screens</a>
         <a class="btn" href="#google-drive">How Google Data Is Used</a>
-        <a class="btn" href="https://worktab.rutava.solutions/privacy_policy">Privacy Policy</a>
-        <a class="btn" href="https://worktab.rutava.solutions/terms_of_service">Terms of Service</a>
+        <a class="btn" href="https://github.com/Rutava-Solutions/work-tab" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
       </div>
-      <img class="hero-shot" src="./screenshots/home-dark.webp" alt="Work Tab Dashboard Workspace Preview" />
+      <img class="hero-shot" src="./screenshots/home-dark.webp" alt="Work Tab Dashboard with Sticky Sidebar, Tall Full-Width Clock, Digital QR Cards and Full-Width Calendar" />
     </section>
 
     <section id="features">
       <div class="section-head">
         <h2>Purpose &amp; Core Capabilities</h2>
-        <p>Built for solopreneurs, designers, developers, and digital agencies working out of Chrome every day.</p>
+        <p>Every workflow a solo founder or digital studio runs daily inside Chrome, engineered for instant speed offline.</p>
       </div>
       <div class="grid">
         <div class="card">
+          <h3>Sticky Sidebar &amp; Horizontal Modes</h3>
+          <p>Choose between a classic sticky top tab strip or a full-height <strong>Sticky Sidebar Mode</strong>, plus a persistent Chrome <strong>Side Panel</strong> and mobile app bottom bar.</p>
+        </div>
+        <div class="card">
+          <h3>Full-Width Clock, Cards &amp; Calendar</h3>
+          <p>Tall edge-to-edge dashboard clock, full-width monthly calendar strip, and Dual Personal &amp; Business QR cards with <code>1:1</code> avatar cropping, <code>.vcf</code>, PNG, and PDF exports.</p>
+        </div>
+        <div class="card">
           <h3>Client CRM &amp; Kanban Pipeline</h3>
-          <p>Track prospects across customizable stages, maintain client communication logs, and convert won leads into clients or invoices in one click.</p>
+          <p>Track prospects across drag-and-drop Kanban or List views, record timestamped client communication logs, and promote won leads into clients or invoices in one click.</p>
         </div>
         <div class="card">
-          <h3>Quotes, Invoices &amp; Payments</h3>
-          <p>Generate branded PDF and HTML quotations and invoices across 4 templates, track partial payments, and monitor open receivables.</p>
+          <h3>Quotes, Invoices &amp; Smart Line Items</h3>
+          <p>Build <strong>A4, A5, Letter, and Legal</strong> PDF/HTML quotes and invoices across 4 templates with partial payment tracking and an inline catalog combobox to pick, type, or create offerings live.</p>
         </div>
         <div class="card">
-          <h3>Expenses &amp; Profit Analytics</h3>
-          <p>Log categorized operating expenses and track Revenue Collected, Expenses, Net Profit, and 6-month trends on your Business Analytics dashboard.</p>
+          <h3>Taxonomy Catalog &amp; Categories</h3>
+          <p>Manage all <strong>Products &amp; Services</strong> alongside customizable categories for Prompt Library, Expense Tracker, Email Templates, and Quick Links in one dedicated section.</p>
         </div>
         <div class="card">
-          <h3>Tasks, Reminders &amp; Calendar</h3>
-          <p>Create daily, weekly, and monthly recurring tasks, schedule background Chrome Alarms, and export/sync events with Google Calendar (.ics).</p>
+          <h3>Month / Week Calendar &amp; Recurring Tasks</h3>
+          <p>Browse Google Calendar-style Month, Week, and List views, inspect any date&rsquo;s events, sync <code>.ics</code> schedules, trigger Chrome Alarms alerts, and automate Daily/Weekly/Monthly tasks.</p>
+        </div>
+        <div class="card">
+          <h3>Expenses, Analytics &amp; Email Studio</h3>
+          <p>Track operating expenses, monitor Revenue Collected vs. Net Profit across 6-month charts, and send reusable outreach templates with instant <code>{{variable}}</code> autocomplete.</p>
+        </div>
+        <div class="card">
+          <h3>Prompt Library &amp; 4-Col Notes Grid</h3>
+          <p>Store categorized AI prompts in a 3-column grid with variable highlights and 1-click copy, alongside a 4-column colored Notes grid using instant swatch circles.</p>
         </div>
         <div class="card">
           <h3>PIN-Encrypted Credential Vault</h3>
-          <p>Store client hosting logins and API keys encrypted client-side with PBKDF2-SHA256 and AES-GCM-256. Plaintext secrets never leave your device.</p>
+          <p>Protect website logins, hosting credentials, and API keys client-side using <code>PBKDF2-SHA256</code> and <code>AES-GCM-256</code>. Unlocks strictly with your local PIN.</p>
         </div>
-        <div class="card">
-          <h3>Email Templates, Prompts &amp; Digital Cards</h3>
-          <p>Insert dynamic <code>{{variables}}</code> into email templates, organize reusable AI prompts by category, and share QR/.vcf Business Cards.</p>
+      </div>
+    </section>
+
+    <section id="themes">
+      <div class="section-head">
+        <h2>3 Native Design Systems &amp; Streamlined Settings</h2>
+        <p>Switch design languages globally in Settings &rarr; Appearance &amp; Clock—every control, dialog, and icon swaps to native components.</p>
+      </div>
+      <div class="grid-2">
+        <div class="shot-card">
+          <img src="./screenshots/settings-dialog.webp" alt="Work Tab Settings showing pinned left sidebar, Menu Mode switcher, and 3-column Theme Skeleton Previews" />
+          <h3>Pinned-Rail Settings with 3-Column Theme Skeletons</h3>
+          <p>Scroll the active settings panel independently while the left navigation rail stays fixed. Preview <strong>Stock (Spectrum S2)</strong>, <strong>Material (Monokai MUI)</strong>, and <strong>Fluent (Microsoft Fluent UI)</strong> with live skeleton cards and a real-time Business Card theme preview.</p>
+          <div class="pill-row">
+            <span class="pill">Stock &middot; Spectrum S2</span>
+            <span class="pill">Material &middot; Monokai MUI</span>
+            <span class="pill">Fluent &middot; Microsoft UI</span>
+            <span class="pill">Split Cloud Sync &amp; JSON Backup</span>
+          </div>
+        </div>
+        <div class="shot-card">
+          <img src="./screenshots/home-light.webp" alt="Work Tab Fluent Light Workspace with Sticky Sidebar Navigation" />
+          <h3>Fluent Light &amp; Material Monokai Surfaces</h3>
+          <p>Light and dark palettes calibrated per theme—paired with icon-badged Chrome permissions, dedicated Cloud Sync and Backup &amp; Restore tabs, and companion dark/light browser toolbar themes.</p>
+          <div class="pill-row">
+            <span class="pill">Sticky Sidebar Rail</span>
+            <span class="pill">Horizontal Top Tabs</span>
+            <span class="pill">Mobile Bottom Nav (&lt;768px)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="section-head">
+        <h2>Workspace Tour</h2>
+        <p>Purpose-built screens crafted to reduce context switching inside your browser.</p>
+      </div>
+      <div class="grid-2">
+        <div class="shot-card">
+          <img src="./screenshots/reminders-gcal.webp" alt="Work Tab Calendar Month View with Reminders, Meetings, and Google Calendar Sync" />
+          <h3>Calendar &amp; Scheduling (Month, Week, List)</h3>
+          <p>Click any date cell to inspect or schedule tasks, meetings, and reminders, test desktop alerts, or export/import <code>.ics</code> calendars cleanly.</p>
+        </div>
+        <div class="shot-card">
+          <img src="./screenshots/taxonomy-section.webp" alt="Work Tab Taxonomy managing Products, Services, Prompt, Expense, Email, and Link Categories" />
+          <h3>Centralized Taxonomy &amp; Offerings Catalog</h3>
+          <p>Maintain reusable Services &amp; Products with default rates alongside Prompt, Expense, Email Template, and Quick Link categories in one place.</p>
+        </div>
+        <div class="shot-card">
+          <img src="./screenshots/invoice-builder.webp" alt="Work Tab Invoice Builder with Live Scaled A4 Preview and Payment Tracking" />
+          <h3>Quotations &amp; Invoices with Scaled Paper Preview</h3>
+          <p>Edit client details, type or pick catalog offerings inline in Line Items, record partial payments, and watch live A4/A5/Letter/Legal previews scale accurately.</p>
+        </div>
+        <div class="shot-card">
+          <img src="./screenshots/prompts-library.webp" alt="Work Tab 3-Column Prompt Library" />
+          <h3>3-Column Prompt Library &amp; 4-Column Notes</h3>
+          <p>Filter saved AI prompts by category, highlight <code>{{variables}}</code>, track copy usage, and capture color-coded notes across a clean 4-column grid.</p>
         </div>
       </div>
     </section>
@@ -355,7 +499,7 @@
           <span class="badge">Privacy-Preserving Sync</span>
           <h2 style="margin: 0 0 10px;">Why Work Tab Requests Optional Google Drive Access</h2>
           <p style="margin: 0; color: var(--muted); font-size: 15px;">
-            Work Tab runs 100% locally in Chrome by default. Users who want cross-device backup can optionally click <strong>Connect Google Drive</strong> inside Settings:
+            Work Tab runs 100% locally in Chrome by default. Users who want cross-device backup can optionally click <strong>Connect Google Drive</strong> inside <strong>Settings &rarr; Cloud Sync</strong>:
           </p>
           <ul>
             <li><strong>App-Only Scope (<code>drive.appdata</code>):</strong> Reads and writes only its own hidden <code>work-tab-sync.json</code> file—never touches your personal Drive files or folders.</li>
@@ -364,7 +508,7 @@
           </ul>
         </div>
         <div>
-          <img class="hero-shot" src="./screenshots/analytics-dashboard.webp" alt="Work Tab Analytics and CRM Overview" />
+          <img class="hero-shot" src="./screenshots/analytics-dashboard.webp" alt="Work Tab Business Analytics Dashboard" />
         </div>
       </div>
     </section>
@@ -373,7 +517,7 @@
       <div class="card">
         <h2 style="margin: 0 0 8px;">Public Chrome Extension Information</h2>
         <p style="margin: 0;">
-          All documentation, features, <a href="https://worktab.rutava.solutions/privacy_policy">Privacy Policy</a>, and <a href="https://worktab.rutava.solutions/terms_of_service">Terms of Service</a> for <strong>Work Tab</strong> are publicly readable on this page without any sign-in or account registration. For support, email <a href="mailto:info@rutava.solutions">info@rutava.solutions</a>.
+          All documentation, features, <a href="https://worktab.rutava.solutions/privacy_policy">Privacy Policy</a>, and <a href="https://worktab.rutava.solutions/terms_of_service">Terms of Service</a> for <strong>Work Tab</strong> are publicly readable on this page without any sign-in or account registration. View source code on <a href="https://github.com/Rutava-Solutions/work-tab" target="_blank" rel="noopener noreferrer">GitHub</a> or email support at <a href="mailto:info@rutava.solutions">info@rutava.solutions</a>.
         </p>
       </div>
     </section>
@@ -388,6 +532,7 @@
       <div class="footer-links">
         <a href="https://worktab.rutava.solutions/privacy_policy">Privacy Policy</a>
         <a href="https://worktab.rutava.solutions/terms_of_service">Terms of Service</a>
+        <a href="https://github.com/Rutava-Solutions/work-tab" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://rutava.solutions" target="_blank" rel="noopener noreferrer">Rutava Solutions</a>
       </div>
     </div>
