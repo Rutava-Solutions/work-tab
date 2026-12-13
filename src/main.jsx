@@ -1,5 +1,6 @@
 import '@react-spectrum/s2/page.css';
 import './styles/layout.css';
+import './styles/themes.css';
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';

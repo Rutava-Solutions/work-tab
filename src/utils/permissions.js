@@ -25,6 +25,12 @@ export const PERMISSION_DEFINITIONS = [
     title: 'Desktop Notifications',
     description: 'Shows native Chrome reminder popups when a scheduled reminder becomes due.',
     optional: true
+  },
+  {
+    key: 'identity',
+    title: 'Google Drive Sync',
+    description: 'Connects your Google Account via OAuth to automatically back up and sync workspace data to your Drive.',
+    optional: false
   }
 ];
 
@@ -36,7 +42,8 @@ export async function getPermissionsStatus() {
         storage: true,
         alarms: false,
         search: false,
-        notifications: false
+        notifications: false,
+        identity: false
       },
       notificationLevel: 'denied'
     };

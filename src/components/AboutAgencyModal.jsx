@@ -12,16 +12,16 @@ import {
   Text
 } from '@react-spectrum/s2';
 import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
-import Code from '@react-spectrum/s2/icons/Code';
 import Copy from '@react-spectrum/s2/icons/Copy';
 import DevicePhone from '@react-spectrum/s2/icons/DevicePhone';
 import Email from '@react-spectrum/s2/icons/Email';
 import GlobeGrid from '@react-spectrum/s2/icons/GlobeGrid';
 import HeartFilled from '@react-spectrum/s2/icons/HeartFilled';
+import Lock from '@react-spectrum/s2/icons/Lock';
+import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
 
 const AGENCY_INFO = {
   appName: 'Work Tab',
-  repoUrl: 'https://github.com/Rutava-Solutions/work-tab',
   name: 'Rutava Solutions',
   website: 'https://rutava.solutions',
   logoUrl: 'https://rutava.solutions/_astro/logo-dark.CGGyetuD.webp',
@@ -223,18 +223,18 @@ export function AboutAgencyModal({ isOpen, onClose, showToast }) {
                   })}
                 >
                   <div className={style({ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 })}>
-                    <Code />
-                    <Link href={AGENCY_INFO.repoUrl} target="_blank" rel="noopener noreferrer">
-                      {AGENCY_INFO.repoUrl}
+                    <Lock />
+                    <Link href={PRIVACY_POLICY_URL} target="_blank" rel="noopener noreferrer">
+                      Privacy Policy (11 December 2026)
                     </Link>
                   </div>
                   <ActionButton
                     isQuiet
                     size="S"
-                    aria-label="Copy GitHub repository URL"
+                    aria-label="Copy Privacy Policy URL"
                     onPress={() => {
-                      navigator.clipboard?.writeText(AGENCY_INFO.repoUrl);
-                      showToast('Copied GitHub repository URL!', 'positive');
+                      navigator.clipboard?.writeText(PRIVACY_POLICY_URL);
+                      showToast('Copied Privacy Policy URL!', 'positive');
                     }}
                   >
                     <Copy />

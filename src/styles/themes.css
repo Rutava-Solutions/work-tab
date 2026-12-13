@@ -1,0 +1,386 @@
+/* ==========================================================================
+   Work Tab Multi-Theme System:
+   - stock         : Pure Adobe React Spectrum S2 (no overrides)
+   - material      : Google Material Design 3 (Material You tonal elevation & pill geometry)
+   - glassmorphism : Translucent frosted glass surfaces over an ambient mesh canvas
+   - fluent        : Microsoft Fluent 2 (Windows 11 Mica backdrop, Acrylic bars & 8px bevels)
+   ========================================================================== */
+
+html[data-ui-theme="material"] #root > div,
+html[data-ui-theme="glassmorphism"] #root > div,
+html[data-ui-theme="fluent"] #root > div {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Smooth theme switching without jarring flashes */
+html[data-ui-theme]:not([data-ui-theme="stock"]) body,
+html[data-ui-theme]:not([data-ui-theme="stock"]) main article,
+html[data-ui-theme]:not([data-ui-theme="stock"]) header,
+html[data-ui-theme]:not([data-ui-theme="stock"]) .wt-sidepanel-card {
+  transition: background 220ms ease, background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, border-radius 220ms ease;
+}
+
+/* ==========================================================================
+   1. MATERIAL (Google Material Design 3 / Material You)
+   ========================================================================== */
+
+html[data-ui-theme="material"] body {
+  font-family: "Roboto", "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] body {
+  background-color: #11131a;
+  background-image: radial-gradient(circle at 12% 0%, rgba(168, 199, 250, 0.08), transparent 46%);
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] body {
+  background-color: #f3f6fc;
+  background-image: radial-gradient(circle at 12% 0%, rgba(11, 87, 208, 0.06), transparent 46%);
+}
+
+html[data-ui-theme="material"] header {
+  border-bottom-color: transparent !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] header,
+html[data-ui-theme="material"][data-color-mode="dark"] nav.nav-tabs-scroller {
+  background-color: #191c24 !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] header,
+html[data-ui-theme="material"][data-color-mode="light"] nav.nav-tabs-scroller {
+  background-color: #edf2fa !important;
+}
+
+html[data-ui-theme="material"] main article,
+html[data-ui-theme="material"] .wt-sidepanel-card {
+  border-radius: 24px !important;
+  border-width: 0 !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] main article,
+html[data-ui-theme="material"][data-color-mode="dark"] .wt-sidepanel-card {
+  background-color: #1e212b !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.24) !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] main article,
+html[data-ui-theme="material"][data-color-mode="light"] .wt-sidepanel-card {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(30, 58, 138, 0.05) !important;
+}
+
+html[data-ui-theme="material"] [role="dialog"] {
+  border-radius: 28px !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] [role="dialog"] {
+  background-color: #212530 !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55) !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] [role="dialog"] {
+  background-color: #f8faff !important;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.14) !important;
+}
+
+html[data-ui-theme="material"] [role="tab"] {
+  border-radius: 999px !important;
+  padding-inline: 12px !important;
+  margin-block: 4px !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] [role="tab"][aria-selected="true"] {
+  background-color: rgba(168, 199, 250, 0.18) !important;
+  color: #a8c7fa !important;
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] [role="tab"][aria-selected="true"] {
+  background-color: #d3e3fd !important;
+  color: #0842a0 !important;
+}
+
+/* ==========================================================================
+   2. GLASSMORPHISM (Translucent Frosted Blur + Specular Mesh)
+   ========================================================================== */
+
+html[data-ui-theme="glassmorphism"][data-color-mode="dark"] body {
+  background-color: #080b14;
+  background-image:
+    radial-gradient(at 8% 12%, rgba(59, 130, 246, 0.34) 0px, transparent 48%),
+    radial-gradient(at 88% 16%, rgba(139, 92, 246, 0.28) 0px, transparent 44%),
+    radial-gradient(at 52% 94%, rgba(16, 185, 129, 0.2) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="light"] body {
+  background-color: #eaf0fc;
+  background-image:
+    radial-gradient(at 10% 8%, rgba(96, 165, 250, 0.38) 0px, transparent 48%),
+    radial-gradient(at 88% 18%, rgba(167, 139, 250, 0.32) 0px, transparent 46%),
+    radial-gradient(at 50% 92%, rgba(52, 211, 153, 0.24) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+html[data-ui-theme="glassmorphism"] header,
+html[data-ui-theme="glassmorphism"] nav.nav-tabs-scroller {
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="dark"] header {
+  background-color: rgba(14, 19, 32, 0.58) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="dark"] nav.nav-tabs-scroller {
+  background-color: rgba(18, 25, 42, 0.44) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="light"] header {
+  background-color: rgba(255, 255, 255, 0.62) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="light"] nav.nav-tabs-scroller {
+  background-color: rgba(255, 255, 255, 0.46) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.68) !important;
+}
+
+html[data-ui-theme="glassmorphism"] main article,
+html[data-ui-theme="glassmorphism"] .wt-sidepanel-card {
+  border-radius: 20px !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="dark"] main article,
+html[data-ui-theme="glassmorphism"][data-color-mode="dark"] .wt-sidepanel-card {
+  background-color: rgba(17, 23, 39, 0.56) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="light"] main article,
+html[data-ui-theme="glassmorphism"][data-color-mode="light"] .wt-sidepanel-card {
+  background-color: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow:
+    0 14px 34px rgba(30, 41, 59, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+html[data-ui-theme="glassmorphism"] [role="dialog"] {
+  border-radius: 22px !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="dark"] [role="dialog"] {
+  background-color: rgba(16, 22, 37, 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56) !important;
+}
+
+html[data-ui-theme="glassmorphism"][data-color-mode="light"] [role="dialog"] {
+  background-color: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* ==========================================================================
+   3. FLUENT (Microsoft Fluent 2 / Windows 11 Mica & Acrylic)
+   ========================================================================== */
+
+html[data-ui-theme="fluent"] body {
+  font-family: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] body {
+  background-color: #1c1d20;
+  background-image:
+    radial-gradient(at 14% 4%, rgba(76, 194, 255, 0.11) 0px, transparent 52%),
+    radial-gradient(at 86% 88%, rgba(0, 120, 212, 0.1) 0px, transparent 48%);
+  background-attachment: fixed;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] body {
+  background-color: #f3f5f8;
+  background-image:
+    radial-gradient(at 14% 4%, rgba(0, 120, 212, 0.08) 0px, transparent 52%),
+    radial-gradient(at 88% 88%, rgba(59, 130, 246, 0.06) 0px, transparent 48%);
+  background-attachment: fixed;
+}
+
+html[data-ui-theme="fluent"] header,
+html[data-ui-theme="fluent"] nav.nav-tabs-scroller {
+  backdrop-filter: blur(28px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(145%) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] header {
+  background-color: rgba(31, 33, 37, 0.84) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] nav.nav-tabs-scroller {
+  background-color: rgba(36, 38, 43, 0.78) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] header {
+  background-color: rgba(249, 250, 252, 0.86) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] nav.nav-tabs-scroller {
+  background-color: rgba(244, 246, 249, 0.82) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+html[data-ui-theme="fluent"] main article,
+html[data-ui-theme="fluent"] .wt-sidepanel-card {
+  border-radius: 8px !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] main article,
+html[data-ui-theme="fluent"][data-color-mode="dark"] .wt-sidepanel-card {
+  background-color: rgba(41, 43, 48, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] main article,
+html[data-ui-theme="fluent"][data-color-mode="light"] .wt-sidepanel-card {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-ui-theme="fluent"] [role="dialog"] {
+  border-radius: 8px !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] [role="dialog"] {
+  background-color: #27292e !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.56) !important;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] [role="dialog"] {
+  background-color: #fbfcfd !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12) !important;
+}
+
+html[data-ui-theme="fluent"] [role="tab"][aria-selected="true"] {
+  position: relative;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: #4cc2ff;
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: #0078d4;
+}
+
+/* ==========================================================================
+   4. Visual Theme Swatches for Settings Picker
+   ========================================================================== */
+
+.wt-theme-swatch {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  gap: 6px;
+}
+
+.wt-theme-swatch-card {
+  width: 64%;
+  height: 28px;
+}
+
+.wt-theme-swatch-pill {
+  width: 22px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.wt-theme-swatch.is-stock {
+  background: #141414;
+}
+.wt-theme-swatch.is-stock .wt-theme-swatch-card {
+  background: #222222;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+}
+.wt-theme-swatch.is-stock .wt-theme-swatch-pill {
+  background: #3b63fb;
+}
+
+.wt-theme-swatch.is-material {
+  background: linear-gradient(135deg, #11131a, #191c24);
+}
+.wt-theme-swatch.is-material .wt-theme-swatch-card {
+  background: #232735;
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.wt-theme-swatch.is-material .wt-theme-swatch-pill {
+  background: #a8c7fa;
+}
+
+.wt-theme-swatch.is-glassmorphism {
+  background: radial-gradient(circle at 20% 20%, #3b82f6, #1e1b4b 65%, #10b981);
+}
+.wt-theme-swatch.is-glassmorphism .wt-theme-swatch-card {
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 12px;
+}
+.wt-theme-swatch.is-glassmorphism .wt-theme-swatch-pill {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.wt-theme-swatch.is-fluent {
+  background: linear-gradient(135deg, #1b1c20, #232c3b);
+}
+.wt-theme-swatch.is-fluent .wt-theme-swatch-card {
+  background: rgba(45, 48, 55, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+.wt-theme-swatch.is-fluent .wt-theme-swatch-pill {
+  background: #4cc2ff;
+  border-radius: 2px;
+  height: 4px;
+  align-self: flex-end;
+}

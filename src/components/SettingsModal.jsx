@@ -25,7 +25,12 @@ import Add from '@react-spectrum/s2/icons/Add';
 import Briefcase from '@react-spectrum/s2/icons/Briefcase';
 import Camera from '@react-spectrum/s2/icons/Camera';
 import CheckmarkCircle from '@react-spectrum/s2/icons/CheckmarkCircle';
+import Cloud from '@react-spectrum/s2/icons/Cloud';
+import CloudStateDisconnected from '@react-spectrum/s2/icons/CloudStateDisconnected';
+import CloudStateError from '@react-spectrum/s2/icons/CloudStateError';
+import CloudStateOnline from '@react-spectrum/s2/icons/CloudStateOnline';
 import Contrast from '@react-spectrum/s2/icons/Contrast';
+import Copy from '@react-spectrum/s2/icons/Copy';
 import DataSettings from '@react-spectrum/s2/icons/DataSettings';
 import Delete from '@react-spectrum/s2/icons/Delete';
 import Download from '@react-spectrum/s2/icons/Download';
@@ -34,10 +39,12 @@ import Percentage from '@react-spectrum/s2/icons/Percentage';
 import Refresh from '@react-spectrum/s2/icons/Refresh';
 import Tag from '@react-spectrum/s2/icons/Tag';
 import Upload from '@react-spectrum/s2/icons/Upload';
+import UploadToCloud from '@react-spectrum/s2/icons/UploadToCloud';
 import User from '@react-spectrum/s2/icons/User';
 import UserAvatar from '@react-spectrum/s2/icons/UserAvatar';
 import UserLock from '@react-spectrum/s2/icons/UserLock';
 import { CURRENCIES, formatMoney } from '../utils/currency.js';
+import { connectGoogleDrive, disconnectGoogleDrive, isDriveSyncRuntimeAvailable, syncWithGoogleDrive } from '../utils/googleDriveSync.js';
 import { PRESET_AVATARS, compressSquareImage } from '../utils/image.js';
 import {
   PERMISSION_DEFINITIONS,
@@ -47,7 +54,8 @@ import {
 } from '../utils/permissions.js';
 import { makeId } from '../utils/storage.js';
 import { useConfirmDelete } from './ConfirmDeleteDialog.jsx';
-import { THEME_MODES } from '../utils/theme.js';
+import { PRIVACY_POLICY_URL } from './PrivacyPolicyPage.jsx';
+import { THEME_MODES, UI_THEMES } from '../utils/theme.js';
 import { Avatar, PRESET_AVATAR_ICONS } from './Avatar.jsx';
 
 const CARD_STYLE_LABELS = [
@@ -73,7 +81,7 @@ const SETTINGS_GROUPS = [
     items: [
       { id: 'appearance', label: 'Appearance & Clock', icon: Contrast },
       { id: 'permissions', label: 'Permissions', icon: UserLock },
-      { id: 'backup', label: 'Backup & Reset', icon: DataSettings }
+      { id: 'backup', label: 'Cloud Sync & Backup', icon: DataSettings }
     ]
   }
 ];
@@ -101,11 +109,11 @@ const SECTION_META = {
   },
   permissions: {
     title: 'Chrome Permissions',
-    subtitle: 'Inspect extension permissions and toggle optional desktop reminder alerts.'
+    subtitle: 'Inspect extension permissions and toggle optional alerts or Google Drive identity access.'
   },
   backup: {
-    title: 'Backup & Reset',
-    subtitle: 'Export JSON snapshots, restore local data, or reset your workspace.'
+    title: 'Cloud Sync & Backup',
+    subtitle: 'Connect Google Drive for automatic cross-device sync, export JSON backups, or reset.'
   }
 };
 
@@ -144,9 +152,10 @@ export function SettingsModal({
   const [svcType, setSvcType] = useState('service');
   const [svcPrice, setSvcPrice] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [driveBusy, setDriveBusy] = useState(false);
   const [permState, setPermState] = useState({
     isExtensionContext: true,
-    permissions: { storage: true, alarms: true, search: true, notifications: false }
+    permissions: { storage: true, alarms: true, search: true, notifications: false, identity: false }
   });
 
   useEffect(() => {
@@ -705,11 +714,86 @@ export function SettingsModal({
                         backgroundColor: 'layer-1',
                         borderWidth: 1,
                         borderStyle: 'solid',
+                        borderColor: 'gray-200',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 12
+                      })}
+                    >
+                      <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+                          Design System (Multi-Theme)
+                        </Text>
+                        <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                          Applies across both Workspace &amp; Side Panel
+                        </Text>
+                      </div>
+
+                      <div
+                        className={style({
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                          gap: 12
+                        })}
+                      >
+                        {UI_THEMES.map((themeItem) => {
+                          const selected = (state.settings.uiTheme || 'stock') === themeItem.id;
+                          return (
+                            <button
+                              key={themeItem.id}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => {
+                                onUpdateState((draft) => {
+                                  draft.settings.uiTheme = themeItem.id;
+                                });
+                                showToast(`Theme style: ${themeItem.label}`, 'positive');
+                              }}
+                              style={{
+                                appearance: 'none',
+                                textAlign: 'left',
+                                cursor: 'pointer',
+                                padding: 12,
+                                borderRadius: 12,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 8,
+                                color: 'inherit',
+                                background: selected ? 'rgba(59, 99, 251, 0.12)' : 'transparent',
+                                border: selected ? '2px solid #3b63fb' : '1px solid rgba(128, 128, 128, 0.28)'
+                              }}
+                            >
+                              <div className={`wt-theme-swatch is-${themeItem.id}`}>
+                                <div className="wt-theme-swatch-card" />
+                                <div className="wt-theme-swatch-pill" />
+                              </div>
+                              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                                <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>{themeItem.label}</Text>
+                                <Badge variant={selected ? 'accent' : 'neutral'} fillStyle="subtle" size="S">
+                                  {themeItem.badge}
+                                </Badge>
+                              </div>
+                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                                {themeItem.description}
+                              </Text>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div
+                      className={style({
+                        padding: 16,
+                        borderRadius: 'lg',
+                        backgroundColor: 'layer-1',
+                        borderWidth: 1,
+                        borderStyle: 'solid',
                         borderColor: 'gray-200'
                       })}
                     >
                       <RadioGroup
-                        label="Theme Mode"
+                        label="Color Scheme"
                         orientation="horizontal"
                         value={state.settings.themeMode}
                         onChange={(val) =>
@@ -817,9 +901,9 @@ export function SettingsModal({
                                 variant="secondary"
                                 size="S"
                                 onPress={async () => {
-                                  await removeOptionalPermission('notifications');
+                                  await removeOptionalPermission(def.key);
                                   setPermState(await getPermissionsStatus());
-                                  showToast('Desktop notifications disabled.');
+                                  showToast(`${def.title} disabled.`);
                                 }}
                               >
                                 Disable
@@ -829,10 +913,10 @@ export function SettingsModal({
                                 variant="accent"
                                 size="S"
                                 onPress={async () => {
-                                  const ok = await requestOptionalPermission('notifications');
+                                  const ok = await requestOptionalPermission(def.key);
                                   setPermState(await getPermissionsStatus());
                                   showToast(
-                                    ok ? 'Desktop notifications enabled!' : 'Permission declined.',
+                                    ok ? `${def.title} enabled!` : 'Permission declined.',
                                     ok ? 'positive' : 'neutral'
                                   );
                                 }}
@@ -848,6 +932,239 @@ export function SettingsModal({
 
                 {activeTab === 'backup' && (
                   <div className={style({ display: 'flex', flexDirection: 'column', gap: 12 })}>
+                    {/* Google Drive Auto-Sync Card */}
+                    {(() => {
+                      const ds = state.driveSync || {};
+                      const isConnected = Boolean(ds.enabled);
+                      const extRuntime = isDriveSyncRuntimeAvailable();
+                      const lastSyncLabel = ds.lastSyncedAt
+                        ? new Intl.DateTimeFormat(undefined, {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          }).format(new Date(ds.lastSyncedAt))
+                        : 'Never';
+
+                      return (
+                        <div
+                          className={style({
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 12,
+                            padding: 16,
+                            borderRadius: 'lg',
+                            backgroundColor: 'layer-1',
+                            borderWidth: 1,
+                            borderStyle: 'solid',
+                            borderColor: 'gray-200'
+                          })}
+                        >
+                          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                              {isConnected ? (
+                                ds.lastError ? <CloudStateError /> : <CloudStateOnline />
+                              ) : (
+                                <CloudStateDisconnected />
+                              )}
+                              <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+                                Google Drive Auto-Sync
+                              </Text>
+                              <Badge
+                                variant={
+                                  ds.lastError
+                                    ? 'negative'
+                                    : isConnected
+                                    ? ds.pendingChanges
+                                      ? 'notice'
+                                      : 'positive'
+                                    : 'neutral'
+                                }
+                                fillStyle="subtle"
+                                size="S"
+                              >
+                                {ds.lastError
+                                  ? 'Attention Needed'
+                                  : isConnected
+                                  ? ds.pendingChanges
+                                    ? 'Pending Sync'
+                                    : 'Connected'
+                                  : 'Not Connected'}
+                              </Badge>
+                            </div>
+
+                            {isConnected && (
+                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                                {ds.accountEmail ? `${ds.accountEmail} · ` : ''}Last sync: {lastSyncLabel}
+                              </Text>
+                            )}
+                          </div>
+
+                          <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                            Keep local storage instant &amp; offline-first while automatically backing up and merging your leads, invoices, tasks, prompts, and PIN-encrypted vault across devices via your own Google Drive.{' '}
+                            <a
+                              href={PRIVACY_POLICY_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{ color: '#5b82ff', textDecoration: 'underline' }}
+                            >
+                              Privacy Policy
+                            </a>
+                          </Text>
+
+                          {!extRuntime && (
+                            <div
+                              className={style({
+                                padding: 12,
+                                borderRadius: 'default',
+                                backgroundColor: 'layer-2',
+                                borderWidth: 1,
+                                borderStyle: 'solid',
+                                borderColor: 'gray-200'
+                              })}
+                            >
+                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                                Google Drive OAuth uses Chrome’s native Identity API and becomes active once Work Tab is loaded inside Chrome (chrome://extensions).
+                              </Text>
+                            </div>
+                          )}
+
+                          {ds.lastError && (
+                            <div
+                              className={style({
+                                padding: 12,
+                                borderRadius: 'default',
+                                backgroundColor: 'negative-subtle',
+                                borderWidth: 1,
+                                borderStyle: 'solid',
+                                borderColor: 'negative'
+                              })}
+                            >
+                              <Text styles={style({ font: 'body-xs' })}>{ds.lastError}</Text>
+                            </div>
+                          )}
+
+                          <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' })}>
+                            {isConnected ? (
+                              <Switch
+                                isSelected={ds.autoSync !== false}
+                                onChange={(checked) =>
+                                  onUpdateState(
+                                    (draft) => {
+                                      draft.driveSync.autoSync = checked;
+                                    },
+                                    { markDirty: false, trackDeletions: false }
+                                  )
+                                }
+                              >
+                                Auto-sync changes in background
+                              </Switch>
+                            ) : (
+                              <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                                Sync file: work-tab-sync.json (Vault stays PIN-encrypted)
+                              </Text>
+                            )}
+
+                            <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                              {!isConnected ? (
+                                <Button
+                                  variant="accent"
+                                  size="S"
+                                  isDisabled={driveBusy}
+                                  onPress={async () => {
+                                    setDriveBusy(true);
+                                    try {
+                                      const res = await connectGoogleDrive({
+                                        folderScope: 'appdata'
+                                      });
+                                      if (res?.state) {
+                                        await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
+                                      }
+                                      setPermState(await getPermissionsStatus());
+                                      showToast('Connected & synced with Google Drive!', 'positive');
+                                    } catch (err) {
+                                      showToast(err?.message || 'Could not connect Google Drive.', 'negative');
+                                    } finally {
+                                      setDriveBusy(false);
+                                    }
+                                  }}
+                                >
+                                  <Cloud />
+                                  <Text>{driveBusy ? 'Connecting...' : 'Connect Google Drive'}</Text>
+                                </Button>
+                              ) : (
+                                <>
+                                  <Button
+                                    variant="accent"
+                                    size="S"
+                                    isDisabled={driveBusy}
+                                    onPress={async () => {
+                                      setDriveBusy(true);
+                                      try {
+                                        const res = await syncWithGoogleDrive({ interactive: true, forceUpload: false });
+                                        if (res?.state) {
+                                          await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
+                                        }
+                                        showToast('Synced with Google Drive!', 'positive');
+                                      } catch (err) {
+                                        showToast(err?.message || 'Sync failed.', 'negative');
+                                      } finally {
+                                        setDriveBusy(false);
+                                      }
+                                    }}
+                                  >
+                                    <UploadToCloud />
+                                    <Text>{driveBusy ? 'Syncing...' : 'Sync Now'}</Text>
+                                  </Button>
+
+                                  <ActionButton
+                                    size="S"
+                                    isDisabled={driveBusy}
+                                    onPress={async () => {
+                                      setDriveBusy(true);
+                                      try {
+                                        const res = await syncWithGoogleDrive({ interactive: true, forcePull: true });
+                                        if (res?.state) {
+                                          await onReplaceState(res.state, { markDirty: false, trackDeletions: false });
+                                        }
+                                        showToast('Merged latest data from Google Drive!', 'positive');
+                                      } catch (err) {
+                                        showToast(err?.message || 'Pull from Drive failed.', 'negative');
+                                      } finally {
+                                        setDriveBusy(false);
+                                      }
+                                    }}
+                                  >
+                                    <Refresh />
+                                    <Text>Pull from Drive</Text>
+                                  </ActionButton>
+
+                                  <ActionButton
+                                    size="S"
+                                    isDisabled={driveBusy}
+                                    onPress={() =>
+                                      requestDelete({
+                                        title: 'Disconnect Google Drive?',
+                                        message:
+                                          'Disconnect automatic Google Drive sync? Your local workspace data stays untouched on this device.',
+                                        confirmLabel: 'Disconnect',
+                                        onConfirm: async () => {
+                                          const next = await disconnectGoogleDrive();
+                                          await onReplaceState(next, { markDirty: false, trackDeletions: false });
+                                          showToast('Disconnected Google Drive.');
+                                        }
+                                      })
+                                    }
+                                  >
+                                    <Text>Disconnect</Text>
+                                  </ActionButton>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                     <div
                       className={style({
                         display: 'flex',

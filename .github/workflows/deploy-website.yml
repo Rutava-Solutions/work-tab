@@ -1,0 +1,68 @@
+name: Deploy Work Tab Website (dist only)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worktab-website
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production dist bundle
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+        run: pnpm build
+
+      - name: Verify built output & privacy policy route
+        run: |
+          test -f dist/index.html
+          test -f dist/privacy_policy/index.html
+
+      - name: Push ONLY dist/ to server directory via SSH rsync
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_TARGET_DIR: ${{ secrets.SERVER_TARGET_DIR }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SERVER_HOST}" ] || [ -z "${SERVER_USER}" ] || [ -z "${SERVER_SSH_KEY}" ] || [ -z "${SERVER_TARGET_DIR}" ]; then
+            echo "Missing required secrets: SERVER_HOST, SERVER_USER, SERVER_SSH_KEY, SERVER_TARGET_DIR"
+            exit 1
+          fi
+
+          PORT="${SERVER_PORT:-22}"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${SERVER_SSH_KEY}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${PORT}" -H "${SERVER_HOST}" >> ~/.ssh/known_hosts
+
+          # Ensure target directory exists, then mirror ONLY dist/ contents into it
+          ssh -i ~/.ssh/deploy_key -p "${PORT}" "${SERVER_USER}@${SERVER_HOST}" "mkdir -p '${SERVER_TARGET_DIR}'"
+          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key -p ${PORT}" dist/ "${SERVER_USER}@${SERVER_HOST}:${SERVER_TARGET_DIR%/}/"

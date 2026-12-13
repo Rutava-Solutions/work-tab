@@ -15,6 +15,7 @@ import Bell from '@react-spectrum/s2/icons/Bell';
 import CalendarAdd from '@react-spectrum/s2/icons/CalendarAdd';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
 import Checkmark from '@react-spectrum/s2/icons/Checkmark';
+import ColorHarmony from '@react-spectrum/s2/icons/ColorHarmony';
 import Contrast from '@react-spectrum/s2/icons/Contrast';
 import Copy from '@react-spectrum/s2/icons/Copy';
 import DataIcon from '@react-spectrum/s2/icons/Data';
@@ -36,7 +37,14 @@ import Wallet from '@react-spectrum/s2/icons/Wallet';
 import { AddLinkModal } from './AddLinkModal.jsx';
 import { QuickAddModal } from './QuickAddModal.jsx';
 import { loadState, subscribeStateChanges, updateState } from '../utils/storage.js';
-import { getS2ColorScheme, nextThemeMode } from '../utils/theme.js';
+import {
+  UI_THEMES,
+  applyDocumentTheme,
+  getS2ColorScheme,
+  nextThemeMode,
+  nextUiTheme,
+  resolveIsDark
+} from '../utils/theme.js';
 import { buildShareBlurb, buildVCardString, downloadTextFile } from '../utils/vcard.js';
 
 async function focusOrOpenWorkTab(sectionId) {
@@ -105,7 +113,13 @@ export function SidePanelApp() {
 
   const activeThemeMode = state?.settings?.themeMode || 'system';
   const colorScheme = getS2ColorScheme(activeThemeMode);
+  const isDarkTheme = resolveIsDark(activeThemeMode);
+  const activeUiTheme = state?.settings?.uiTheme || 'stock';
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+  useEffect(() => {
+    applyDocumentTheme(activeUiTheme, isDarkTheme);
+  }, [activeUiTheme, isDarkTheme]);
 
   const todos = state?.todos || [];
   const activeTodos = todos.filter((t) => !t.done);
@@ -158,7 +172,7 @@ export function SidePanelApp() {
           {/* Compact Sticky Header */}
           <header
             aria-label="Work Tab Side Panel header"
-            className={style({
+            className={`wt-sidepanel-card ${style({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -169,7 +183,7 @@ export function SidePanelApp() {
               borderWidth: 1,
               borderStyle: 'solid',
               borderColor: 'gray-200'
-            })}
+            })}`}
           >
             <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 })}>
               <img
@@ -186,6 +200,21 @@ export function SidePanelApp() {
             </div>
 
             <div className={style({ display: 'flex', alignItems: 'center', gap: 4 })}>
+              <ActionButton
+                isQuiet
+                size="S"
+                aria-label="Switch design theme style"
+                onPress={async () => {
+                  const nextStyle = nextUiTheme(activeUiTheme);
+                  await handleUpdateState((draft) => {
+                    draft.settings.uiTheme = nextStyle;
+                  });
+                  const meta = UI_THEMES.find((t) => t.id === nextStyle);
+                  showToast(`Design Theme: ${meta?.label || nextStyle}`);
+                }}
+              >
+                <ColorHarmony />
+              </ActionButton>
               <ActionButton
                 isQuiet
                 size="S"
@@ -212,7 +241,7 @@ export function SidePanelApp() {
           {/* Quick Actions */}
           <section
             aria-label="Side panel quick actions"
-            className={style({
+            className={`wt-sidepanel-card ${style({
               padding: 16,
               borderRadius: 'xl',
               backgroundColor: 'layer-2',
@@ -222,7 +251,7 @@ export function SidePanelApp() {
               display: 'flex',
               flexDirection: 'column',
               gap: 12
-            })}
+            })}`}
           >
             <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 })}>
               <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Quick Actions</Text>
@@ -298,7 +327,7 @@ export function SidePanelApp() {
           {/* Section Shortcuts */}
           <nav
             aria-label="Side panel section shortcuts"
-            className={style({
+            className={`wt-sidepanel-card ${style({
               padding: 16,
               borderRadius: 'xl',
               backgroundColor: 'layer-2',
@@ -308,7 +337,7 @@ export function SidePanelApp() {
               display: 'flex',
               flexDirection: 'column',
               gap: 12
-            })}
+            })}`}
           >
             <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
               <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Sections</Text>
@@ -348,7 +377,7 @@ export function SidePanelApp() {
           {/* Up Next: Quick Interactive Tasks & Reminders */}
           <section
             aria-label="Up next tasks and reminders"
-            className={style({
+            className={`wt-sidepanel-card ${style({
               padding: 16,
               borderRadius: 'xl',
               backgroundColor: 'layer-2',
@@ -358,7 +387,7 @@ export function SidePanelApp() {
               display: 'flex',
               flexDirection: 'column',
               gap: 12
-            })}
+            })}`}
           >
             <div className={style({ display: 'flex', alignItems: 'center', justifyContent: 'space-between' })}>
               <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>Up Next</Text>

@@ -22,7 +22,8 @@
     "storage",
     "alarms",
     "search",
-    "sidePanel"
+    "sidePanel",
+    "identity"
   ],
   "optional_permissions": [
     "notifications"

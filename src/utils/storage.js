@@ -50,6 +50,7 @@ export const DEFAULT_STATE = {
   onboardingCompleted: false,
   settings: {
     themeMode: 'system', // 'light' | 'dark' | 'system'
+    uiTheme: 'stock', // 'stock' | 'material' | 'glassmorphism' | 'fluent'
     clockFormat: '12h', // '12h' | '24h'
     showSeconds: false,
     searchEngine: 'chrome-default', // 'chrome-default' | 'google' | 'duckduckgo'
@@ -104,10 +105,83 @@ export const DEFAULT_STATE = {
     payloadCipherB64: '',
     updatedAt: 0
   },
+  driveSync: {
+    enabled: false,
+    autoSync: true,
+    folderScope: 'appdata', // 'appdata' | 'drive-file'
+    customClientId: '',
+    accountEmail: '',
+    accountName: '',
+    driveFileId: '',
+    deviceId: '',
+    localUpdatedAt: 0,
+    lastSyncedAt: 0,
+    lastRemoteModifiedAt: 0,
+    pendingChanges: false,
+    lastError: ''
+  },
+  deletedIds: [], // [{ id, deletedAt }] for tombstone deletion sync (trimmed after 30 days)
   todos: [],
   reminders: [],
   notes: []
 };
+
+const SYNCED_ENTITY_LIST_KEYS = [
+  'services',
+  'leads',
+  'clients',
+  'invoices',
+  'quotes',
+  'expenses',
+  'emailTemplates',
+  'prompts',
+  'recurringTasks',
+  'todos',
+  'reminders',
+  'notes'
+];
+
+const TOMBSTONE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+function collectEntityIds(stateObj) {
+  const ids = new Set();
+  if (!stateObj || typeof stateObj !== 'object') return ids;
+  for (const key of SYNCED_ENTITY_LIST_KEYS) {
+    const arr = stateObj[key];
+    if (Array.isArray(arr)) {
+      for (const item of arr) {
+        if (item?.id) ids.add(String(item.id));
+      }
+    }
+  }
+  const links = stateObj.business?.links;
+  if (Array.isArray(links)) {
+    for (const item of links) {
+      if (item?.id) ids.add(String(item.id));
+    }
+  }
+  return ids;
+}
+
+function appendDeletionTombstones(prevState, nextState, now = Date.now()) {
+  const prevIds = collectEntityIds(prevState);
+  const nextIds = collectEntityIds(nextState);
+  const cutoff = now - TOMBSTONE_TTL_MS;
+
+  const existing = Array.isArray(nextState.deletedIds)
+    ? nextState.deletedIds.filter((t) => t?.id && (t.deletedAt || 0) >= cutoff && !nextIds.has(String(t.id)))
+    : [];
+  const seen = new Set(existing.map((t) => String(t.id)));
+
+  for (const id of prevIds) {
+    if (!nextIds.has(id) && !seen.has(id)) {
+      existing.push({ id, deletedAt: now });
+      seen.add(id);
+    }
+  }
+
+  return existing.slice(-500);
+}
 
 const hasChromeStorage = () =>
   typeof chrome !== 'undefined' && Boolean(chrome.storage && chrome.storage.local);
@@ -132,7 +206,8 @@ function syncThemeCache(state) {
     localStorage.setItem(
       THEME_CACHE_KEY,
       JSON.stringify({
-        themeMode: state.settings.themeMode
+        themeMode: state.settings.themeMode,
+        uiTheme: state.settings.uiTheme || 'stock'
       })
     );
   } catch (_) {
@@ -158,8 +233,26 @@ export async function loadState() {
   return merged;
 }
 
-export async function saveState(nextState) {
+export async function saveState(nextState, { markDirty = true, trackDeletions = true } = {}) {
+  const previous = markDirty || trackDeletions ? await loadRawStateQuietly() : null;
   const normalized = mergeDeep(structuredClone(DEFAULT_STATE), nextState);
+
+  if (!normalized.driveSync.deviceId) {
+    normalized.driveSync.deviceId = makeId('dev');
+  }
+
+  if (trackDeletions && previous) {
+    normalized.deletedIds = appendDeletionTombstones(previous, normalized);
+  }
+
+  if (markDirty) {
+    const now = Date.now();
+    normalized.driveSync.localUpdatedAt = now;
+    if (normalized.driveSync.enabled && normalized.driveSync.autoSync) {
+      normalized.driveSync.pendingChanges = true;
+    }
+  }
+
   syncThemeCache(normalized);
   if (hasChromeStorage()) {
     await chrome.storage.local.set({ [STORAGE_KEY]: normalized });
@@ -169,11 +262,24 @@ export async function saveState(nextState) {
   return normalized;
 }
 
-export async function updateState(updater) {
+async function loadRawStateQuietly() {
+  try {
+    if (hasChromeStorage()) {
+      const res = await chrome.storage.local.get(STORAGE_KEY);
+      return res?.[STORAGE_KEY] || null;
+    }
+    const str = localStorage.getItem(STORAGE_KEY);
+    return str ? JSON.parse(str) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function updateState(updater, options = {}) {
   const current = await loadState();
   const draft = structuredClone(current);
   const updated = (await updater(draft)) || draft;
-  return saveState(updated);
+  return saveState(updated, options);
 }
 
 export async function resetState() {

@@ -15,6 +15,11 @@ import { style } from '@react-spectrum/s2/style' with { type: 'macro' };
 import Add from '@react-spectrum/s2/icons/Add';
 import Bell from '@react-spectrum/s2/icons/Bell';
 import CheckBoxIcon from '@react-spectrum/s2/icons/CheckBox';
+import CloudStateDisconnected from '@react-spectrum/s2/icons/CloudStateDisconnected';
+import CloudStateError from '@react-spectrum/s2/icons/CloudStateError';
+import CloudStateInProgress from '@react-spectrum/s2/icons/CloudStateInProgress';
+import CloudStateOnline from '@react-spectrum/s2/icons/CloudStateOnline';
+import CloudStatePending from '@react-spectrum/s2/icons/CloudStatePending';
 import Contrast from '@react-spectrum/s2/icons/Contrast';
 import DataIcon from '@react-spectrum/s2/icons/Data';
 import Download from '@react-spectrum/s2/icons/Download';
@@ -40,11 +45,13 @@ import { CardStudioModal } from './components/CardStudioModal.jsx';
 import { LeadDetailModal } from './components/LeadDetailModal.jsx';
 import { MobileBottomNav } from './components/MobileBottomNav.jsx';
 import { Onboarding } from './components/Onboarding.jsx';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage.jsx';
 import { ProfileCardModal } from './components/ProfileCardModal.jsx';
 import { QuickAddModal } from './components/QuickAddModal.jsx';
 import { SettingsModal } from './components/SettingsModal.jsx';
 import { TopbarSearch } from './components/TopbarSearch.jsx';
 import { todayIsoDate } from './utils/billing.js';
+import { isDriveSyncRuntimeAvailable, syncWithGoogleDrive } from './utils/googleDriveSync.js';
 import { materializeDueRecurringTasks } from './utils/recurring.js';
 import {
   DEFAULT_STATE,
@@ -54,7 +61,7 @@ import {
   subscribeStateChanges,
   updateState
 } from './utils/storage.js';
-import { getS2ColorScheme, nextThemeMode } from './utils/theme.js';
+import { getS2ColorScheme, nextThemeMode, applyDocumentTheme, resolveIsDark } from './utils/theme.js';
 import { buildVCardString, downloadTextFile } from './utils/vcard.js';
 import { AnalyticsWidget } from './widgets/AnalyticsWidget.jsx';
 import { BillingWidget } from './widgets/BillingWidget.jsx';
@@ -75,6 +82,7 @@ export function App() {
   const [modal, setModal] = useState(null);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [prefillClient, setPrefillClient] = useState(null);
+  const [driveSyncing, setDriveSyncing] = useState(false);
 
   const showToast = useCallback((message, variant = 'neutral') => {
     if (variant === 'positive') ToastQueue.positive(message, { timeout: 2600 });
@@ -130,14 +138,14 @@ export function App() {
     };
   }, []);
 
-  const handleUpdateState = useCallback(async (updater) => {
-    const next = await updateState(updater);
+  const handleUpdateState = useCallback(async (updater, options) => {
+    const next = await updateState(updater, options);
     setState(next);
     return next;
   }, []);
 
-  const handleReplaceState = useCallback(async (raw) => {
-    const next = await saveState(raw);
+  const handleReplaceState = useCallback(async (raw, options) => {
+    const next = await saveState(raw, options);
     setState(next);
     return next;
   }, []);
@@ -150,11 +158,17 @@ export function App() {
 
   const activeThemeMode = previewThemeMode || state?.settings?.themeMode || 'system';
   const colorScheme = getS2ColorScheme(activeThemeMode);
-  const isDarkTheme =
-    colorScheme === 'dark' ||
-    (colorScheme === undefined && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)')?.matches);
+  const isDarkTheme = resolveIsDark(activeThemeMode);
+  const activeUiTheme = state?.settings?.uiTheme || 'stock';
   const safeName = (state?.profile?.name || 'contact').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const activeSection = state?.settings?.activeSection || 'home';
+
+  const isPrivacyRoute =
+    typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === '/privacy_policy';
+
+  useEffect(() => {
+    applyDocumentTheme(activeUiTheme, isDarkTheme);
+  }, [activeUiTheme, isDarkTheme]);
 
   const setActiveSection = useCallback(
     async (sectionId) => {
@@ -171,6 +185,49 @@ export function App() {
       window.scrollTo(0, 0);
     }
   }, [state?.onboardingCompleted]);
+
+  // Foreground pull-on-open & debounced auto-push for Google Drive Sync
+  useEffect(() => {
+    if (!state?.driveSync?.enabled || !state?.driveSync?.autoSync || !isDriveSyncRuntimeAvailable()) return;
+    let cancelled = false;
+    setDriveSyncing(true);
+    syncWithGoogleDrive({ interactive: false })
+      .then((res) => {
+        if (!cancelled && res?.state) setState(res.state);
+      })
+      .catch(() => {
+        // Silent background attempt; manual/settings UI surfaces auth issues cleanly
+      })
+      .finally(() => {
+        if (!cancelled) setDriveSyncing(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [state?.driveSync?.enabled]);
+
+  useEffect(() => {
+    if (
+      !state?.driveSync?.enabled ||
+      !state?.driveSync?.autoSync ||
+      !state?.driveSync?.pendingChanges ||
+      !isDriveSyncRuntimeAvailable()
+    ) {
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setDriveSyncing(true);
+      try {
+        const res = await syncWithGoogleDrive({ interactive: false });
+        if (res?.state) setState(res.state);
+      } catch {
+        // Errors recorded in state.driveSync.lastError
+      } finally {
+        setDriveSyncing(false);
+      }
+    }, 3500);
+    return () => clearTimeout(timer);
+  }, [state?.driveSync?.enabled, state?.driveSync?.autoSync, state?.driveSync?.pendingChanges, state?.driveSync?.localUpdatedAt]);
 
   // Ordered intuitively: Home -> Daily Productivity -> Client CRM & Billing -> Operations & Security
   const navTabs = [
@@ -196,7 +253,14 @@ export function App() {
 
   return (
     <Provider background="layer-1" colorScheme={colorScheme} styles={style({ minHeight: 'screen' })}>
-      {!state ? null : !state.onboardingCompleted ? (
+      {isPrivacyRoute ? (
+        <PrivacyPolicyPage
+          onBack={() => {
+            window.history.pushState({}, '', '/');
+            window.location.href = './';
+          }}
+        />
+      ) : !state ? null : !state.onboardingCompleted ? (
         <Onboarding
           initialState={state || DEFAULT_STATE}
           onPreviewTheme={setPreviewThemeMode}
@@ -333,6 +397,57 @@ export function App() {
                   >
                     <Contrast />
                   </ActionButton>
+
+                  {state.driveSync?.enabled ? (
+                    <ActionButton
+                      isQuiet
+                      aria-label={
+                        driveSyncing
+                          ? 'Syncing with Google Drive'
+                          : state.driveSync?.lastError
+                          ? `Drive Sync error: ${state.driveSync.lastError}`
+                          : state.driveSync?.pendingChanges
+                          ? 'Google Drive changes pending — click to sync'
+                          : 'Synced with Google Drive — click to sync now'
+                      }
+                      onPress={async () => {
+                        if (driveSyncing) return;
+                        if (state.driveSync?.lastError) {
+                          setModal({ type: 'settings', tab: 'backup' });
+                          return;
+                        }
+                        setDriveSyncing(true);
+                        try {
+                          const res = await syncWithGoogleDrive({ interactive: false });
+                          if (res?.state) setState(res.state);
+                          showToast('Synced with Google Drive!', 'positive');
+                        } catch (err) {
+                          showToast(err?.message || 'Drive sync needs reconnect in Settings.', 'negative');
+                          setModal({ type: 'settings', tab: 'backup' });
+                        } finally {
+                          setDriveSyncing(false);
+                        }
+                      }}
+                    >
+                      {driveSyncing ? (
+                        <CloudStateInProgress />
+                      ) : state.driveSync?.lastError ? (
+                        <CloudStateError />
+                      ) : state.driveSync?.pendingChanges ? (
+                        <CloudStatePending />
+                      ) : (
+                        <CloudStateOnline />
+                      )}
+                    </ActionButton>
+                  ) : (
+                    <ActionButton
+                      isQuiet
+                      aria-label="Connect Google Drive Sync"
+                      onPress={() => setModal({ type: 'settings', tab: 'backup' })}
+                    >
+                      <CloudStateDisconnected />
+                    </ActionButton>
+                  )}
 
                   <ActionButton
                     isQuiet
