@@ -4,6 +4,7 @@ node_modules/
 
 # Build outputs & packaged extension artifacts
 dist/
+site-dist/
 dist-ssr/
 coverage/
 *.crx

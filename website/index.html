@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Tab — Offline-First Chrome New Tab Agency &amp; Freelancer Workspace</title>
+  <meta name="description" content="Work Tab replaces Chrome's blank New Tab with an offline-first productivity workspace featuring Client CRM, Kanban Leads, Invoices &amp; Quotations, Expense Tracker, Prompt Library, PIN-encrypted Vault, and optional Google Drive AppData sync." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="shortcut icon" href="./favicon.ico" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #274dea;
+      --accent-hover: #1d3fd1;
+      --accent-soft: #eef2ff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --surface: #1b1e26;
+        --surface-2: #161820;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: rgba(255, 255, 255, 0.1);
+        --accent: #3b63fb;
+        --accent-hover: #5b82ff;
+        --accent-soft: rgba(59, 99, 251, 0.16);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      flex-wrap: wrap;
+      padding: 10px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 auto 14px;
+      max-width: 780px;
+      font-size: clamp(30px, 4.5vw, 48px);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .hero p {
+      margin: 0 auto 26px;
+      max-width: 680px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .hero-shot {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      display: block;
+    }
+
+    section {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.015em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .sync-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      align-items: center;
+    }
+
+    .sync-box ul {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sync-box li + li {
+      margin-top: 6px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="./">
+        <img src="./assets/work-tab-logo.webp" alt="Work Tab Logo" />
+        <span>Work Tab</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#features">Features</a>
+        <a href="#google-drive">Google Drive Sync</a>
+        <a href="./privacy_policy">Privacy Policy</a>
+        <a href="./terms_of_service">Terms of Service</a>
+        <a class="btn btn-primary" href="./app.html">Try Web Preview</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Apache 2.0 Open Source Chrome Extension</span>
+      <h1>Your Entire Freelance &amp; Agency Command Center in Every New Tab.</h1>
+      <p>
+        <strong>Work Tab</strong> by <strong>Rutava Solutions</strong> replaces Chrome&rsquo;s blank New Tab and Side Panel with an offline-first productivity workspace—no accounts, tracking, or mandatory subscriptions required. Manage leads, clients, quotes, invoices, expenses, tasks, AI prompts, and PIN-encrypted credentials directly in your browser.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="./app.html">Open Interactive Web Workspace</a>
+        <a class="btn" href="./privacy_policy">Privacy Policy</a>
+        <a class="btn" href="./terms_of_service">Terms of Service</a>
+      </div>
+      <img class="hero-shot" src="./screenshots/home-dark.webp" alt="Work Tab Dashboard Workspace Preview" />
+    </section>
+
+    <section id="features">
+      <div class="section-head">
+        <h2>Purpose &amp; Core Capabilities</h2>
+        <p>Built for solopreneurs, designers, developers, and digital agencies working out of Chrome every day.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Client CRM &amp; Kanban Pipeline</h3>
+          <p>Track prospects across customizable stages, maintain client communication logs, and convert won leads into clients or invoices in one click.</p>
+        </div>
+        <div class="card">
+          <h3>Quotes, Invoices &amp; Payments</h3>
+          <p>Generate branded PDF and HTML quotations and invoices across 4 templates, track partial payments, and monitor open receivables.</p>
+        </div>
+        <div class="card">
+          <h3>Expenses &amp; Profit Analytics</h3>
+          <p>Log categorized operating expenses and track Revenue Collected, Expenses, Net Profit, and 6-month trends on your Business Analytics dashboard.</p>
+        </div>
+        <div class="card">
+          <h3>Tasks, Reminders &amp; Calendar</h3>
+          <p>Create daily, weekly, and monthly recurring tasks, schedule background Chrome Alarms, and export/sync events with Google Calendar (.ics).</p>
+        </div>
+        <div class="card">
+          <h3>PIN-Encrypted Credential Vault</h3>
+          <p>Store client hosting logins and API keys encrypted client-side with PBKDF2-SHA256 and AES-GCM-256. Plaintext secrets never leave your device.</p>
+        </div>
+        <div class="card">
+          <h3>Email Templates, Prompts &amp; Digital Cards</h3>
+          <p>Insert dynamic <code>{{variables}}</code> into email templates, organize reusable AI prompts by category, and share QR/.vcf Business Cards.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="google-drive">
+      <div class="sync-box">
+        <div>
+          <span class="badge">Privacy-Preserving Sync</span>
+          <h2 style="margin: 0 0 10px;">Why Work Tab Requests Optional Google Drive Access</h2>
+          <p style="margin: 0; color: var(--muted); font-size: 15px;">
+            Work Tab runs 100% locally in Chrome by default. Users who want cross-device backup can optionally click <strong>Connect Google Drive</strong> inside Settings:
+          </p>
+          <ul>
+            <li><strong>App-Only Scope (<code>drive.appdata</code>):</strong> Reads and writes only its own hidden <code>work-tab-sync.json</code> file—never touches your personal Drive files or folders.</li>
+            <li><strong>Zero-Knowledge Vault:</strong> Encrypted Vault entries remain AES-GCM-256 ciphertext inside Drive and cannot be read without your local PIN.</li>
+            <li><strong>Google Limited Use Compliant:</strong> User data is never sold, shared, or used for advertising or model training.</li>
+          </ul>
+        </div>
+        <div>
+          <img class="hero-shot" src="./screenshots/analytics-dashboard.webp" alt="Work Tab Analytics and CRM Overview" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Work Tab</strong> &copy; 2026 <strong>Rutava Solutions</strong> &nbsp;&middot;&nbsp;
+        Contact: <a href="mailto:info@rutava.solutions" style="color: inherit;">info@rutava.solutions</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://worktab.rutava.solutions/privacy_policy">Privacy Policy</a>
+        <a href="https://worktab.rutava.solutions/terms_of_service">Terms of Service</a>
+        <a href="https://rutava.solutions" target="_blank" rel="noopener noreferrer">Rutava Solutions</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

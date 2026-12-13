@@ -37,13 +37,21 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
         run: pnpm build
 
-      - name: Verify built output & legal routes
+      - name: Assemble website bundle (public landing + app.html + legal routes)
         run: |
-          test -f dist/index.html
-          test -f dist/privacy_policy/index.html
-          test -f dist/terms_of_service/index.html
+          rm -rf site-dist
+          cp -r dist site-dist
+          mv site-dist/index.html site-dist/app.html
+          cp website/index.html site-dist/index.html
+          mkdir -p site-dist/screenshots
+          cp docs/screenshots/*.webp site-dist/screenshots/
 
-      - name: Push ONLY dist/ to server directory via SSH rsync
+          test -f site-dist/index.html
+          test -f site-dist/app.html
+          test -f site-dist/privacy_policy/index.html
+          test -f site-dist/terms_of_service/index.html
+
+      - name: Push ONLY built website directory to server via SSH rsync
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
           SERVER_PORT: ${{ secrets.SERVER_PORT }}
@@ -77,6 +85,6 @@ jobs:
 
           SSH_OPTS="-i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=15 -p ${PORT}"
 
-          # Ensure target directory exists, then mirror ONLY dist/ contents into it
+          # Ensure target directory exists, then mirror ONLY site-dist/ contents into it
           ssh ${SSH_OPTS} "${SERVER_USER}@${SERVER_HOST}" "mkdir -p '${SERVER_TARGET_DIR}'"
-          rsync -avz --delete -e "ssh ${SSH_OPTS}" dist/ "${SERVER_USER}@${SERVER_HOST}:${SERVER_TARGET_DIR%/}/"
+          rsync -avz --delete -e "ssh ${SSH_OPTS}" site-dist/ "${SERVER_USER}@${SERVER_HOST}:${SERVER_TARGET_DIR%/}/"
