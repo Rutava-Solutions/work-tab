@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActionButton,
   Badge,
@@ -104,6 +104,26 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
   const [payDate, setPayDate] = useState(() => todayIsoDate(0));
   const [payMethod, setPayMethod] = useState('Bank Transfer');
   const [payNote, setPayNote] = useState('');
+  const previewStageRef = useRef(null);
+  const [previewStageWidth, setPreviewStageWidth] = useState(560);
+
+  const isEditorOpen = Boolean(editingDoc);
+  useEffect(() => {
+    const el = previewStageRef.current;
+    if (!el || !isEditorOpen) return;
+    const sync = () => {
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (w > 0) setPreviewStageWidth(w);
+    };
+    sync();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(sync);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, [isEditorOpen]);
 
   React.useEffect(() => {
     if (!prefillClient) return;
@@ -698,8 +718,9 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
             </Tabs>
 
             <div
+              ref={previewStageRef}
               aria-label={`Paper preview ${paperSpec.label}`}
-              className={style({
+              className={`wt-subcard ${style({
                 padding: { default: 8, sm: 16 },
                 borderRadius: 'lg',
                 backgroundColor: 'layer-1',
@@ -709,23 +730,47 @@ export function BillingWidget({ state, docType = 'invoice', prefillClient = null
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'start',
-                overflow: 'auto',
-                minHeight: { default: '[440px]', sm: '[620px]' }
-              })}
+                overflow: 'visible'
+              })}`}
             >
-              <iframe
-                title="Live invoice or quotation preview"
-                srcDoc={livePreviewHtml}
-                style={{
-                  width: paperSpec.previewWidthPct,
-                  height: paperSpec.previewHeightPx,
-                  borderRadius: 6,
-                  border: '1px solid rgba(15, 23, 42, 0.14)',
-                  boxShadow: '0 8px 24px rgba(15, 23, 42, 0.16)',
-                  background: '#ffffff',
-                  transition: 'width 180ms ease, height 180ms ease'
-                }}
-              />
+              {(() => {
+                const availableW = Math.max(240, previewStageWidth - 32);
+                const refWidth = availableW < 420 ? paperSpec.maxWidthPx : 816;
+                const sheetScale = Math.min(1, availableW / refWidth);
+                const scaledW = Math.round(paperSpec.maxWidthPx * sheetScale);
+                const scaledH = Math.round(paperSpec.maxHeightPx * sheetScale);
+                return (
+                  <div
+                    data-paper-sheet={paperSpec.id}
+                    style={{
+                      width: scaledW,
+                      height: scaledH,
+                      aspectRatio: paperSpec.aspectRatio,
+                      borderRadius: 6,
+                      overflow: 'hidden',
+                      border: '1px solid rgba(15, 23, 42, 0.16)',
+                      boxShadow: '0 10px 28px rgba(15, 23, 42, 0.22)',
+                      background: '#ffffff',
+                      flexShrink: 0,
+                      transition: 'width 180ms ease, height 180ms ease'
+                    }}
+                  >
+                    <iframe
+                      title="Live invoice or quotation preview"
+                      srcDoc={livePreviewHtml}
+                      style={{
+                        width: paperSpec.maxWidthPx,
+                        height: paperSpec.maxHeightPx,
+                        border: 'none',
+                        display: 'block',
+                        transform: `scale(${sheetScale})`,
+                        transformOrigin: 'top left',
+                        background: '#ffffff'
+                      }}
+                    />
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>

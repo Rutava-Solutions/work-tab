@@ -14,11 +14,13 @@ export const PAPER_SIZES = [
     label: 'A4',
     dimensions: '210 × 297 mm',
     cssPageSize: 'A4',
+    aspectRatio: '210 / 297',
     maxWidthPx: 794,
+    maxHeightPx: 1123,
     pagePadding: '34px',
     printMargin: '12mm',
     previewWidthPct: '100%',
-    previewHeightPx: 620,
+    previewHeightPx: 1123,
     compact: false
   },
   {
@@ -26,11 +28,13 @@ export const PAPER_SIZES = [
     label: 'A5',
     dimensions: '148 × 210 mm',
     cssPageSize: 'A5',
+    aspectRatio: '148 / 210',
     maxWidthPx: 559,
+    maxHeightPx: 794,
     pagePadding: '20px',
     printMargin: '9mm',
     previewWidthPct: '74%',
-    previewHeightPx: 465,
+    previewHeightPx: 794,
     compact: true
   },
   {
@@ -38,11 +42,13 @@ export const PAPER_SIZES = [
     label: 'Letter',
     dimensions: '8.5 × 11 in',
     cssPageSize: 'letter',
+    aspectRatio: '8.5 / 11',
     maxWidthPx: 816,
+    maxHeightPx: 1056,
     pagePadding: '34px',
     printMargin: '12mm',
     previewWidthPct: '100%',
-    previewHeightPx: 575,
+    previewHeightPx: 1056,
     compact: false
   },
   {
@@ -50,11 +56,13 @@ export const PAPER_SIZES = [
     label: 'Legal',
     dimensions: '8.5 × 14 in',
     cssPageSize: 'legal',
+    aspectRatio: '8.5 / 14',
     maxWidthPx: 816,
+    maxHeightPx: 1344,
     pagePadding: '34px',
     printMargin: '12mm',
     previewWidthPct: '92%',
-    previewHeightPx: 700,
+    previewHeightPx: 1344,
     compact: false
   }
 ];
@@ -224,6 +232,9 @@ export function buildDocumentHtml(doc, state) {
   <title>${escapeHtml(doc.number || docLabel)}</title>
   <style>
     * { box-sizing: border-box; }
+    html, body {
+      min-height: 100%;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       margin: 0;

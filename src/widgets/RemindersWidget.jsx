@@ -278,7 +278,7 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
   const [anchorDate, setAnchorDate] = useState(() => new Date());
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [dayOverflow, setDayOverflow] = useState(null);
+  const [selectedDayDate, setSelectedDayDate] = useState(null);
 
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
@@ -635,7 +635,7 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
           </span>
         </div>
         <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
-          Click any date or hour slot to schedule an event or meeting
+          Click any date to view its events, or click a week hour slot to schedule
         </Text>
       </div>
 
@@ -662,7 +662,7 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
                 <div
                   key={key}
                   className={`wt-gcal-cell ${isOutside ? 'is-outside' : ''}`}
-                  onClick={() => openCreateForSlot(d, 9)}
+                  onClick={() => setSelectedDayDate(d)}
                 >
                   <div className="wt-gcal-cell-head">
                     <span className={`wt-gcal-day-num ${isToday ? 'is-today' : ''}`}>
@@ -696,7 +696,7 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setDayOverflow({ date: d, events: dayEvents });
+                        setSelectedDayDate(d);
                       }}
                       style={{
                         appearance: 'none',
@@ -733,7 +733,12 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
                 const key = toDayKey(d);
                 const isToday = key === todayKey;
                 return (
-                  <div key={key} className="wt-gcal-week-day">
+                  <div
+                    key={key}
+                    className="wt-gcal-week-day"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => setSelectedDayDate(d)}
+                  >
                     <span style={{ fontSize: 11, fontWeight: 700, opacity: isToday ? 1 : 0.68 }}>
                       {WEEKDAY_NAMES[d.getDay()]}
                     </span>
@@ -1057,53 +1062,79 @@ export function RemindersWidget({ state, onUpdateState, showToast, fullPage = fa
         )}
       </DialogContainer>
 
-      {/* Day Overflow Agenda Dialog (+N more) */}
-      <DialogContainer onDismiss={() => setDayOverflow(null)}>
-        {dayOverflow && (
-          <Dialog size="S" isDismissible>
-            <Heading>
-              {dayOverflow.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-            </Heading>
-            <Content>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {dayOverflow.events.map((ev) => (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    className={`wt-gcal-pill is-${ev.kind} ${ev.done ? 'is-done' : ''}`}
-                    style={{ padding: '8px 10px', fontSize: 13 }}
-                    onClick={() => {
-                      setDayOverflow(null);
-                      setSelectedEvent(ev);
+      {/* Day Events List Dialog (opens when clicking any date) */}
+      <DialogContainer onDismiss={() => setSelectedDayDate(null)}>
+        {selectedDayDate && (() => {
+          const dayKey = toDayKey(selectedDayDate);
+          const dayEvents = eventsByDay[dayKey] || [];
+          return (
+            <Dialog size="S" isDismissible>
+              <Heading>
+                {selectedDayDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+              </Heading>
+              <Content>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <Badge variant="neutral" fillStyle="subtle" size="S">
+                      {dayEvents.length} {dayEvents.length === 1 ? 'event' : 'events'}
+                    </Badge>
+                    <Text styles={reminderSubNormal}>Click an event for actions</Text>
+                  </div>
+
+                  {dayEvents.length === 0 ? (
+                    <div className={`wt-subcard ${style({ padding: 16, borderRadius: 'lg', backgroundColor: 'layer-1', textAlign: 'center' })}`}>
+                      <Text styles={style({ font: 'body-sm', color: 'neutral-subdued' })}>
+                        No events or reminders scheduled for this day.
+                      </Text>
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 340, overflowY: 'auto' }}>
+                      {dayEvents.map((ev) => (
+                        <button
+                          key={ev.id}
+                          type="button"
+                          className={`wt-gcal-pill is-${ev.kind} ${ev.done ? 'is-done' : ''}`}
+                          style={{ padding: '8px 10px', fontSize: 13, justifyContent: 'space-between', gap: 8 }}
+                          onClick={() => {
+                            setSelectedDayDate(null);
+                            setSelectedEvent(ev);
+                          }}
+                        >
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                            <span style={{ fontWeight: 700, flexShrink: 0 }}>{formatShortTime(ev.ts)}</span>
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.title}</span>
+                          </span>
+                          <span style={{ fontSize: 11, opacity: 0.78, flexShrink: 0 }}>
+                            {ev.kind === 'gcal' ? 'GCal' : ev.kind === 'meeting' ? 'Meeting' : ev.kind === 'task' ? 'Task' : 'Reminder'}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </Content>
+              <Footer>
+                <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
+                  <Button
+                    variant="accent"
+                    size="S"
+                    onPress={() => {
+                      const targetDay = selectedDayDate;
+                      setSelectedDayDate(null);
+                      openCreateForSlot(targetDay, 9);
                     }}
                   >
-                    <span style={{ fontWeight: 700, flexShrink: 0 }}>{formatShortTime(ev.ts)}</span>
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.title}</span>
-                  </button>
-                ))}
-              </div>
-            </Content>
-            <Footer>
-              <div className={style({ display: 'flex', justifyContent: 'end', gap: 8, width: 'full' })}>
-                <Button
-                  variant="accent"
-                  size="S"
-                  onPress={() => {
-                    const targetDay = dayOverflow.date;
-                    setDayOverflow(null);
-                    openCreateForSlot(targetDay, 9);
-                  }}
-                >
-                  <Add />
-                  <Text>Add Event</Text>
-                </Button>
-                <Button variant="secondary" size="S" onPress={() => setDayOverflow(null)}>
-                  Close
-                </Button>
-              </div>
-            </Footer>
-          </Dialog>
-        )}
+                    <Add />
+                    <Text>Add Event</Text>
+                  </Button>
+                  <Button variant="secondary" size="S" onPress={() => setSelectedDayDate(null)}>
+                    Close
+                  </Button>
+                </div>
+              </Footer>
+            </Dialog>
+          );
+        })()}
       </DialogContainer>
 
       {/* Event Detail & Quick Actions Dialog */}
