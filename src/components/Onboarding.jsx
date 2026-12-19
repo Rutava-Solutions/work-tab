@@ -24,8 +24,11 @@ import {
   CheckmarkCircle,
   ChevronLeft,
   ChevronRight,
+  Cloud,
+  CloudStateOnline,
   ImageAdd
 } from '../ui/icons.jsx';
+import { connectGoogleDrive, isDriveSyncRuntimeAvailable } from '../utils/googleDriveSync.js';
 import { PRESET_AVATARS, compressLogoImage } from '../utils/image.js';
 import {
   PERMISSION_DEFINITIONS,
@@ -41,6 +44,8 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
   const [step, setStep] = useState(1);
   const [draft, setDraft] = useState(() => structuredClone(initialState));
   const [cropFile, setCropFile] = useState(null);
+  const [driveBusy, setDriveBusy] = useState(false);
+  const [driveStatus, setDriveStatus] = useState(null); // { tone: 'positive' | 'info' | 'negative', message: string }
   const [permState, setPermState] = useState({
     isExtensionContext: true,
     permissions: { storage: true, alarms: true, search: true, notifications: false }
@@ -94,6 +99,59 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
       granted ? 'Notifications enabled!' : 'Notifications stayed off (you can enable later).',
       granted ? 'positive' : 'neutral'
     );
+  };
+
+  const handleConnectGoogleDrive = async () => {
+    if (driveBusy) return;
+    setDriveBusy(true);
+    setDriveStatus(null);
+    try {
+      const res = await connectGoogleDrive({ folderScope: 'appdata' });
+      const synced = res?.state;
+      const hasSavedWorkspace = Boolean(
+        res?.restoredFromBackup &&
+          synced &&
+          (synced.onboardingCompleted ||
+            synced.profile?.name?.trim() ||
+            (synced.clients?.length || 0) > 0 ||
+            (synced.leads?.length || 0) > 0 ||
+            (synced.invoices?.length || 0) > 0 ||
+            (synced.notes?.length || 0) > 0 ||
+            (synced.prompts?.length || 0) > 0 ||
+            synced.vault?.isSetup)
+      );
+
+      if (hasSavedWorkspace) {
+        showToast('Workspace restored from Google Drive!', 'positive');
+        await onComplete({ ...synced, onboardingCompleted: true });
+        return;
+      }
+
+      if (synced) {
+        setDraft((prev) => ({
+          ...prev,
+          driveSync: synced.driveSync,
+          profile: {
+            ...prev.profile,
+            name: prev.profile?.name?.trim() ? prev.profile.name : synced.driveSync?.accountName || '',
+            email: prev.profile?.email?.trim() ? prev.profile.email : synced.driveSync?.accountEmail || ''
+          }
+        }));
+      }
+      const acct = synced?.driveSync?.accountEmail ? ` (${synced.driveSync.accountEmail})` : '';
+      setDriveStatus({
+        tone: 'info',
+        message: `Connected${acct}. No previous Work Tab backup was found — auto-sync is now enabled and your profile details are pre-filled below.`
+      });
+      showToast('Google Drive connected! Auto-sync is enabled.', 'positive');
+      setStep(2);
+    } catch (err) {
+      const msg = err?.message || 'Could not connect Google Drive.';
+      setDriveStatus({ tone: 'negative', message: msg });
+      showToast(msg, 'negative');
+    } finally {
+      setDriveBusy(false);
+    }
   };
 
   const finish = async (skipBiz = false) => {
@@ -208,6 +266,82 @@ export function Onboarding({ initialState, onComplete, onPreviewTheme, showToast
                   </Radio>
                 ))}
               </RadioGroup>
+
+              <Divider size="S" />
+
+              <div
+                className={`wt-subcard ${style({
+                  padding: 16,
+                  borderRadius: 'lg',
+                  backgroundColor: 'layer-1',
+                  borderWidth: 1,
+                  borderStyle: 'solid',
+                  borderColor: 'gray-200',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 12
+                })}`}
+              >
+                <div
+                  className={style({
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    flexWrap: 'wrap'
+                  })}
+                >
+                  <div className={style({ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 })}>
+                    <div className="wt-perm-icon-box" aria-hidden="true">
+                      {draft.driveSync?.enabled ? <CloudStateOnline /> : <Cloud />}
+                    </div>
+                    <div className={style({ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 })}>
+                      <div className={style({ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' })}>
+                        <Text styles={style({ font: 'title-sm', fontWeight: 'bold' })}>
+                          Already used Work Tab before?
+                        </Text>
+                        {draft.driveSync?.enabled && (
+                          <Badge variant="positive" fillStyle="subtle" size="S">
+                            Connected
+                          </Badge>
+                        )}
+                      </div>
+                      <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                        Connect Google Drive once to restore your profile, CRM, invoices, prompts, and vault automatically—no need to fill setup again.
+                      </Text>
+                    </div>
+                  </div>
+
+                  <Button
+                    variant="accent"
+                    size="S"
+                    isDisabled={driveBusy}
+                    onPress={handleConnectGoogleDrive}
+                  >
+                    <Cloud />
+                    <Text>
+                      {driveBusy
+                        ? 'Syncing...'
+                        : draft.driveSync?.enabled
+                        ? 'Sync Google Drive'
+                        : 'Connect Google Drive'}
+                    </Text>
+                  </Button>
+                </div>
+
+                {!isDriveSyncRuntimeAvailable() && !driveStatus && (
+                  <Text styles={style({ font: 'body-xs', color: 'neutral-subdued' })}>
+                    Google Drive OAuth activates automatically inside the Chrome extension (chrome://extensions).
+                  </Text>
+                )}
+
+                {driveStatus && (
+                  <InlineAlert variant={driveStatus.tone === 'negative' ? 'negative' : 'informative'}>
+                    <Heading>{driveStatus.tone === 'negative' ? 'Drive Sync Unavailable' : 'Google Drive Connected'}</Heading>
+                    <Content>{driveStatus.message}</Content>
+                  </InlineAlert>
+                )}
+              </div>
             </>
           )}
 

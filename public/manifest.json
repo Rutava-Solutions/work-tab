@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Work Tab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Offline-first New Tab & Side Panel workspace with CRM, invoices, quotes, expenses, prompts, tasks, QR cards & encrypted vault.",
   "chrome_url_overrides": {
     "newtab": "index.html"

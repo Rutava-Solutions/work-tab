@@ -1,6 +1,6 @@
 {
   "name": "work-tab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Work Tab Chrome Extension built with Vite and Adobe React Spectrum S2",

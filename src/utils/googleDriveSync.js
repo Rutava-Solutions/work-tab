@@ -1,4 +1,12 @@
-import { DEFAULT_PROMPT_CATEGORIES, DEFAULT_STATE, loadState, saveState } from './storage.js';
+import {
+  DEFAULT_EMAIL_CATEGORIES,
+  DEFAULT_EXPENSE_CATEGORIES,
+  DEFAULT_LINK_CATEGORIES,
+  DEFAULT_PROMPT_CATEGORIES,
+  DEFAULT_STATE,
+  loadState,
+  saveState
+} from './storage.js';
 
 export const SYNC_FILENAME = 'work-tab-sync.json';
 export const SYNC_FOLDER_NAME = 'Work Tab Sync';
@@ -396,7 +404,8 @@ export function mergeWorkspaceStates(localState, remoteEnvelope) {
   const mergedTombstones = mergeTombstones(localState?.deletedIds, remote?.deletedIds, now);
   const tombstoneMap = new Map(mergedTombstones.map((t) => [String(t.id), Number(t.deletedAt)]));
 
-  const preferRemoteScalars = remoteTs > localTs;
+  const isInitialSetup = !localState?.onboardingCompleted && !localState?.profile?.name?.trim();
+  const preferRemoteScalars = remoteTs > localTs || isInitialSetup;
   const merged = structuredClone(localState);
 
   // Merge top-level profile, business & settings cleanly
@@ -424,10 +433,26 @@ export function mergeWorkspaceStates(localState, remoteEnvelope) {
     merged[key] = mergeEntityArray(localState?.[key] || [], remote?.[key] || [], tombstoneMap);
   }
 
-  // Merge prompt categories (union of non-empty custom categories)
+  // Merge prompt & taxonomy categories cleanly
   const localCats = Array.isArray(localState?.promptCategories) ? localState.promptCategories : DEFAULT_PROMPT_CATEGORIES;
   const remoteCats = Array.isArray(remote?.promptCategories) ? remote.promptCategories : [];
   merged.promptCategories = Array.from(new Set([...localCats, ...remoteCats]));
+
+  const mergeObjCategories = (key, fallback) => {
+    const localList = Array.isArray(localState?.[key]) && localState[key].length > 0 ? localState[key] : fallback;
+    const remoteList = Array.isArray(remote?.[key]) ? remote[key] : [];
+    const byId = new Map();
+    for (const c of [...localList, ...remoteList]) {
+      if (c?.id && c?.label && !byId.has(String(c.id))) {
+        byId.set(String(c.id), { id: String(c.id), label: String(c.label) });
+      }
+    }
+    return Array.from(byId.values());
+  };
+
+  merged.expenseCategories = mergeObjCategories('expenseCategories', DEFAULT_EXPENSE_CATEGORIES);
+  merged.emailCategories = mergeObjCategories('emailCategories', DEFAULT_EMAIL_CATEGORIES);
+  merged.linkCategories = mergeObjCategories('linkCategories', DEFAULT_LINK_CATEGORIES);
 
   // Keep newer encrypted vault payload
   const localVaultTs = Number(localState?.vault?.updatedAt || 0);
@@ -488,7 +513,11 @@ export async function connectGoogleDrive({ folderScope = 'appdata' } = {}) {
     { markDirty: false, trackDeletions: false }
   );
 
-  return syncWithGoogleDrive({ interactive: false, initialState: connectedState });
+  return syncWithGoogleDrive({
+    interactive: false,
+    forcePull: !state.onboardingCompleted,
+    initialState: connectedState
+  });
 }
 
 export async function disconnectGoogleDrive() {
@@ -588,7 +617,7 @@ export async function syncWithGoogleDrive({ interactive = false, forceUpload = f
           { markDirty: false, trackDeletions: false }
         );
 
-        return { skipped: false, state: saved };
+        return { skipped: false, restoredFromBackup: Boolean(remoteFile), state: saved };
       } catch (err) {
         if (err?.status === 401 && allowRetry) {
           await clearCachedDriveToken();

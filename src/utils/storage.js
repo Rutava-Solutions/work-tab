@@ -315,7 +315,7 @@ export async function updateState(updater, options = {}) {
 
 export async function resetState() {
   const fresh = structuredClone(DEFAULT_STATE);
-  return saveState(fresh);
+  return saveState(fresh, { markDirty: false, trackDeletions: false });
 }
 
 export function subscribeStateChanges(callback) {

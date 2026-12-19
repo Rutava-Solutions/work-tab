@@ -770,3 +770,91 @@ html[data-ui-theme="fluent"][data-color-mode="light"] .wt-menu-swatch-dot.is-acc
 html[data-ui-theme="fluent"][data-color-mode="light"] .wt-menu-swatch-rail-bar.is-active {
   background: #0078d4;
 }
+
+/* ==========================================================================
+   6. Home Clock Stage & Theme Accents
+   ========================================================================== */
+
+html[data-color-mode="dark"] {
+  --wt-clock-accent: #5b82ff;
+  --wt-clock-pill-bg: rgba(59, 99, 251, 0.2);
+  --wt-clock-pill-fg: #93b4ff;
+  --wt-clock-glow: rgba(59, 99, 251, 0.12);
+}
+
+html[data-color-mode="light"] {
+  --wt-clock-accent: #274dea;
+  --wt-clock-pill-bg: rgba(39, 77, 234, 0.12);
+  --wt-clock-pill-fg: #1d3fd1;
+  --wt-clock-glow: rgba(39, 77, 234, 0.08);
+}
+
+html[data-ui-theme="material"][data-color-mode="dark"] {
+  --wt-clock-accent: #a6e22e;
+  --wt-clock-pill-bg: rgba(166, 226, 46, 0.16);
+  --wt-clock-pill-fg: #a6e22e;
+  --wt-clock-glow: rgba(166, 226, 46, 0.09);
+}
+
+html[data-ui-theme="material"][data-color-mode="light"] {
+  --wt-clock-accent: #447a00;
+  --wt-clock-pill-bg: rgba(68, 122, 0, 0.12);
+  --wt-clock-pill-fg: #356100;
+  --wt-clock-glow: rgba(68, 122, 0, 0.08);
+}
+
+html[data-ui-theme="fluent"][data-color-mode="dark"] {
+  --wt-clock-accent: #4cc2ff;
+  --wt-clock-pill-bg: rgba(76, 194, 255, 0.18);
+  --wt-clock-pill-fg: #4cc2ff;
+  --wt-clock-glow: rgba(76, 194, 255, 0.1);
+}
+
+html[data-ui-theme="fluent"][data-color-mode="light"] {
+  --wt-clock-accent: #0078d4;
+  --wt-clock-pill-bg: rgba(0, 120, 212, 0.12);
+  --wt-clock-pill-fg: #005a9e;
+  --wt-clock-glow: rgba(0, 120, 212, 0.07);
+}
+
+.wt-clock-stage {
+  position: relative;
+  width: 100%;
+  flex: 1 1 auto;
+  border-radius: 14px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  background: radial-gradient(circle at 85% 15%, var(--wt-clock-glow), transparent 65%);
+  padding: 12px 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.wt-clock-period-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--wt-clock-pill-bg);
+  color: var(--wt-clock-pill-fg);
+}
+
+.wt-clock-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(128, 128, 128, 0.18);
+  overflow: hidden;
+}
+
+.wt-clock-track-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--wt-clock-accent);
+  transition: width 350ms ease;
+}

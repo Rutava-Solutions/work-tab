@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Work Tab — Spectrum Dark Theme",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Companion Chrome browser theme matching Work Tab's Adobe React Spectrum Dark toolbar, tab strip, and omnibox palette.",
   "theme": {
     "colors": {
